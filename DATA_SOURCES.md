@@ -1,6 +1,6 @@
 # Veri kaynakları
 
-LGS Lise Rehberi yalnızca resmî veya kamuya açık kaynaklardaki verileri kullanır. Tahmini ya da örnek kayıt üretilmez. Kaynakta bulunmayan değer `null` olarak saklanır ve arayüzde “—” ile gösterilir.
+Lise Yolu yalnızca resmî veya kamuya açık kaynaklardaki verileri kullanır. Tahmini ya da örnek kayıt üretilmez. Kaynakta bulunmayan değer `null` olarak saklanır ve arayüzde “—” ile gösterilir.
 
 ## 1. Okul ve program verisi: MEB e-Okul
 

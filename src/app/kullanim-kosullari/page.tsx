@@ -2,8 +2,8 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "Kullanım koşulları – LGS Lise Rehberi",
-  "LGS Lise Rehberi'ni kullanırken geçerli koşullar: bilgilerin niteliği, sorumluluk sınırı ve resmî kaynakların önceliği.",
+  "Kullanım koşulları – Lise Yolu",
+  "Lise Yolu'nu kullanırken geçerli koşullar: bilgilerin niteliği, sorumluluk sınırı ve resmî kaynakların önceliği.",
   "/kullanim-kosullari/",
 );
 
@@ -12,7 +12,7 @@ export default function Sayfa() {
     <main className="metin">
       <h1>Kullanım koşulları</h1>
       <p>
-        LGS Lise Rehberi&apos;ni kullanarak aşağıdaki koşulları kabul etmiş sayılırsın. Metni kısa ve anlaşılır tutmaya çalıştık.
+        Lise Yolu&apos;nu kullanarak aşağıdaki koşulları kabul etmiş sayılırsın. Metni kısa ve anlaşılır tutmaya çalıştık.
       </p>
 
       <h2>Sitenin niteliği</h2>

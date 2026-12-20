@@ -1,41 +1,61 @@
 @import "tailwindcss";
+/* Lise Yolu: fildişi zemin, beyaz yüzey, çam vurgu, terracotta ikinci vurgu, kum çizgi. Hiyerarşi tipografi ve 1 px çizgiyle kurulur. */
 @theme {
-  --color-krem: #faf9f6; --color-murekkep: #23312f; --color-soluk: #5b6967; --color-cizgi: #e5e0d5;
-  --color-teal: #0d9488; --color-teal-koyu: #0f766e; --color-teal-acik: #e0f3f0; --color-gunes: #d97706; --color-gunes-acik: #fdf0d8;
-  --color-tur-fen: #0d9488; --color-tur-anadolu: #2563eb; --color-tur-sosyal: #7c3aed; --color-tur-ihl: #059669; --color-tur-mesleki: #ea580c;
-  --font-sans: var(--font-dm), system-ui, sans-serif; --font-baslik: var(--font-outfit), system-ui, sans-serif;
+  --color-krem: #fbf9f4; --color-murekkep: #1f2422; --color-soluk: #5b605d; --color-cizgi: #e7e2d8; --color-cizgi-koyu: #cfc8b9;
+  --color-cam: #1b5e4b; --color-cam-koyu: #134638; --color-cam-acik: #e9f0ec;
+  --color-terra: #c85a32; --color-terra-koyu: #a3461f; --color-terra-acik: #f8ebe3;
+  --color-tur-fen: #1b5e4b; --color-tur-anadolu: #2f5d8a; --color-tur-sosyal: #b0893a; --color-tur-ihl: #5f7f3a; --color-tur-mesleki: #c85a32; --color-tur-diger: #8a8f8b;
+  --font-sans: var(--font-dm), system-ui, sans-serif; --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 @layer base {
-  body { background: var(--color-krem); color: var(--color-murekkep); font-size: 17px; line-height: 1.6; }
-  h1, h2 { font-family: var(--font-baslik); text-wrap: balance; line-height: 1.2; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-krem); color: var(--color-murekkep); font-size: 17px; line-height: 1.6; font-feature-settings: "ss01"; }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.2; letter-spacing: -0.01em; }
   button { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-gunes); outline-offset: 2px; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-terra); outline-offset: 2px; }
+  ::selection { background: var(--color-cam-acik); }
 }
 
-/* Ortak bileşen sınıfları: tüm LGS sayfaları bunları kullanır (bkz. .claude/skills/sinav-rehberi) */
+/* Ortak sınıflar: tüm LGS sayfaları bunları kullanır */
 @layer components {
-  .dugme, .dugme-ana, .dugme-sade { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold; }
-  .dugme-ana { @apply bg-teal-koyu text-white hover:bg-teal; }
-  .dugme-sade { @apply border border-cizgi bg-white text-murekkep hover:border-teal; }
-  .kutu { @apply rounded-2xl bg-white p-4 shadow-sm md:p-6; }
-  .giris { @apply min-h-12 w-full rounded-xl border border-cizgi bg-white px-3 text-murekkep; }
-  .secim { @apply inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-cizgi bg-white px-4 text-[15px] font-medium; }
-  .secim[aria-pressed="true"] { @apply border-teal-koyu bg-teal-koyu text-white; }
-  .metin { @apply mx-auto max-w-2xl px-4 py-8; }
-  .metin h1 { @apply mb-4 text-3xl font-bold; }
-  .metin h2 { @apply mt-8 mb-2 text-xl font-semibold; }
-  .metin p, .metin ul, .metin ol { @apply mb-3; }
-  .metin ul { @apply list-disc pl-5; }
-  .metin ol { @apply list-decimal pl-5; }
-  .metin a { @apply font-medium text-teal-koyu underline underline-offset-4; }
-}
-dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 1.5rem 1.5rem 0 0; background: #fff; color: var(--color-murekkep); padding: 0; }
-dialog::backdrop { background: rgb(35 49 47 / .5); }
-@media (min-width: 768px) { dialog { margin: auto; max-width: 40rem; border-radius: 1.5rem; } }
-@media print { .yazdirma { display: none !important; } body { background: #fff; } }
-
-/* Kabuk: sayı rozeti (Tercihlerim, filtre sayısı) */
-@layer components {
-  .rozet { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gunes px-1.5 text-xs font-bold leading-none text-murekkep tabular-nums; }
+  .dugme, .dugme-ana, .dugme-sade { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 font-semibold transition-colors disabled:opacity-45; }
+  .dugme { @apply hover:bg-cizgi/50; }
+  .dugme-ana { @apply bg-cam text-white hover:bg-cam-koyu; }
+  .dugme-sade { @apply border border-cizgi-koyu bg-white text-murekkep hover:border-cam; }
+  /* Yüzey: beyaz, 1 px kum çizgi, gölge yok */
+  .kutu { @apply rounded-lg border border-cizgi bg-white p-4 md:p-6; }
+  .giris { @apply min-h-12 w-full rounded-md border border-cizgi-koyu bg-white px-3 text-murekkep placeholder:text-soluk/70 focus:border-cam; }
+  /* Seçim çipi: ince çizgi, seçilince çam dolgu */
+  .secim { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-cizgi-koyu bg-white px-3 text-[15px] font-medium text-murekkep hover:border-cam; }
+  .secim[aria-pressed="true"] { @apply border-cam bg-cam text-white; }
+  /* Küçük mono etiket: bölüm başlıkları, sütun adları */
+  .etiket { @apply font-mono text-xs font-medium tracking-wider text-soluk uppercase; }
+  /* Sayılar: mono, eşit genişlik */
+  .sayi { @apply font-mono tabular-nums; }
+  .rozet { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-terra px-1.5 font-mono text-xs leading-none font-semibold text-white tabular-nums; }
   .rozet-ust { @apply absolute -top-1.5 -right-2.5; }
+  /* Uzun metin sayfaları */
+  .metin { @apply mx-auto max-w-2xl px-4 py-8 md:py-12; }
+  .metin h1 { @apply mb-6 border-b border-cizgi pb-4 text-3xl font-bold md:text-4xl; }
+  .metin h2 { @apply mt-10 mb-2 text-xl font-semibold; }
+  .metin h3 { @apply mt-6 mb-1 text-lg font-semibold; }
+  .metin p, .metin ul, .metin ol { @apply mb-3; }
+  .metin ul { @apply list-disc pl-5 marker:text-terra; }
+  .metin ol { @apply list-decimal pl-5 marker:font-mono marker:text-soluk; }
+  .metin a { @apply font-medium text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam; }
+}
+
+/* Pencere: mobilde alttan açılan sayfa, masaüstünde ortada. Arka plan karartılır; gövde kaydırması Pencere.tsx'te kilitlenir. */
+dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 0.75rem 0.75rem 0 0; border: 1px solid var(--color-cizgi); background: #fff; color: var(--color-murekkep); padding: 0; }
+dialog::backdrop { background: rgb(31 36 34 / 0.55); }
+@media (min-width: 768px) { dialog { margin: auto; max-width: 40rem; border-radius: 0.75rem; } }
+
+/* Yazdırma: .yazdirma ekranda görünür, kâğıtta gizlenir; .yalniz-yazdir tersidir */
+.yalniz-yazdir { display: none; }
+@media print {
+  .yazdirma { display: none !important; }
+  .yalniz-yazdir { display: block !important; }
+  body { background: #fff; font-size: 11pt; }
+  @page { margin: 14mm; }
 }

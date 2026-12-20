@@ -1,144 +1,283 @@
 "use client";
-import { AlertTriangle, ArrowDown, ArrowUp, Columns3, Copy, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Columns3, Copy, MessageCircle, Printer, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { yuzdelik, yuzdeliktenPuan } from "@/lib/hesap";
-import { TURLER, puanYaz, yuzdeYaz, type Program } from "@/lib/okul";
-import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
+import { yuzdelik } from "@/lib/hesap";
+import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
+import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
+import { BrandLogo } from "./BrandLogo";
+import { YonEtiketi } from "./OkulKarti";
+import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
 
-/** Okulların tabanları içinde en yüksek %10'un alt sınırı (puanı bilinmeyen kullanıcı için) */
-function ustDilim(programlar: Program[]) {
-  const t = programlar.map((p) => p.taban).filter((x): x is number => x != null).sort((a, b) => a - b);
-  return t.length ? t[Math.floor(t.length * 0.9)]! : null;
+const yuvarla = (n: number) => Math.round(n * 100) / 100;
+const bos = () => () => {};
+/** Tarih yalnızca tarayıcıda: derleme anındaki tarihle hidrasyon uyuşmazlığı olmasın */
+const useBugun = () => useSyncExternalStore(bos, () => tarihYaz(new Date()), () => "");
+
+/** Yüzdelik dilim: listenin kalbi. Kayıtlıysa büyük gösterilir, değilse kısa giriş. */
+function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null }) {
+  const [duzenle, setDuzenle] = useState(false);
+  const [dGiris, setDGiris] = useState("");
+  const [pGiris, setPGiris] = useState("");
+  const [hata, setHata] = useState("");
+
+  const ac = () => { setDGiris(girdiYaz(dilim)); setPGiris(girdiYaz(puan)); setHata(""); setDuzenle(true); };
+  const dilimKaydet = (e: FormEvent) => {
+    e.preventDefault();
+    const v = girdiOku(dGiris);
+    if (v == null || v <= 0 || v > 100) return setHata("Dilim 0 ile 100 arasında olmalı (ör. 3,45).");
+    yaz<number | null>("yuzdelik", v);
+    // Elle girilen dilim, kayıtlı puanla çelişebilir: puanı bırak
+    if (puan != null && yuvarla(yuzdelik(puan)) !== v) yaz<number | null>("puan", null);
+    setHata(""); setDuzenle(false);
+  };
+  const puanKaydet = (e: FormEvent) => {
+    e.preventDefault();
+    const n = girdiOku(pGiris);
+    if (n == null || n < 100 || n > 500) return setHata("LGS puanı 100 ile 500 arasında olmalı (ör. 432,50).");
+    yaz<number | null>("puan", n);
+    yaz<number | null>("yuzdelik", yuvarla(yuzdelik(n)));
+    setHata(""); setDuzenle(false);
+  };
+
+  if (dilim != null && !duzenle) return (
+    <section aria-labelledby="dilim-baslik" className="yazdirma mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-y border-cizgi py-5">
+      <div>
+        <h2 id="dilim-baslik" className="etiket">Yüzdelik dilimin</h2>
+        <p className="sayi mt-1 text-5xl leading-none font-semibold text-cam">{yuzdeYaz(dilim)}</p>
+        {puan != null && <p className="mt-2 text-[15px] text-soluk">LGS puanın <span className="sayi text-murekkep">{puanYaz(puan)}</span></p>}
+      </div>
+      <button type="button" className="dugme-sade" onClick={ac}>Değiştir</button>
+    </section>
+  );
+
+  return (
+    <section aria-labelledby="dilim-baslik" className="yazdirma mt-5 border-y border-cizgi py-5">
+      <h2 id="dilim-baslik" className="etiket">Yüzdelik dilimin</h2>
+      <p className="mt-1 text-[15px] text-soluk">Dilimini yazarsan her okulun yönünü ve listenin dengesini gösteririz. Bilgi yalnızca bu cihazda kalır.</p>
+      <form onSubmit={dilimKaydet} className="mt-3 flex max-w-sm gap-2">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">Yüzdelik dilim (yüzde)</span>
+          <input className="giris sayi text-lg" inputMode="decimal" placeholder="ör. 3,45" value={dGiris}
+            onChange={(e) => setDGiris(e.target.value)} aria-describedby="dilim-not" />
+        </label>
+        <button type="submit" className="dugme-ana">Kaydet</button>
+      </form>
+      <details className="mt-3 max-w-sm">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-[15px] font-medium text-cam underline decoration-cizgi-koyu underline-offset-4">Puanını biliyorsan</summary>
+        <form onSubmit={puanKaydet} className="mt-2 flex gap-2">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">LGS puanı</span>
+            <input className="giris sayi" inputMode="decimal" placeholder="ör. 432,50" value={pGiris} onChange={(e) => setPGiris(e.target.value)} />
+          </label>
+          <button type="submit" className="dugme-sade">Dilime çevir</button>
+        </form>
+        <p className="mt-1 text-sm text-soluk">Puan, 2026 dağılımıyla yaklaşık dilime çevrilir.</p>
+      </details>
+      <p aria-live="polite" className="mt-2 min-h-6 text-[15px] text-terra-koyu">{hata}</p>
+      <p id="dilim-not" className="text-[15px] text-soluk">
+        Dilimini ya da puanını bilmiyorsan netlerinden <Link className="font-medium text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam" href="/">hesaplayıcıyla</Link> bul.
+        {duzenle && <> <button type="button" className="dugme ml-1 px-2 text-[15px]" onClick={() => setDuzenle(false)}>Vazgeç</button></>}
+      </p>
+    </section>
+  );
+}
+
+function Uyari({ children }: { children: ReactNode }) {
+  return <p className="border-l border-terra-koyu py-1 pl-4 text-[15px]">{children}</p>;
+}
+
+/** Yalnızca kâğıtta: logo, tarih, dilim/puan, resmî kılavuz düzeninde numaralı tablo */
+function YazdirmaBlogu({ okulList, dilim, puan }: { okulList: { id: string; p?: Program }[]; dilim: number | null; puan: number | null }) {
+  const bugun = useBugun();
+  const hucre = "border border-black px-1.5 py-1 align-top";
+  return (
+    <div className="yalniz-yazdir text-black">
+      <div className="flex items-end justify-between gap-4 border-b border-black pb-2">
+        <BrandLogo surum="tam" zemin="acik" className="h-8 w-auto" />
+        <p className="text-[10pt]">{bugun}</p>
+      </div>
+      <h2 className="mt-4 text-[14pt] font-bold">LGS tercih taslağı</h2>
+      <p className="mt-1 text-[10pt]">
+        Yüzdelik dilim: <span className="sayi">{dilim != null ? yuzdeYaz(dilim) : "—"}</span>
+        {puan != null && <> · LGS puanı: <span className="sayi">{puanYaz(puan)}</span></>}
+      </p>
+      <table className="mt-3 w-full border-collapse text-[9.5pt] leading-snug">
+        <thead>
+          <tr className="text-left">
+            <th className={hucre}>Sıra</th>
+            <th className={hucre}>Kurum kodu</th>
+            <th className={hucre}>Okul adı</th>
+            <th className={hucre}>Tür</th>
+            <th className={hucre}>İl/İlçe</th>
+            <th className={`${hucre} text-right`}>Taban</th>
+            <th className={`${hucre} text-right`}>≈ Dilim</th>
+          </tr>
+        </thead>
+        <tbody>
+          {okulList.map(({ id, p }, i) => (
+            <tr key={id} className="break-inside-avoid">
+              <td className={`${hucre} sayi text-right`}>{i + 1}</td>
+              <td className={`${hucre} sayi`}>{p?.kod ?? id}</td>
+              <td className={hucre}>{p?.ad ?? "Bilgi bulunamadı"}</td>
+              <td className={hucre}>{p ? okulAlt(p) : "—"}</td>
+              <td className={hucre}>{p ? yer(p) : "—"}</td>
+              <td className={`${hucre} sayi text-right`}>{puanYaz(p?.taban)}</td>
+              <td className={`${hucre} sayi text-right`}>{p ? yuzdeYaz(okulDilimi(p)) : "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-[9.5pt]">Taslaktır; resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
+    </div>
+  );
 }
 
 export function TercihListesi() {
-  const liste = useListe(), kiyas = useKiyas(), puanKayit = usePuan(), dilim = useYuzdelik();
-  // Puan girilmediyse kayıtlı yüzdelikten 2026 eğrisiyle yaklaşık puan
-  const puan = puanKayit ?? (dilim != null ? yuzdeliktenPuan(dilim) : null);
+  const liste = useListe(), kiyas = useKiyas(), puan = usePuan(), dilim = useYuzdelik();
   const { veri, hata } = useOkulVerisi();
-  const [durum, setDurum] = useState("");
-  const [puanGiris, setPuanGiris] = useState<string | null>(null);
+  const [kopyalandi, setKopyalandi] = useState(false);
+  const [kopyaHata, setKopyaHata] = useState(false);
+  const zaman = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (zaman.current) clearTimeout(zaman.current); }, []);
+
   const okulList = liste.map((id) => ({ id, p: veri?.harita.get(id) }));
   const bilinen = okulList.flatMap((o) => (o.p ? [o.p] : []));
+  const tabanli = bilinen.filter((p) => p.taban != null);
 
-  // Çeşitlilik denetimi: yalnızca bilinen okullarla ve en az 3 tercih varken
-  const uyarilar: string[] = [];
-  if (bilinen.length >= 3) {
-    const turler = new Set(bilinen.map((p) => p.tur));
-    if (turler.size === 1) uyarilar.push(`Listendeki okulların hepsi ${TURLER[bilinen[0]!.tur].ad}. Yerleşme şansını artırmak için listene başka türden okullar da eklemeyi düşün.`);
-    const tabanli = bilinen.filter((p) => p.taban != null);
-    if (tabanli.length >= 3 && tabanli.length === bilinen.length) {
-      if (puan != null && tabanli.every((p) => p.taban! > puan))
-        uyarilar.push("Listendeki her okulun tabanı senin puanının üstünde. Taban, nakillerle değişse de listenin sonuna tabanı puanının altında kalan birkaç okul eklemek güvenli olur.");
-      else if (puan == null && veri) {
-        const sinir = ustDilim(veri.d.programlar);
-        if (sinir != null && tabanli.every((p) => p.taban! >= sinir))
-          uyarilar.push(`Listendeki her okul, sitedeki okulların en yüksek tabanlı %10'luk kesiminde (taban ${puanYaz(sinir)} ve üstü). Puanın bu düzeyde değilse tabanı daha düşük okullar da ekle.`);
-      }
-    }
-  }
+  // Yön dağılımı (yalnızca dilim varken)
+  const dagilim: Record<Yon, number> = { iddiali: 0, hedef: 0, guclu: 0 };
+  if (dilim != null) for (const p of bilinen) { const y = yon(p, dilim); if (y) dagilim[y]++; }
+  const tabansiz = bilinen.length - tabanli.length;
+
+  // Denge uyarıları: en az 3 bilinen okul varken
+  const riskli = dilim != null && bilinen.length >= 3 && tabanli.length > 0 && tabanli.every((p) => adaydanIyi(p, dilim));
+  const tekTur = bilinen.length >= 3 && new Set(bilinen.map((p) => p.tur)).size === 1 ? TURLER[bilinen[0]!.tur].ad : null;
 
   const metin = [
     "LGS tercih taslağım",
+    ...(dilim != null ? [`Yüzdelik dilimim: ${yuzdeYaz(dilim)}${puan != null ? ` · puanım ${puanYaz(puan)}` : ""}`] : []),
     ...okulList.map(({ id, p }, i) => p
-      ? `${i + 1}. ${p.ad} (${okulAlt(p)}) – ${yer(p)} · taban ${puanYaz(p.taban)}`
+      ? `${i + 1}. ${p.ad} (${okulAlt(p)}) – ${yer(p)} · taban ${puanYaz(p.taban)} · ≈ ${yuzdeYaz(okulDilimi(p))}`
       : `${i + 1}. ${id}`),
-    "Bu bir taslaktır; resmî tercih MEB'in açtığı tercih ekranından yapılır.",
+    "Taslaktır; resmî tercih MEB'in açtığı tercih ekranından yapılır.",
   ].join("\n");
 
   const kopyala = async () => {
-    try { await navigator.clipboard.writeText(metin); setDurum("Liste panoya kopyalandı."); }
-    catch { setDurum("Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin."); }
-  };
-  const puanKaydet = (s: string) => {
-    setPuanGiris(s);
-    const n = Number(s.replace(",", "."));
-    if (s.trim() === "") yaz<number | null>("puan", null);
-    else if (Number.isFinite(n) && n >= 100 && n <= 500) { yaz<number | null>("puan", n); yaz<number | null>("yuzdelik", Math.round(yuzdelik(n) * 100) / 100); }
+    try {
+      await navigator.clipboard.writeText(metin);
+      setKopyaHata(false); setKopyalandi(true);
+      if (zaman.current) clearTimeout(zaman.current);
+      zaman.current = setTimeout(() => setKopyalandi(false), 2000);
+    } catch { setKopyaHata(true); }
   };
 
   if (!liste.length) return (
-    <div className="kutu mt-6">
-      <h2 className="font-baslik text-xl font-semibold">Taslağın henüz boş</h2>
-      <p className="mt-2 text-soluk">Okul arama ekranında beğendiğin okulları “Listeye ekle” ile buraya taşı. En fazla {TERCIH_SINIRI} okul ekleyebilirsin; liste yalnızca bu cihazda saklanır.</p>
-      <Link className="dugme-ana mt-4" href="/okullar/">Okul ara</Link>
-    </div>
+    <>
+      <DilimAlani dilim={dilim} puan={puan} />
+      <div className="mt-6 border-l-4 border-l-cizgi-koyu bg-white py-5 pr-4 pl-5">
+        <h2 className="text-xl font-semibold">Taslağın henüz boş</h2>
+        <p className="mt-2 text-soluk">Lise ararken beğendiğin okulları “Listeye ekle” ile buraya taşı. En fazla {TERCIH_SINIRI} okul ekleyebilirsin; liste yalnızca bu cihazda saklanır.</p>
+        <Link className="dugme-ana mt-4" href="/">Lise ara</Link>
+      </div>
+    </>
   );
 
   return (
     <>
-      <p className="text-soluk"><b className="text-murekkep">{liste.length} / {TERCIH_SINIRI}</b> okul. En çok istediğin okulu en üste koy; yerleştirme sırana göre yapılır.</p>
+      <div className="yazdirma">
+        <DilimAlani dilim={dilim} puan={puan} />
 
-      <div className="yazdirma kutu mt-4 flex flex-wrap items-end gap-3">
-        <label className="min-w-40 flex-1">
-          <span className="text-[15px] font-medium">LGS puanın (isteğe bağlı)</span>
-          <input className="giris mt-1" inputMode="decimal" placeholder="ör. 432,50"
-            value={puanGiris ?? (puanKayit != null ? String(puanKayit).replace(".", ",") : "")} onChange={(e) => puanKaydet(e.target.value)} />
-        </label>
-        <p className="flex-[2] basis-56 text-[15px] text-soluk">{puanKayit == null && puan != null && <>Şimdilik kayıtlı yüzdelik dilimin (%{String(dilim).replace(".", ",")}) yaklaşık {puanYaz(puan)} puan olarak kullanılıyor. </>}Puanını yazarsan her okulun tabanıyla farkını görürsün. Bilmiyorsan <Link className="font-medium text-teal-koyu underline underline-offset-4" href="/">hesaplayıcıyı</Link> kullan.</p>
-      </div>
-
-      {uyarilar.length > 0 && (
-        <div role="status" className="mt-4 grid gap-2">
-          {uyarilar.map((u) => (
-            <p key={u} className="flex gap-3 rounded-2xl bg-gunes-acik p-4 text-[15px]"><AlertTriangle className="mt-0.5 shrink-0 text-gunes" size={20} aria-hidden />{u}</p>
-          ))}
+        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="text-[15px] text-soluk"><span className="sayi font-semibold text-murekkep">{liste.length}/{TERCIH_SINIRI}</span> okul. En çok istediğini en üste koy; yerleştirme sırana göre yapılır.</p>
+          {dilim != null && bilinen.length > 0 && (
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-[15px]" aria-label="Yön dağılımı">
+              {YON_SIRASI.map((y) => <span key={y}><span className="sayi font-semibold">{dagilim[y]}</span> {YONLER[y].ad}</span>)}
+              {tabansiz > 0 && <span className="text-soluk"><span className="sayi">{tabansiz}</span> tabansız</span>}
+            </p>
+          )}
         </div>
-      )}
 
-      <div className="yazdirma mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <button className="dugme-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
-        <a className="dugme-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-        <button className="dugme-sade" onClick={kopyala}><Copy size={18} aria-hidden />Kopyala</button>
-        <button className="dugme-sade" onClick={() => window.confirm("Taslaktaki bütün okullar silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Temizle</button>
-      </div>
-      <p aria-live="polite" className="yazdirma mt-2 min-h-6 text-[15px] text-teal-koyu">{durum}</p>
+        {bilinen.length >= 3 && (riskli || tekTur || dilim == null) && (
+          <div role="status" className="mt-4 grid gap-3">
+            {riskli && <Uyari>Listendeki okulların hepsi, senin diliminden daha iyi dilimden öğrenci almış. Bu tabanlar değişebilir; ama listenin sonuna diliminin gerisinde kalan, gerçekten gitmek isteyeceğin birkaç okul eklemek açıkta kalma riskini azaltır.</Uyari>}
+            {dilim == null && <Uyari>Dilimini girersen listenin dengesini gösteririz: hangi okulların iddialı, hangilerinin güçlü ihtimal olduğunu.</Uyari>}
+            {tekTur && <Uyari>Listendeki okulların hepsi {tekTur}. Başka türden birkaç okul eklemek yerleşme şansını artırır.</Uyari>}
+          </div>
+        )}
 
-      {hata && <p role="alert" className="kutu mb-3">Okul bilgileri yüklenemedi; sayfayı yenile. Taslağın silinmedi.</p>}
-      {veri && !veri.d.tamam && <p className="mb-3 text-[15px] text-soluk">Okul verisinin okunması sürüyor ({veri.d.okundu}); bazı okulların bilgisi henüz eksik olabilir.</p>}
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <button type="button" className="dugme-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
+          <a className="dugme-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+          <button type="button" className="dugme-sade" onClick={kopyala}>
+            {kopyalandi ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span aria-live="polite">{kopyalandi ? "Kopyalandı" : "Kopyala"}</span>
+          </button>
+          <button type="button" className="dugme-sade" onClick={() => window.confirm("Taslaktaki bütün okullar silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Temizle</button>
+        </div>
+        {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 
-      <ol className="grid gap-3">
-        {okulList.map(({ id, p }, i) => (
-          <li key={id} className="relative overflow-hidden rounded-2xl bg-white shadow-sm break-inside-avoid">
-            <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${p ? TURLER[p.tur].zemin : "bg-cizgi"}`} />
-            <div className="flex gap-3 p-4 pl-5">
-              <b className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-acik font-baslik text-lg text-teal-koyu">{i + 1}</b>
-              <div className="min-w-0 flex-1">
-                {p ? <>
-                  <p className="font-baslik text-lg leading-snug font-semibold">{p.ad}</p>
-                  <p className={`text-[15px] font-medium ${TURLER[p.tur].renk}`}>{okulAlt(p)}</p>
-                  <p className="text-[15px] text-soluk">{yer(p)} · kod {p.kod}</p>
-                  <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
-                    <div><dt className="inline text-soluk">Taban </dt><dd className="inline font-semibold">{puanYaz(p.taban)}</dd></div>
-                    <div><dt className="inline text-soluk">Yüzdelik ≈ </dt><dd className="inline font-semibold">{p.taban == null ? "—" : yuzdeYaz(yuzdelik(p.taban))}</dd></div>
-                    <div><dt className="inline text-soluk">Güncel boş kontenjan </dt><dd className="inline font-semibold">{p.bosKontenjan ?? "—"}</dd></div>
-                    {puan != null && p.taban != null && (
-                      <div><dt className="sr-only">Puanınla fark</dt>
-                        <dd className={`inline font-semibold ${puan >= p.taban ? "text-teal-koyu" : "text-gunes"}`}>
-                          {puan >= p.taban ? `Puanın ${puanYaz(puan - p.taban)} üstünde` : `Puanın ${puanYaz(p.taban - puan)} altında`}</dd></div>
-                    )}
-                  </dl>
-                </> : veri || hata
-                  ? <p>{id} kodlu okulun bilgisi bulunamadı{veri && !veri.d.tamam ? " (veri okuması sürüyor)" : ""}. Listeden çıkarabilirsin.</p>
-                  : <div className="h-16 animate-pulse rounded-xl bg-krem" />}
+        {hata && <p role="alert" className="mt-4 border-l border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile. Taslağın silinmedi.</p>}
+        {veri && !veri.d.tamam && <p className="mt-4 text-[15px] text-soluk">Okul verisinin okunması sürüyor ({veri.d.okundu}); bazı okulların bilgisi henüz eksik olabilir.</p>}
+
+        <ol className="mt-4 grid gap-2">
+          {okulList.map(({ id, p }, i) => {
+            const y = p ? yon(p, dilim) : null;
+            return (
+              <li key={id} className={`border border-l-4 border-cizgi bg-white ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
+                <div className="flex gap-3 px-3 pt-3 pb-2 sm:px-4">
+                  <span className="sayi w-6 shrink-0 pt-0.5 text-right text-lg font-semibold text-soluk">{i + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    {p ? <>
+                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                        <p className="min-w-0 text-lg leading-snug font-semibold break-words hyphens-auto">{p.ad}</p>
+                        {y && <YonEtiketi y={y} />}
+                      </div>
+                      <p className="mt-0.5 text-[15px] break-words"><span className="font-medium">{okulAlt(p)}</span><span className="text-soluk"> · {yer(p)}</span></p>
+                      <dl className="mt-2 grid grid-cols-3 gap-x-2 text-[15px]">
+                        <div className="min-w-0"><dt className="etiket">Taban</dt><dd className="sayi">{puanYaz(p.taban)}</dd></div>
+                        <div className="min-w-0"><dt className="etiket">Dilim</dt><dd className="sayi">{p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`}</dd></div>
+                        <div className="min-w-0"><dt className="etiket"><abbr title="Güncel boş kontenjan" className="no-underline">Boş yer</abbr></dt><dd className="sayi">{sayiYaz(p.bosKontenjan)}</dd></div>
+                      </dl>
+                      {puan != null && p.taban != null && (
+                        <p className="mt-1 text-sm text-soluk">Puanın tabandan <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}</p>
+                      )}
+                    </> : veri || hata
+                      ? <p className="text-[15px]">Kodu <span className="sayi">{id}</span> olan okulun bilgisi bulunamadı{veri && !veri.d.tamam ? " (veri okuması sürüyor)" : ""}. Listeden çıkarabilirsin.</p>
+                      : <div className="h-16 animate-pulse bg-krem" />}
+                  </div>
+                </div>
+                <div className="flex items-center justify-end gap-1 border-t border-cizgi px-1 py-1">
+                  <button type="button" className="dugme px-0" disabled={i === 0} onClick={() => tasi(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} /></button>
+                  <button type="button" className="dugme px-0" disabled={i === liste.length - 1} onClick={() => tasi(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} /></button>
+                  <button type="button" className="secim disabled:opacity-45" aria-pressed={kiyas.includes(id)}
+                    disabled={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI} onClick={() => kiyasDegistir(id)}>
+                    <Columns3 size={18} aria-hidden />{kiyas.includes(id) ? "Kıyasta" : "Kıyasla"}</button>
+                  <button type="button" className="dugme px-0" onClick={() => listeDegistir(id)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={20} /></button>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {kiyas.length >= 2 && <p className="mt-4"><Link className="dugme-sade" href="/karsilastir/"><Columns3 size={18} aria-hidden /><span className="sayi">{kiyas.length}</span> okulu karşılaştır</Link></p>}
+
+        <section aria-labelledby="not-baslik" className="mt-8 border-t border-cizgi pt-4 text-[15px] text-soluk">
+          <h2 id="not-baslik" className="etiket">Bilmen gerekenler</h2>
+          <p className="mt-2">MEB 2026 yerleştirme raporuna göre merkezî sınavla öğrenci alan okullardan en fazla {TERCIH_SINIRI} tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. “Boş yer”, e-Okul’daki güncel boş kontenjandır; toplam kontenjan değildir.</p>
+          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun geçmiş tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır.</p>
+          <dl className="mt-3 grid gap-2">
+            {YON_SIRASI.map((y) => (
+              <div key={y} className="flex flex-wrap items-baseline gap-x-2">
+                <dt><YonEtiketi y={y} /></dt><dd>{YONLER[y].aciklama}.</dd>
               </div>
-            </div>
-            <div className="yazdirma flex flex-wrap justify-end gap-1 border-t border-cizgi px-2 py-1">
-              <button className="dugme px-0" disabled={i === 0} onClick={() => tasi(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} /></button>
-              <button className="dugme px-0" disabled={i === liste.length - 1} onClick={() => tasi(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} /></button>
-              <button className="secim my-auto disabled:opacity-50" aria-pressed={kiyas.includes(id)}
-                disabled={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI}
-                onClick={() => kiyasDegistir(id)}><Columns3 size={18} aria-hidden />{kiyas.includes(id) ? "Kıyasta" : "Kıyasla"}</button>
-              <button className="dugme px-0" onClick={() => listeDegistir(id)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={20} /></button>
-            </div>
-          </li>
-        ))}
-      </ol>
+            ))}
+          </dl>
+        </section>
+      </div>
 
-      {kiyas.length >= 2 && <p className="yazdirma mt-4"><Link className="dugme-sade" href="/karsilastir/"><Columns3 size={18} aria-hidden />{kiyas.length} okulu karşılaştır</Link></p>}
-      <p className="mt-6 text-[15px] text-soluk">Bu bir taslaktır. MEB 2026 yerleştirme raporuna göre merkezî sınavla öğrenci alan okullar için en fazla 10 tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. Yüzdelikler puandan yaklaşık olarak hesaplanır.</p>
+      <YazdirmaBlogu okulList={okulList} dilim={dilim} puan={puan} />
     </>
   );
 }

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "Çerez politikası – LGS Lise Rehberi",
-  "LGS Lise Rehberi'nin kullandığı yerel depolama kayıtları, isteğe bağlı reklam çerezleri ve çerez tercihini nasıl değiştirebileceğin.",
+  "Çerez politikası – Lise Yolu",
+  "Lise Yolu'nun kullandığı yerel depolama kayıtları, isteğe bağlı reklam çerezleri ve çerez tercihini nasıl değiştirebileceğin.",
   "/cerez-politikasi/",
 );
 
@@ -12,7 +12,7 @@ export default function Sayfa() {
     <main className="metin">
       <h1>Çerez politikası</h1>
       <p>
-        Çerezler ve benzeri teknolojiler, bir sitenin tarayıcında küçük bilgiler saklamasını sağlar. Bu sayfada LGS Lise Rehberi&apos;nin
+        Çerezler ve benzeri teknolojiler, bir sitenin tarayıcında küçük bilgiler saklamasını sağlar. Bu sayfada Lise Yolu&apos;nun
         neleri, ne amaçla sakladığını anlatıyoruz. Metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) dikkate alınarak hazırlanmıştır.
       </p>
 

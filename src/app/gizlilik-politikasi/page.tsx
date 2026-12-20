@@ -2,8 +2,8 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "Gizlilik politikası – LGS Lise Rehberi",
-  "LGS Lise Rehberi hangi bilgileri tarayıcında saklar, neleri saklamaz, reklam hizmetleri nasıl çalışır ve KVKK kapsamındaki hakların nelerdir.",
+  "Gizlilik politikası – Lise Yolu",
+  "Lise Yolu hangi bilgileri tarayıcında saklar, neleri saklamaz, reklam hizmetleri nasıl işler ve KVKK kapsamındaki hakların nelerdir.",
   "/gizlilik-politikasi/",
 );
 
@@ -12,7 +12,7 @@ export default function Sayfa() {
     <main className="metin">
       <h1>Gizlilik politikası</h1>
       <p>
-        Bu sayfa, LGS Lise Rehberi&apos;ni kullanırken hangi bilgilerin nerede tutulduğunu açıklar. Kısaca: üyelik yok, form yok,
+        Bu sayfa, Lise Yolu&apos;nu kullanırken hangi bilgilerin nerede tutulduğunu açıklar. Kısaca: üyelik yok, form yok,
         girdiğin puan ve tercihler bize gönderilmez.
       </p>
 

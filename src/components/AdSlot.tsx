@@ -33,8 +33,8 @@ export function AdSlot({ className }: { className?: string }) {
 
   if (!etkin) return null;
   return (
-    <aside aria-label="Reklam" className={`yazdirma ${className ?? ""}`}>
-      <p className="mb-1 text-xs uppercase tracking-wide text-soluk">Reklam</p>
+    <aside aria-label="Reklam" className={`yazdirma border-y border-cizgi py-3 ${className ?? ""}`}>
+      <p className="etiket mb-2">Reklam</p>
       <ins className="adsbygoogle" style={{ display: "block" }} data-ad-client={SITE.adClient} data-ad-slot={SITE.adSlot}
         data-ad-format="auto" data-full-width-responsive="true" />
     </aside>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "LGS tercihi: sık sorulan sorular – LGS Lise Rehberi",
+  "LGS tercihi: sık sorulan sorular – Lise Yolu",
   "Kaç lise tercihi yapılır, yerel ve merkezî yerleştirme farkı, boş kontenjan, taban puan, nakil dönemleri ve yetenek sınavlı okullar hakkında kısa yanıtlar.",
   "/sss/",
 );
@@ -44,7 +44,7 @@ export default function Sayfa() {
       <h1>Sık sorulan sorular</h1>
       <p>
         Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in 2026 belgelerine göre yazdık.
-        Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Okul aramak için <Link href="/okullar/">okullar sayfasına</Link> göz atabilirsin.
+        Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Lise aramak için <Link href="/">ana sayfadaki aramayı</Link> kullanabilirsin.
       </p>
       {SORULAR.map(([q, a]) => (
         <section key={q}>

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { pageMeta, SITE } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "İletişim – LGS Lise Rehberi",
-  "LGS Lise Rehberi'ne soru, öneri ya da veri hatası bildirimi göndermek için iletişim bilgileri.",
+  "İletişim – Lise Yolu",
+  "Lise Yolu'na soru, öneri ya da veri hatası bildirimi göndermek için iletişim bilgileri.",
   "/iletisim/",
 );
 
@@ -24,7 +24,7 @@ export default function Sayfa() {
       )}
 
       <h2>Veri hatası bildirirken</h2>
-      <p>Hatayı hızlıca bulup düzeltebilmemiz için mesajına şunları eklemen çok işimize yarar:</p>
+      <p>Hatayı kolayca bulup düzeltebilmemiz için mesajına şunları eklemen çok işimize yarar:</p>
       <ul>
         <li>Okulun kurum kodu (okul kartında ve e-Okul&apos;da yazan sayı) ve adı,</li>
         <li>Hangi bilginin yanlış göründüğü (taban puan, boş kontenjan, okul türü vb.),</li>

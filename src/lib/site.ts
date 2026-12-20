@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const SITE = {
-  name: "LGS Lise Rehberi",
+  name: "Lise Yolu",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: process.env.NEXT_PUBLIC_BASE_PATH || "",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
@@ -9,8 +9,8 @@ export const SITE = {
   adSlot: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "",
 };
 
-/** Site haritasına girecek tüm sayfalar; yeni sayfa eklerken buraya da ekleyin */
-export const PAGES = ["/", "/okullar/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
+/** Site haritasına girecek tüm sayfalar (/okullar/ artık ana sayfaya yönlenir, haritada yok); yeni sayfa eklerken buraya da ekleyin */
+export const PAGES = ["/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 export function pageMeta(title: string, description: string, path: string): Metadata {

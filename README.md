@@ -1,4 +1,4 @@
-# LGS Lise Rehberi
+# Lise Yolu
 
 Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil öncelikli, statik bir web uygulaması. LGS puanını ve yüzdelik dilimini yaklaşık olarak hesaplar, sınavla öğrenci alan liseleri MEB e-Okul verisiyle listeler ve 10 okulluk bir tercih taslağı hazırlamaya yardım eder. Sunucu, veritabanı veya ücretli API gerektirmez.
 
@@ -6,13 +6,17 @@ Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil önc
 
 ## Özellikler
 
-- **Puan ve yüzdelik hesaplayıcı** (`/`): doğru/yanlış sayılarından yaklaşık LGS puanı ve 2026 dağılımına göre yaklaşık yüzdelik dilim
-- **Okul arama** (`/okullar/`): il, ilçe ve okul türüne göre süzme; taban (emsal) puan ve güncel boş kontenjan
-- **Tercih taslağı** (`/tercihlerim/`): merkezî yerleştirme için en fazla 10 okul, sıralama
+- **Lise arama** (`/`): yüzdelik dilim girişi (netlerden veya puandan hesaplama penceresiyle), il + çoklu ilçe, okul türü, yabancı dil, hazırlık süzgeçleri; taban (emsal) puan, yaklaşık okul dilimi, güncel boş kontenjan. Süzgeçler adres çubuğuna yazılır (`/?dilim=3,5&il=Konya&ilce=Selçuklu,Meram`); `/` tuşu aramayı odaklar, `Esc` pencereyi kapatır. Eski `/okullar/` bağlantıları ana sayfaya yönlenir.
+- **Yön göstergesi**: okulun tabanına karşılık gelen yaklaşık dilim adayınkiyle kıyaslanır, “İddialı / Hedef / Güçlü ihtimal” diye ayrılır. Sınırlar yalnızca `src/lib/yon.ts` içindedir (`YON_SINIRLARI`). Tahmin değil, geçmiş tabana göre yön göstergesidir.
+- **Tercih taslağı** (`/tercihlerim/`): merkezî yerleştirme için en fazla 10 okul; sıralama, risk ve çeşitlilik uyarıları, yazdırma (yalnızca logo, tarih, dilim ve numaralı tablo), WhatsApp, kopyalama
 - **Karşılaştırma** (`/karsilastir/`): en fazla 3 okulu yan yana görme
 - Sık sorulan sorular (FAQPage yapısal verisi), site haritası, robots.txt, web uygulaması bildirimi
 - Liste ve ayarlar yalnızca tarayıcıda, `lgs:` önekli `localStorage` anahtarlarında tutulur; sunucuya gönderilmez
 - Çerez onayı ve isteğe bağlı Google AdSense (ortam değişkenleri tanımlı değilse reklam alanı oluşmaz)
+
+## Görünüm
+
+Marka: **Lise Yolu**. Amblem `src/components/BrandLogo.tsx` içinde elle yazılmış iki eğik biçimdir (çam ve terracotta); aralarındaki boşluk yukarı açılan bir yol çizer. Palet: fildişi `#FBF9F4`, beyaz yüzey, çam `#1B5E4B`, terracotta `#C85A32`, kum çizgi `#E7E2D8`. Yazı: DM Sans + IBM Plex Mono. Ortak sınıflar `src/app/globals.css`, sayı/tarih biçimleri `src/lib/bicim.ts` içindedir.
 
 ## Yerel kurulum
 

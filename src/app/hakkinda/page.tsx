@@ -2,8 +2,8 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "Hakkında – LGS Lise Rehberi",
-  "LGS Lise Rehberi'nin amacı, sunduğu araçlar, kullandığı resmî veri kaynakları ve verinin sınırları.",
+  "Hakkında – Lise Yolu",
+  "Lise Yolu'nun amacı, sunduğu araçlar, kullandığı resmî veri kaynakları ve verinin sınırları.",
   "/hakkinda/",
 );
 
@@ -12,7 +12,7 @@ export default function Sayfa() {
     <main className="metin">
       <h1>Hakkında</h1>
       <p>
-        LGS Lise Rehberi, lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için hazırlanmış ücretsiz bir yardımcıdır.
+        Lise Yolu, lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için hazırlanmış ücretsiz bir yardımcıdır.
         Amacımız, dağınık duran bilgileri tek yerde toplamak ve tercih listeni sakin kafayla, verilere bakarak hazırlamana yardım etmek.
       </p>
       <p>
@@ -23,7 +23,7 @@ export default function Sayfa() {
       <h2>Neler yapabilirsin?</h2>
       <ul>
         <li><Link href="/">Puan ve yüzdelik hesaplayıcı</Link>: Doğru ve yanlış sayılarından yaklaşık LGS puanını ve yüzdelik dilimini gör.</li>
-        <li><Link href="/okullar/">Okul arama</Link>: Sınavla öğrenci alan liseleri ara, taban puanlarına ve güncel boş kontenjanlarına bak.</li>
+        <li><Link href="/">Lise arama</Link>: Sınavla öğrenci alan liseleri ara, taban puanlarına ve güncel boş kontenjanlarına bak.</li>
         <li><Link href="/tercihlerim/">Tercih taslağı</Link>: Merkezî yerleştirme için en fazla 10 okulluk listeni oluştur ve sırala.</li>
         <li><Link href="/karsilastir/">Karşılaştırma</Link>: Aklındaki okulları yan yana koyup farklarını gör.</li>
       </ul>

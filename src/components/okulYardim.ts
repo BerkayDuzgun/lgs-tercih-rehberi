@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { yuzdeliktenPuan } from "@/lib/hesap";
 import { TURLER, baslik, okullar, type OkulVerisi, type Program } from "@/lib/okul";
 
 /** okullar.json'u bir kez yükler; id → Program haritası */
@@ -24,15 +23,8 @@ export const alanYaz = (a: string | null) => (!a || a === "ALANI YOK" ? null : b
 export const okulAlt = (p: Program) =>
   [TURLER[p.tur].kisa, p.hazirlik ? "hazırlıklı" : null, p.dil, alanYaz(p.alan)].filter(Boolean).join(" · ");
 
+/** Hazırlık sınıfı olan programlarda öğrenim 5 yıldır */
+export const hazirlikYaz = (p: Program) => (p.hazirlik ? "Var (5 yıl)" : "Yok");
+
 export const yer = (p: Program) => `${baslik(p.ilce)} / ${baslik(p.il)}`;
 
-/**
- * Yüzdelik dilime göre rehber aralık (resmî değildir): biraz iddialı (dilimin %70'i) ile
- * rahat (dilimin 1,5 katı + 0,5 puan) arasındaki taban yüzdelikleri. Puan karşılıkları 2026 eğrisinden.
- */
-export function onerilenAralik(y: number) {
-  const iddiali = Math.max(0.05, y * 0.7), rahat = Math.min(100, y * 1.5 + 0.5);
-  return { iddiali, rahat, puanUst: yuzdeliktenPuan(iddiali), puanAlt: yuzdeliktenPuan(rahat) };
-}
-export const aralikta = (p: Program, a: ReturnType<typeof onerilenAralik>) =>
-  p.taban != null && p.taban >= a.puanAlt && p.taban <= a.puanUst;
