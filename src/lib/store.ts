@@ -61,3 +61,16 @@ export function tasi(i: number, j: number) {
   l.splice(j, 0, x!);
   yaz("liste", l);
 }
+
+/** Deneme takibi: yalnızca bu cihazda saklanır. kod = hesap.ts cevapKodla() çıktısı; puan kayıt anındaki yaklaşık puan */
+export type Deneme = { id: string; ad: string; tarih: string; kod: string; muaf?: string; puan: number };
+export const DENEME_SINIRI = 40;
+const BOS_DENEME: Deneme[] = [];
+export const useDenemeler = kalici<Deneme[]>("denemeler", BOS_DENEME);
+export function denemeEkle(d: Omit<Deneme, "id">): boolean {
+  const l = oku<Deneme[]>("denemeler", BOS_DENEME);
+  if (l.length >= DENEME_SINIRI) return false;
+  yaz("denemeler", [...l, { ...d, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }].sort((a, b) => a.tarih.localeCompare(b.tarih)));
+  return true;
+}
+export const denemeSil = (id: string) => yaz("denemeler", oku<Deneme[]>("denemeler", BOS_DENEME).filter((d) => d.id !== id));

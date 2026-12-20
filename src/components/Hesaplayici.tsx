@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { girdiOku, puanYaz, yuzdeYaz } from "@/lib/bicim";
-import { DERSLER, net, puanHesapla, yuzdelik, type Cevap, type DersId } from "@/lib/hesap";
+import { DERSLER, bosMu, cevapKodla, net, puanHesapla, yuzdelik, type Cevap, type DersId } from "@/lib/hesap";
 
 const BOS = Object.fromEntries(DERSLER.map((d) => [d.id, { d: 0, y: 0 }])) as Record<DersId, Cevap>;
 const netYaz = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -62,6 +63,12 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
           </div>
         )}
       </div>
+      {mod === "net" && (
+        <p className="mt-3 text-[15px]">
+          <Link className="inline-flex min-h-11 items-center font-medium text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam" data-testid="ayrintili-hesap"
+            href={bosMu(c) ? "/hesapla/" : `/hesapla/?n=${cevapKodla(c)}`}>Ayrıntılı hesap, hedef okul ve deneme takibi →</Link>
+        </p>
+      )}
       <p className="mt-4 text-sm text-soluk">Üç yanlış bir doğruyu götürür; Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır. MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir; dilim, Altınordu İlçe MEM&apos;in 2026 puan–yüzdelik tablosundan hesaplanır.</p>
     </div>
   );

@@ -10,7 +10,7 @@ export const SITE = {
 };
 
 /** Site haritasına girecek tüm sayfalar (/okullar/ artık ana sayfaya yönlenir, haritada yok); yeni sayfa eklerken buraya da ekleyin */
-export const PAGES = ["/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
+export const PAGES = ["/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 export function pageMeta(title: string, description: string, path: string): Metadata {
