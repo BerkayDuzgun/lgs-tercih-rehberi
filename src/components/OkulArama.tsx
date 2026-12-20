@@ -18,9 +18,16 @@ import { Pencere } from "./Pencere";
 
 const SAYFA = 30;
 
-/** Yüzdelik girişi ve yön göstergesinin açıklaması: ekranın kalbi */
-function DilimPaneli({ d, set, ildeki, hesapAc }: {
-  d: Arama; set: (p: Partial<Arama>) => void; ildeki: Program[]; hesapAc: (m: HesapModu) => void;
+/** Panel başlığı için seçili konum: "Konya · Selçuklu, Meram" (3'ten çok ilçede yalnızca sayı) */
+function kapsam(d: Arama) {
+  if (!d.il) return "Türkiye";
+  if (!d.ilce.length) return baslik(d.il);
+  return baslik(d.il) + " · " + (d.ilce.length > 3 ? d.ilce.length + " ilçe" : d.ilce.map(baslik).join(", "));
+}
+
+/** Yüzdelik girişi ve yön göstergesi. kume: yön süzgeci dışındaki tüm süzgeçler uygulanmış sonuç (sayılar listedekiyle aynı) */
+function DilimPaneli({ d, set, kume, hesapAc }: {
+  d: Arama; set: (p: Partial<Arama>) => void; kume: Program[]; hesapAc: (m: HesapModu) => void;
 }) {
   const [metin, setMetin] = useState<string | null>(null);
   const gorunen = metin ?? girdiYaz(d.dilim);
@@ -34,10 +41,10 @@ function DilimPaneli({ d, set, ildeki, hesapAc }: {
     else if (v != null && v > 0 && v <= 100) set({ dilim: v });
   };
   const sayac = useMemo(() => {
-    const m: Record<Yon, number> = { iddiali: 0, hedef: 0, guclu: 0 };
-    for (const p of ildeki) { const y = yon(p, d.dilim); if (y) m[y]++; }
+    const m: Record<Yon | "yok", number> = { iddiali: 0, hedef: 0, guclu: 0, yok: 0 };
+    for (const p of kume) m[yon(p, d.dilim) ?? "yok"]++;
     return m;
-  }, [ildeki, d.dilim]);
+  }, [kume, d.dilim]);
 
   return (
     <section aria-labelledby="dilim-baslik" className="grid gap-x-10 gap-y-4 border-y border-cizgi py-5 md:grid-cols-[minmax(0,19rem)_1fr]">
@@ -63,7 +70,7 @@ function DilimPaneli({ d, set, ildeki, hesapAc }: {
         </div>
       ) : (
         <div>
-          <p className="etiket">Yön göstergesi · {d.il ? baslik(d.il) : "Türkiye"}</p>
+          <p className="etiket">Yön göstergesi · {kapsam(d)}</p>
           <ul className="mt-1 grid border-t border-cizgi sm:grid-cols-3 sm:border-t-0">
             {YON_SIRASI.map((y) => (
               <li key={y} className="border-b border-cizgi sm:border-b-0 sm:border-l sm:first:border-l-0 sm:pl-4 sm:first:pl-0">
@@ -75,6 +82,7 @@ function DilimPaneli({ d, set, ildeki, hesapAc }: {
               </li>
             ))}
           </ul>
+          {sayac.yok > 0 && <p className="mt-1 text-sm text-soluk">Tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> program yön almaz.</p>}
           <p className="mt-2 text-sm text-soluk">Bu bir yerleşme tahmini değildir: okulun geçmiş tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir.</p>
         </div>
       )}
@@ -109,7 +117,9 @@ export function OkulArama() {
   const anahtarlar = useMemo(() => new Map(veri?.d.programlar.map((p) => [p.id, anahtar(p)]) ?? []), [veri]);
   const iller = useMemo(() => [...new Set(veri?.d.programlar.map((p) => p.il) ?? [])].sort((a, b) => a.localeCompare(b, "tr")), [veri]);
   const ildeki = useMemo(() => (veri?.d.programlar ?? []).filter((p) => !d.il || p.il === d.il), [veri, d.il]);
-  const sonuc = useMemo(() => (veri ? suz(veri.d.programlar, { ...d, q }, anahtarlar) : []), [veri, d, q, anahtarlar]);
+  // Yön sayıları yön süzgeci uygulanmadan önceki kümeden: seçili yönün dışındakiler de görünsün
+  const yonsuz = useMemo(() => (veri ? suz(veri.d.programlar, { ...d, q, yon: [] }, anahtarlar) : []), [veri, d, q, anahtarlar]);
+  const sonuc = useMemo(() => (d.yon.length && d.dilim != null ? yonsuz.filter((p) => d.yon.includes(yon(p, d.dilim)!)) : yonsuz), [yonsuz, d.yon, d.dilim]);
   const dSabit = JSON.stringify({ ...d, q });
   useEffect(() => setGoster(SAYFA), [dSabit]);
 
@@ -141,7 +151,7 @@ export function OkulArama() {
       <p className="etiket mb-4">
         {veri ? <>MEB e-Okul taban puanları · <span className="sayi">{sayiYaz(veri.d.programlar.length)}</span> program · {tarihYaz(veri.d.okundu)}</> : "MEB e-Okul taban puanları"}
       </p>
-      <DilimPaneli d={d} set={set} ildeki={ildeki} hesapAc={setHesap} />
+      <DilimPaneli d={d} set={set} kume={yonsuz} hesapAc={setHesap} />
 
       {/* Yapışkan arama çubuğu ve etkin süzgeç çipleri */}
       <div className="sticky top-0 z-20 -mx-4 border-b border-cizgi bg-krem px-4 pt-3 pb-2 md:static md:mx-0 md:border-0 md:px-0 md:pt-5">
@@ -179,7 +189,7 @@ export function OkulArama() {
 
       <div className="mt-4 grid items-start gap-8 md:grid-cols-[15rem_1fr] lg:grid-cols-[17rem_1fr]">
         <aside aria-label="Süzgeçler" className="hidden md:block">
-          <Filtreler d={d} set={set} ildeki={ildeki} />
+          <Filtreler d={d} set={set} ildeki={ildeki} yonKumesi={yonsuz} />
         </aside>
 
         <section aria-labelledby="sonuc-baslik" className="min-w-0">
@@ -239,7 +249,7 @@ export function OkulArama() {
               {iller.map((x) => <option key={x} value={x}>{baslik(x)}</option>)}
             </select>
           </label>
-          <Filtreler d={d} set={set} ildeki={ildeki} />
+          <Filtreler d={d} set={set} ildeki={ildeki} yonKumesi={yonsuz} />
         </Pencere>
       )}
       {hesap && (

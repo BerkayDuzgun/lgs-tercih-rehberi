@@ -27,10 +27,10 @@ function Grup({ baslik: b, children, not }: { baslik: string; children: ReactNod
 }
 const Sayi = ({ n }: { n: number | undefined }) => <span className="sayi text-[13px] opacity-70">{n ?? 0}</span>;
 
-/** Sayılar seçili ildeki (il yoksa tüm Türkiye) toplamlardır */
-export function Filtreler({ d, set, ildeki }: { d: Arama; set: (p: Partial<Arama>) => void; ildeki: Program[] }) {
+/** Tür, dil ve ilçe sayıları seçili ildeki toplamlardır; yön sayıları yonKumesi'nden (yön süzgeci hariç tüm süzgeçler) */
+export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Partial<Arama>) => void; ildeki: Program[]; yonKumesi: Program[] }) {
   const turSay = say(ildeki, (p) => p.tur), dilSay = say(ildeki, (p) => p.dil), ilceSay = say(ildeki, (p) => p.ilce);
-  const yonSay = say(ildeki, (p) => yon(p, d.dilim));
+  const yonSay = say(yonKumesi, (p) => yon(p, d.dilim));
   const diller = [...dilSay.keys()].filter((x): x is string => !!x).sort((a, b) => dilSay.get(b)! - dilSay.get(a)!);
   const ilceler = [...ilceSay.keys()].sort((a, b) => a.localeCompare(b, "tr"));
   return (
