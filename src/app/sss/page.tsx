@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { pageMeta } from "@/lib/site";
+
+export const metadata = pageMeta(
+  "LGS tercihi: sık sorulan sorular – LGS Lise Rehberi",
+  "Kaç lise tercihi yapılır, yerel ve merkezî yerleştirme farkı, boş kontenjan, taban puan, nakil dönemleri ve yetenek sınavlı okullar hakkında kısa yanıtlar.",
+  "/sss/",
+);
+
+const SORULAR: [string, string][] = [
+  ["LGS'de kaç lise tercihi yapabilirim?",
+    "MEB'in 2026 kurallarına göre merkezî sınavla öğrenci alan okullardan en fazla 10 tercih yapabilirsin. Bunun yanında yerel yerleştirme için en fazla 5 okul seçersin. Merkezî tercih yapabilmek için yerel tercih yapmak zorunludur, yani iki listeyi birlikte hazırlaman gerekir."],
+  ["Yerel yerleştirme ile merkezî yerleştirme arasındaki fark ne?",
+    "Merkezî yerleştirme LGS puanınla yapılır ve Türkiye'nin her yerindeki sınavla öğrenci alan okulları tercih edebilirsin. Yerel yerleştirmede ise en fazla 5 okul seçersin; 2026 kurallarına göre yerel tercihlerinin ilk 3'ü kayıt alanındaki okullardan olmalı. Ayrıca yerel listende aynı türden (Anadolu, Mesleki ve Teknik Anadolu, Anadolu İmam Hatip) en fazla 3 okul bulunabilir."],
+  ["Tercihlerimi hangi sırayla yazmalıyım?",
+    "En çok gitmek istediğin okuldan başla ve isteğine göre sırala. Liste senin isteğini yansıtmalı; bu yüzden çok istediğin bir okulu “nasılsa tutmaz” diye alta yazmak sana bir şey kazandırmaz. Yine de listenin sonuna, puanının rahatça yettiği okulları eklemeyi unutma."],
+  ["Puanım başka bir öğrenciyle eşit olursa ne olur?",
+    "MEB'in 2026 yerleştirme raporuna göre puan eşitliğinde sırasıyla ortaöğretim başarı puanı (OBP), sonra 8., 7. ve 6. sınıf yıl sonu başarı puanı yüksek olan öğrenci öne geçer."],
+  ["Sitedeki yüzdelik dilim neden “yaklaşık” yazıyor?",
+    "MEB, okulların taban yüzdelik dilimini bu verinin alındığı e-Okul sayfasında yayımlamıyor. Bu yüzden yüzdeliği puandan biz hesaplıyoruz. Hesapta kullandığımız 2026 puan dağılımı eğrisi Altınordu İlçe MEM LGS Planlama Defteri ile MEB 2026 Merkezî Sınav Raporu'na dayanıyor. Eğrinin noktaları arasında kalan değerler ara değerle bulunduğu için sonuç küçük sapmalar gösterebilir. Okulları karşılaştırırken puanı esas al."],
+  ["Puan hesaplayıcının verdiği puan kesin mi?",
+    "Hayır, yaklaşıktır. MEB, puan hesabında kullanılan standart sapmaları yayımlamıyor. Biz bunları 2026 sınav raporundaki soru güçlüğü ve güvenirlik değerlerinden kestiriyoruz. Sonuç, gerçek puanına yakın bir tahmin verir. Resmî puanın her zaman MEB'in açıkladığı sonuç belgesindeki puandır."],
+  ["“Boş kontenjan” toplam kontenjan mı?",
+    "Hayır. Sitede gördüğün sayı, e-Okul'da o an görünen güncel boş kontenjandır. Yerleştirme ve nakillerden sonra okulda kalan boş yer sayısını gösterir, okulun toplam kontenjanını göstermez. Toplam kontenjan bu kaynakta yok; onu MEB'in tercih dönemindeki duyurularından takip et."],
+  ["Taban puan neden değişiyor, bazı okullarda neden çizgi var?",
+    "Sitedeki taban puan, e-Okul'daki emsal puandır ve nakil dönemlerinde yeni öğrenciler yerleştikçe güncellenir. Bu yüzden ilk yerleştirmedeki taban puandan farklı olabilir. Çizgi (—) o program için e-Okul'da taban puan oluşmadığını gösterir. Eksik değeri tahminle doldurmuyoruz."],
+  ["Nakil dönemleri ne zaman?",
+    "2026 takviminde tercihler 13-24 Temmuz'da alındı, 1. nakil tercih başvuruları 5-7 Ağustos'ta, 2. nakil başvuruları 10-12 Ağustos'ta yapıldı. Takvim her yıl yeniden ilan edilir. Kendi tercih yılında MEB'in o yıl yayımladığı başvuru kılavuzunu esas al."],
+  ["Güzel sanatlar ya da spor lisesini düşünüyorsam ne yapmalıyım?",
+    "Yetenek sınavıyla öğrenci alan okullar (güzel sanatlar, spor gibi) kendi süreçlerini tercih ve yerleştirmeden önce tamamlar. Bu okullardan birine kesin kaydın yapılırsa diğer okul türlerini tercih edemezsin. Bu yüzden karar vermeden önce okulun sınav duyurusunu ve takvimini takip et."],
+  ["Pansiyon bilgisi neden yok?",
+    "Sitedeki okul verisini aldığımız e-Okul sayfasında pansiyon ve toplam kontenjan bilgisi bulunmuyor. Tahmin yürütmek yerine bu bilgileri boş bırakıyoruz. Pansiyonlu bir okul arıyorsan okulun kendi sayfasına veya MEB'in tercih dönemindeki duyurularına bak."],
+];
+
+export default function Sayfa() {
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: SORULAR.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
+  return (
+    <main className="metin">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <h1>Sık sorulan sorular</h1>
+      <p>
+        Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in 2026 belgelerine göre yazdık.
+        Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Okul aramak için <Link href="/okullar/">okullar sayfasına</Link> göz atabilirsin.
+      </p>
+      {SORULAR.map(([q, a]) => (
+        <section key={q}>
+          <h2>{q}</h2>
+          <p>{a}</p>
+        </section>
+      ))}
+    </main>
+  );
+}

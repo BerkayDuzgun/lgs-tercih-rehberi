@@ -1,0 +1,82 @@
+"""data/raw/eokul_okullar.jsonl -> public/data/okullar.json
+
+Her satır bir okulun bir programıdır (okul türü + yabancı dil + alan). Yalnızca MEB e-Okul
+"Taban Puan Bilgileri" sayfasındaki değerler kullanılır; yüzdelik dilim burada hesaplanmaz,
+arayüz src/lib/hesap.ts'teki resmî eğriyle hesaplar.
+"""
+import datetime as dt
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw" / "eokul_okullar.jsonl"
+DONE = ROOT / "data" / "raw" / "eokul_tamam.json"
+OUT = ROOT / "public" / "data" / "okullar.json"
+
+
+def sayi(s: str | None) -> float | None:
+    s = (s or "").strip().replace(".", "").replace(",", ".")
+    return float(s) if re.fullmatch(r"\d+(\.\d+)?", s) else None
+
+
+def tur(ad: str) -> str:
+    a = ad.replace("İ", "i").replace("I", "ı").lower()
+    for anahtar, t in (("fen lisesi", "fen"), ("sosyal bilimler", "sosyal"), ("imam hatip", "imam-hatip"),
+                       ("meslek", "mesleki"), ("teknik", "mesleki"), ("anadolu lisesi", "anadolu")):
+        if anahtar in a:
+            return t
+    return "diger"
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    if not RAW.exists():
+        print("data/raw/eokul_okullar.jsonl yok; önce scripts/fetch_data.py çalıştırılmalı.")
+        return 1
+    programlar, gorulen, sira, atlanan = [], set(), {}, 0
+    for satir in RAW.read_text("utf-8").splitlines():
+        o = json.loads(satir)
+        m = re.fullmatch(r"(.+?) / (.+) \((\d+)\) / .+", o["okul"])
+        assert m and m[3] == o["kod"], o["okul"]
+        ilce, ad = m[1].strip(), m[2].strip()
+        for s in o["satir"]:
+            okul_turu = s["Okul Türü"].strip()
+            alan = (s.get("Alan") or "").strip() or None
+            dil = (s.get("Yabancı Dil") or "").strip() or None
+            if alan and "SINAVSIZ" in alan.upper():
+                atlanan += 1  # sınavlı okulun merkezî yerleştirmeye girmeyen programı (e-Okul aynı sayfada listeliyor)
+                continue
+            anahtar = (o["kod"], okul_turu, dil, alan)
+            if anahtar in gorulen:  # aynı okul birden çok listede çıkabiliyor
+                continue
+            gorulen.add(anahtar)
+            sira[o["kod"]] = sira.get(o["kod"], 0) + 1
+            hazirlik = "Hazırlık Kontenjan" in s or "hazırlık sınıfı bulunan" in okul_turu.replace("İ", "i").replace("I", "ı").lower()
+            # Hazırlık sınıfı olan programlarda öğrenci hazırlığa yerleşir; taban o sütundadır.
+            taban = sayi(s.get("Hazırlık Puan")) if "Hazırlık Puan" in s else sayi(s.get("9.Sınıf Puan(Emsal Puan-1)"))
+            bos = sayi(s.get("Hazırlık Kontenjan")) if "Hazırlık Kontenjan" in s else sayi(s.get("9.Sınıf Kontenjan"))
+            programlar.append({
+                "id": f"{o['kod']}-{sira[o['kod']]}",
+                "kod": o["kod"], "ad": ad, "il": o["il"], "ilce": ilce, "tur": tur(okul_turu), "turAdi": okul_turu,
+                "alan": alan, "dil": dil, "hazirlik": hazirlik,
+                "bosKontenjan": None if bos is None else int(bos), "taban": taban,
+            })
+    programlar.sort(key=lambda p: (p["il"], p["ilce"], p["ad"], p["id"]))
+    tamam = DONE.exists()
+    veri = {
+        "kaynak": "MEB e-Okul – Ortaöğretim Kurumları Taban Puan Bilgileri",
+        "okundu": dt.date.fromtimestamp(RAW.stat().st_mtime).isoformat(),
+        "tamam": tamam,
+        "programlar": programlar,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(veri, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    print(f"{len(programlar)} program, {len({p['kod'] for p in programlar})} okul; {atlanan} sınavsız program dışarıda"
+          f"{'' if tamam else ' (e-Okul okuması henüz bitmedi; veri eksik)'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

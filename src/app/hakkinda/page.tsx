@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { pageMeta } from "@/lib/site";
+
+export const metadata = pageMeta(
+  "Hakkında – LGS Lise Rehberi",
+  "LGS Lise Rehberi'nin amacı, sunduğu araçlar, kullandığı resmî veri kaynakları ve verinin sınırları.",
+  "/hakkinda/",
+);
+
+export default function Sayfa() {
+  return (
+    <main className="metin">
+      <h1>Hakkında</h1>
+      <p>
+        LGS Lise Rehberi, lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için hazırlanmış ücretsiz bir yardımcıdır.
+        Amacımız, dağınık duran bilgileri tek yerde toplamak ve tercih listeni sakin kafayla, verilere bakarak hazırlamana yardım etmek.
+      </p>
+      <p>
+        Bu site bağımsız bir rehberdir. MEB ile resmî bir bağı yoktur. Kesin ve bağlayıcı bilgi her zaman e-Okul&apos;da ve MEB duyurularındadır.
+        Tercihini kaydetmeden önce oradan mutlaka kontrol et.
+      </p>
+
+      <h2>Neler yapabilirsin?</h2>
+      <ul>
+        <li><Link href="/">Puan ve yüzdelik hesaplayıcı</Link>: Doğru ve yanlış sayılarından yaklaşık LGS puanını ve yüzdelik dilimini gör.</li>
+        <li><Link href="/okullar/">Okul arama</Link>: Sınavla öğrenci alan liseleri ara, taban puanlarına ve güncel boş kontenjanlarına bak.</li>
+        <li><Link href="/tercihlerim/">Tercih taslağı</Link>: Merkezî yerleştirme için en fazla 10 okulluk listeni oluştur ve sırala.</li>
+        <li><Link href="/karsilastir/">Karşılaştırma</Link>: Aklındaki okulları yan yana koyup farklarını gör.</li>
+      </ul>
+      <p>
+        Listen ve ayarların yalnızca kendi tarayıcında saklanır, bize gönderilmez. Ayrıntılar için <Link href="/gizlilik-politikasi/">gizlilik politikasına</Link> bakabilirsin.
+      </p>
+
+      <h2>Veriler nereden geliyor?</h2>
+      <ul>
+        <li>Okul, program, taban puan ve boş kontenjan bilgileri MEB e-Okul&apos;daki herkese açık “Ortaöğretim Kurumları Taban Puan Bilgileri” sayfasından okunur.</li>
+        <li>Yüzdelik dilim eğrisi Altınordu İlçe MEM LGS Planlama Defteri ile MEB 2026 Merkezî Sınav Raporu&apos;na dayanır.</li>
+        <li>Puan hesabı için MEB 2026 Merkezî Sınav Raporu&apos;ndaki soru güçlüğü ve güvenirlik değerleri kullanılır.</li>
+        <li>Tercih sayısı kuralları MEB&apos;in 2026 İlk Yerleştirme Sonuç Raporu&apos;ndan, tercih ve nakil tarihleri 2026 başvuru kılavuzundan alınmıştır.</li>
+      </ul>
+
+      <h2>Bilmen gereken sınırlar</h2>
+      <ul>
+        <li>Sitede gördüğün boş kontenjan, e-Okul&apos;daki güncel boş yer sayısıdır. Okulun toplam kontenjanı değildir.</li>
+        <li>Taban puan, nakillerle güncellenen emsal puandır. Çizgi (—) görüyorsan o programda puan oluşmamıştır.</li>
+        <li>Yüzdelik dilim ve hesaplayıcının verdiği puan yaklaşıktır. MEB standart sapmaları yayımlamadığı için kesin değer hesaplanamaz.</li>
+        <li>Pansiyon ve toplam kontenjan bilgisi bu kaynakta yok. Bu yüzden sitede gösterilmez.</li>
+        <li>Veri, okunduğu günün durumunu yansıtır. Okuma sürerken bazı iller veya okullar listede eksik olabilir.</li>
+      </ul>
+      <p>
+        Bir hata fark edersen <Link href="/iletisim/">iletişim sayfasından</Link> bize yazabilirsin. Merak ettiklerin için <Link href="/sss/">sık sorulan sorulara</Link> da göz at.
+      </p>
+    </main>
+  );
+}

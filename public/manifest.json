@@ -1,0 +1,14 @@
+{
+  "name": "LGS Lise Rehberi",
+  "short_name": "LGS Rehber",
+  "description": "LGS puanı ve yüzdelik hesaplama, lise arama ve 10'luk tercih taslağı.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

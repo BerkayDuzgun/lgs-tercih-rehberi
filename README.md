@@ -1,0 +1,77 @@
+# LGS Lise Rehberi
+
+Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil öncelikli, statik bir web uygulaması. LGS puanını ve yüzdelik dilimini yaklaşık olarak hesaplar, sınavla öğrenci alan liseleri MEB e-Okul verisiyle listeler ve 10 okulluk bir tercih taslağı hazırlamaya yardım eder. Sunucu, veritabanı veya ücretli API gerektirmez.
+
+> MEB ile resmî bir bağı yoktur. Kesin bilgi e-Okul ve MEB duyurularındadır.
+
+## Özellikler
+
+- **Puan ve yüzdelik hesaplayıcı** (`/`): doğru/yanlış sayılarından yaklaşık LGS puanı ve 2026 dağılımına göre yaklaşık yüzdelik dilim
+- **Okul arama** (`/okullar/`): il, ilçe ve okul türüne göre süzme; taban (emsal) puan ve güncel boş kontenjan
+- **Tercih taslağı** (`/tercihlerim/`): merkezî yerleştirme için en fazla 10 okul, sıralama
+- **Karşılaştırma** (`/karsilastir/`): en fazla 3 okulu yan yana görme
+- Sık sorulan sorular (FAQPage yapısal verisi), site haritası, robots.txt, web uygulaması bildirimi
+- Liste ve ayarlar yalnızca tarayıcıda, `lgs:` önekli `localStorage` anahtarlarında tutulur; sunucuya gönderilmez
+- Çerez onayı ve isteğe bağlı Google AdSense (ortam değişkenleri tanımlı değilse reklam alanı oluşmaz)
+
+## Yerel kurulum
+
+Node.js 20.9 veya üstü gerekir.
+
+```bash
+npm install
+npm run dev            # geliştirme sunucusu: http://localhost:3000
+npm run typecheck      # tsc --noEmit
+npm test               # tests/hesap.test.ts (puan ve yüzdelik hesabı)
+npm run build          # statik çıktı: out/ (ardından scripts/postbuild.mjs)
+npm start              # out/ klasörünü yerelde sunar (serve@14)
+```
+
+## Veriyi güncelleme
+
+Python 3 gerekir (Windows'ta `py -3`). Bağımlılıklar:
+
+```bash
+py -3 -m pip install -r scripts/requirements.txt
+```
+
+| Komut | Ne yapar |
+|---|---|
+| `npm run update-data` | `scripts/update-data.mjs` sırayla `fetch_data.py` → `parse_and_build.py` → `validate_data.py` çalıştırır; bir adım başarısız olursa durur |
+| `npm run validate-data` | Yalnızca `validate_data.py` çalıştırır |
+| `py -3 -B scripts/validate_data.py --eksik-kabul` | Okuma bitmeden yapılan ara denetim: tamamlanma ve okul sayısı eşiğini atlar |
+
+Akış:
+
+1. **`scripts/fetch_data.py`** MEB e-Okul “Ortaöğretim Kurumları Taban Puan Bilgileri” sayfasını okur: dört tercih türü (fen/sosyal, Anadolu, imam hatip, mesleki) × 81 il × sınavlı okullar. Saniyede en fazla 1 istek gönderir. Her okul `data/raw/eokul_okullar.jsonl` dosyasına bir satır olarak eklenir. Yarıda kalırsa yeniden çalıştırıldığında kaldığı yerden sürer. CAPTCHA, engel sayfası veya beklenmeyen yanıt görürse `DURDU` yazıp çıkar; engeli aşmaya çalışmaz. Tüm okullar bitince `data/raw/eokul_tamam.json` oluşur. Baştan okumak için `--force`.
+2. **`scripts/parse_and_build.py`** JSONL dosyasını `public/data/okullar.json` dosyasına dönüştürür (`{ kaynak, okundu, tamam, programlar }`). `tamam`, `eokul_tamam.json` var mı diye belirlenir. Yüzdelik burada hesaplanmaz.
+3. **`scripts/validate_data.py`** `okullar.json` ve `yuzdelik-2026.json` dosyalarını denetler (alanlar, kurum kodları, puan ve kontenjan aralıkları, okul türleri, il sayısı, Türkçe karakterler, eğrinin tekdüzeliği, dosya boyutu). Hata varsa 1 ile çıkar.
+
+**Önemli:** e-Okul okuması bitene kadar `npm run validate-data` bilerek **KALDI** sonucunu verir, çünkü `tamam: false` olur ve okul sayısı eşiği karşılanmaz. Bu sürede ara denetim için `--eksik-kabul` kullanın. Arayüz, `tamam: false` iken verinin eksik olduğunu kullanıcıya gösterir.
+
+`public/data/yuzdelik-2026.json` (puan → yüzdelik eğrisi) betiklerle üretilmez. Kaynak belgelerden derlenmiştir ve kaynağı dosyanın `kaynak` alanında yazar. Ayrıntılar: [DATA_SOURCES.md](DATA_SOURCES.md).
+
+**Yeni yılda:** `yuzdelik-2026.json` ve `src/lib/hesap.ts` içindeki ders parametreleri yeni yılın MEB raporlarına göre güncellenmeli; tercih kuralları ve takvim geçen metinler (`/sss/` vb.) yeni başvuru kılavuzuna göre gözden geçirilmelidir.
+
+## Ortam değişkenleri
+
+`.env.example` dosyasını `.env.local` adıyla kopyalayın.
+
+| Değişken | Açıklama |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Yayın adresi. Canonical, Open Graph, site haritası ve robots.txt bundan üretilir; yayından önce mutlaka tanımlayın |
+| `NEXT_PUBLIC_BASE_PATH` | Yalnızca alt klasörde yayın için (ör. `/lgs-tercih-rehberi`) |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | `/iletisim/` sayfasındaki adres; boşsa “henüz tanımlanmadı” yazar |
+| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_ID` | İsteğe bağlı Google AdSense; boşken reklam alanı oluşmaz |
+
+## Yayınlama
+
+Proje `output: "export"` ile tamamen statik derlenir; `npm run build` çıktısı `out/` klasörüdür.
+
+- **Vercel:** Depoyu içe aktarın ve ortam değişkenlerini ekleyin. Next.js otomatik algılanır.
+- **Cloudflare Pages:** Derleme komutu `npm run build`, çıktı klasörü `out`.
+- **GitHub Pages (proje sitesi):** `NEXT_PUBLIC_BASE_PATH=/lgs-tercih-rehberi` ve `NEXT_PUBLIC_SITE_URL=https://KULLANICI.github.io/lgs-tercih-rehberi` ile derleyip `out/` klasörünü yayınlayın.
+
+## Lisans
+
+Kod [MIT](LICENSE) lisanslıdır. Okul verileri MEB e-Okul'un herkese açık sayfasından derlenmiştir; kaynaklar ve sınırlar için [DATA_SOURCES.md](DATA_SOURCES.md).

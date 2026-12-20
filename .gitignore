@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+__pycache__/
+*.part
+.DS_Store
+
+# Yayın izni olmayan üçüncü taraf kitapçık ve yalnızca karşılaştırmada kullanılan veri
+data/raw/lgs2026_taban_puan_kitapcigi.pdf
+data/raw/istanbul_mem_2025.json
+# "Tüm hakları MEB'e aittir, izinsiz çoğaltılamaz" ibaresi taşır; bilgileri kaynak gösterilerek kullanılır, dosya yayımlanmaz
+data/raw/lgs2026_meb_yerlestirme_raporu.pdf
