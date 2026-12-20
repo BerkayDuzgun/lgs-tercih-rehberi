@@ -7,10 +7,10 @@ export const metadata = pageMeta(
   "/",
 );
 
+/** Araç, marka bandının hemen altında tam genişlikte başlar; h1 araç panelindedir */
 export default function Sayfa() {
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-5 pb-10 md:pt-8">
-      <h1 className="mb-2 text-2xl font-bold md:text-3xl">Yüzdelik dilimine göre liseler</h1>
+    <main>
       <OkulArama />
     </main>
   );

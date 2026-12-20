@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SayfaBandi } from "@/components/Kabuk";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -10,13 +11,14 @@ export const metadata: Metadata = {
 
 export default function Bulunamadi() {
   return (
-    <main className="metin">
-      <p className="etiket">404</p>
-      <h1>Bu sayfa yok</h1>
-      <p>Adres taşınmış ya da yanlış yazılmış olabilir. Lise aramaya buradan dönebilirsin.</p>
-      <p className="mt-6">
-        <Link href="/" className="dugme-ana !text-white !no-underline">Lise aramaya dön</Link>
-      </p>
+    <main>
+      <SayfaBandi etiket="404" baslik="Bu sayfa yok" />
+      <div className="metin">
+        <p>Adres taşınmış ya da yanlış yazılmış olabilir. Lise aramaya buradan dönebilirsin.</p>
+        <p className="mt-6">
+          <Link href="/" className="dugme-ana !text-white !no-underline">Lise aramaya dön</Link>
+        </p>
+      </div>
     </main>
   );
 }

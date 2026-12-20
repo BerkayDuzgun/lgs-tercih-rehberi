@@ -1,11 +1,29 @@
 @import "tailwindcss";
 /* Lise Yolu: fildişi zemin, beyaz yüzey, çam vurgu, terracotta ikinci vurgu, kum çizgi. Hiyerarşi tipografi ve 1 px çizgiyle kurulur. */
 @theme {
-  --color-krem: #fbf9f4; --color-murekkep: #1f2422; --color-soluk: #5b605d; --color-cizgi: #e7e2d8; --color-cizgi-koyu: #cfc8b9;
+  /* Marka yüzeyi: bant ve araç paneli (her iki temada aynı koyu çam) */
+  --color-marka: #1b5e4b; --color-marka-koyu: #134638; --color-marka-acik: #2a7a62;
+  --color-krem: #fbf9f4; --color-yuzey: #ffffff; --color-murekkep: #1f2422; --color-soluk: #5b605d; --color-cizgi: #e7e2d8; --color-cizgi-koyu: #cfc8b9;
+  /* cam: etkileşim metni/çerçevesi (koyu temada açılır); dolu düğmeler bg-marka kullanır */
   --color-cam: #1b5e4b; --color-cam-koyu: #134638; --color-cam-acik: #e9f0ec;
   --color-terra: #c85a32; --color-terra-koyu: #a3461f; --color-terra-acik: #f8ebe3;
-  --color-tur-fen: #1b5e4b; --color-tur-anadolu: #2f5d8a; --color-tur-sosyal: #b0893a; --color-tur-ihl: #5f7f3a; --color-tur-mesleki: #c85a32; --color-tur-diger: #8a8f8b;
+  /* Yön renkleri: her yerde aynı üç renk, her zaman metinle birlikte (src/lib/yon.ts) */
+  --color-yon-iddiali: #c85a32; --color-yon-hedef: #b8860b; --color-yon-guclu: #2f8f5b;
+  /* Okul türü şeritleri: yön renkleriyle karışmasın diye ayrı, soğuk aile */
+  --color-tur-fen: #0e4d64; --color-tur-anadolu: #3b5ba9; --color-tur-sosyal: #8a6d3b; --color-tur-ihl: #4d6b2f; --color-tur-mesleki: #5e6a73; --color-tur-diger: #8a8f8b;
   --font-sans: var(--font-dm), system-ui, sans-serif; --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --ease-yol: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Koyu tema: sistem tercihine göre */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-krem: #0f1513; --color-yuzey: #161e1b; --color-murekkep: #e8e6e0; --color-soluk: #a3aaa6; --color-cizgi: #27312d; --color-cizgi-koyu: #3a4641;
+    --color-cam: #6cc3a0; --color-cam-koyu: #8fd6b8; --color-cam-acik: #1c3329;
+    --color-terra: #e07a52; --color-terra-koyu: #f0a07e; --color-terra-acik: #3a221a;
+    --color-yon-iddiali: #e07a52; --color-yon-hedef: #e0b04a; --color-yon-guclu: #5cc08a;
+    --color-tur-fen: #4aa3c0; --color-tur-anadolu: #7f9be0; --color-tur-sosyal: #c9a56a; --color-tur-ihl: #93b86a; --color-tur-mesleki: #9aa6ae; --color-tur-diger: #8a8f8b;
+  }
 }
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
@@ -21,19 +39,19 @@
 @layer components {
   .dugme, .dugme-ana, .dugme-sade { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 font-semibold transition-colors disabled:opacity-45; }
   .dugme { @apply hover:bg-cizgi/50; }
-  .dugme-ana { @apply bg-cam text-white hover:bg-cam-koyu; }
-  .dugme-sade { @apply border border-cizgi-koyu bg-white text-murekkep hover:border-cam; }
+  .dugme-ana { @apply bg-marka text-white hover:bg-marka-koyu; }
+  .dugme-sade { @apply border border-cizgi-koyu bg-yuzey text-murekkep hover:border-cam; }
   /* Yüzey: beyaz, 1 px kum çizgi, gölge yok */
-  .kutu { @apply rounded-lg border border-cizgi bg-white p-4 md:p-6; }
-  .giris { @apply min-h-12 w-full rounded-md border border-cizgi-koyu bg-white px-3 text-murekkep placeholder:text-soluk/70 focus:border-cam; }
+  .kutu { @apply rounded-lg border border-cizgi bg-yuzey p-4 md:p-6; }
+  .giris { @apply min-h-12 w-full rounded-md border border-cizgi-koyu bg-yuzey px-3 text-murekkep placeholder:text-soluk/70 focus:border-cam; }
   /* Seçim çipi: ince çizgi, seçilince çam dolgu */
-  .secim { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-cizgi-koyu bg-white px-3 text-[15px] font-medium text-murekkep hover:border-cam; }
-  .secim[aria-pressed="true"] { @apply border-cam bg-cam text-white; }
+  .secim { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-cizgi-koyu bg-yuzey px-3 text-[15px] font-medium text-murekkep hover:border-cam; }
+  .secim[aria-pressed="true"] { @apply border-marka bg-marka text-white; }
   /* Küçük mono etiket: bölüm başlıkları, sütun adları */
   .etiket { @apply font-mono text-xs font-medium tracking-wider text-soluk uppercase; }
   /* Sayılar: mono, eşit genişlik */
   .sayi { @apply font-mono tabular-nums; }
-  .rozet { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-terra px-1.5 font-mono text-xs leading-none font-semibold text-white tabular-nums; }
+  .rozet { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#A3461F] px-1.5 font-mono text-xs leading-none font-semibold text-white tabular-nums; }
   .rozet-ust { @apply absolute -top-1.5 -right-2.5; }
   /* Uzun metin sayfaları */
   .metin { @apply mx-auto max-w-2xl px-4 py-8 md:py-12; }
@@ -47,7 +65,7 @@
 }
 
 /* Pencere: mobilde alttan açılan sayfa, masaüstünde ortada. Arka plan karartılır; gövde kaydırması Pencere.tsx'te kilitlenir. */
-dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 0.75rem 0.75rem 0 0; border: 1px solid var(--color-cizgi); background: #fff; color: var(--color-murekkep); padding: 0; }
+dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 0.75rem 0.75rem 0 0; border: 1px solid var(--color-cizgi); background: var(--color-yuzey); color: var(--color-murekkep); padding: 0; }
 dialog::backdrop { background: rgb(31 36 34 / 0.55); }
 @media (min-width: 768px) { dialog { margin: auto; max-width: 40rem; border-radius: 0.75rem; } }
 
@@ -58,4 +76,13 @@ dialog::backdrop { background: rgb(31 36 34 / 0.55); }
   .yalniz-yazdir { display: block !important; }
   body { background: #fff; font-size: 11pt; }
   @page { margin: 14mm; }
+}
+
+/* Hareket: yalnızca anlam taşıyan geçişler, 150–220 ms; hareket azaltma tercihinde kapalı */
+@keyframes giris { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes alttan { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.giris-anim { animation: giris 180ms var(--ease-yol) both; }
+dialog[open] { animation: alttan 200ms var(--ease-yol) both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

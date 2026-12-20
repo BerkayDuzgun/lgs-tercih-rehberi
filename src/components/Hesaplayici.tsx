@@ -7,7 +7,7 @@ const BOS = Object.fromEntries(DERSLER.map((d) => [d.id, { d: 0, y: 0 }])) as Re
 const netYaz = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export type HesapModu = "net" | "puan";
 const MODLAR: [HesapModu, string][] = [["net", "Netlerden"], ["puan", "Puandan"]];
-const giris = "sayi min-h-11 w-full rounded-md border border-cizgi-koyu bg-white px-1 text-center text-lg focus:border-cam";
+const giris = "sayi min-h-11 w-full rounded-md border border-cizgi-koyu bg-yuzey px-1 text-center text-lg focus:border-cam";
 
 /** Doğru/yanlış veya puandan yaklaşık yüzdelik dilim; sonucu kullan() ile arama ekranına aktarır */
 export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; kullan: (dilim: number, puan: number) => void }) {

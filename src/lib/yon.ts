@@ -21,6 +21,13 @@ export const YONLER: Record<Yon, { ad: string; aciklama: string }> = {
 };
 export const YON_SIRASI: Yon[] = ["iddiali", "hedef", "guclu"];
 
+/** Yön renkleri tek yerde (globals.css --color-yon-*): şerit, dolgu ve SVG için. Renk tek başına anlam taşımaz; her zaman YONLER[y].ad ile birlikte kullanın. */
+export const YON_RENK: Record<Yon, { serit: string; zemin: string; css: string }> = {
+  iddiali: { serit: "border-l-yon-iddiali", zemin: "bg-yon-iddiali", css: "var(--color-yon-iddiali)" },
+  hedef: { serit: "border-l-yon-hedef", zemin: "bg-yon-hedef", css: "var(--color-yon-hedef)" },
+  guclu: { serit: "border-l-yon-guclu", zemin: "bg-yon-guclu", css: "var(--color-yon-guclu)" },
+};
+
 /** Okulun tabanına karşılık gelen yaklaşık genel yüzdelik (2026 eğrisi); taban yoksa null */
 export const okulDilimi = (p: Program) => (p.taban == null ? null : yuzdelik(p.taban));
 

@@ -1,4 +1,5 @@
-import { TercihListesi } from "@/components/TercihListesi";
+import { SayfaBandi } from "@/components/Kabuk";
+import { BantDilimi, TercihListesi } from "@/components/TercihListesi";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -9,12 +10,13 @@ export const metadata = pageMeta(
 
 export default function Sayfa() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6 md:py-10">
-      <header className="yazdirma">
-        <p className="etiket">Tercih taslağı · en fazla 10 okul</p>
-        <h1 className="mt-1 text-2xl font-bold md:text-3xl">Tercihlerim</h1>
-      </header>
-      <TercihListesi />
+    <main>
+      <SayfaBandi etiket="Tercih taslağı · en fazla 10 okul" baslik="Tercihlerim" genislik="max-w-3xl" yazdirmadaGizle>
+        <BantDilimi />
+      </SayfaBandi>
+      <div className="mx-auto max-w-3xl px-4 pt-5 pb-6 md:pt-6 md:pb-10">
+        <TercihListesi />
+      </div>
     </main>
   );
 }

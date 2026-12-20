@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
@@ -39,19 +40,21 @@ export default function Sayfa() {
     mainEntity: SORULAR.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
   return (
-    <main className="metin">
+    <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <h1>Sık sorulan sorular</h1>
-      <p>
-        Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in 2026 belgelerine göre yazdık.
-        Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Lise aramak için <Link href="/">ana sayfadaki aramayı</Link> kullanabilirsin.
-      </p>
-      {SORULAR.map(([q, a]) => (
-        <section key={q}>
-          <h2>{q}</h2>
-          <p>{a}</p>
-        </section>
-      ))}
+      <SayfaBandi etiket="Rehber" baslik="Sık sorulan sorular" />
+      <div className="metin">
+        <p>
+          Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in 2026 belgelerine göre yazdık.
+          Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Lise aramak için <Link href="/">ana sayfadaki aramayı</Link> kullanabilirsin.
+        </p>
+        {SORULAR.map(([q, a]) => (
+          <section key={q}>
+            <h2>{q}</h2>
+            <p>{a}</p>
+          </section>
+        ))}
+      </div>
     </main>
   );
 }

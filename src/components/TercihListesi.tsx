@@ -6,7 +6,7 @@ import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/
 import { yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
-import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
+import { YONLER, YON_RENK, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
 import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
@@ -42,19 +42,19 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
     setHata(""); setDuzenle(false);
   };
 
+  // Dilim kayıtlıysa büyük rakam üstteki bantta (BantDilimi); burada yalnızca kısa not ve değiştirme
   if (dilim != null && !duzenle) return (
-    <section aria-labelledby="dilim-baslik" className="yazdirma mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-y border-cizgi py-5">
-      <div>
-        <h2 id="dilim-baslik" className="etiket">Yüzdelik dilimin</h2>
-        <p className="sayi mt-1 text-5xl leading-none font-semibold text-cam">{yuzdeYaz(dilim)}</p>
-        {puan != null && <p className="mt-2 text-[15px] text-soluk">LGS puanın <span className="sayi text-murekkep">{puanYaz(puan)}</span></p>}
-      </div>
-      <button type="button" className="dugme-sade" onClick={ac}>Değiştir</button>
+    <section aria-labelledby="dilim-baslik" className="yazdirma flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-cizgi pb-4">
+      <p className="min-w-0 flex-1 text-[15px] text-soluk">
+        <span id="dilim-baslik" className="font-medium text-murekkep">Yön etiketleri <span className="sayi">{yuzdeYaz(dilim)}</span> dilimine göre.</span>{" "}
+        Dilimin değiştiyse güncelle.
+      </p>
+      <button type="button" className="dugme-sade" onClick={ac}>Dilimi değiştir</button>
     </section>
   );
 
   return (
-    <section aria-labelledby="dilim-baslik" className="yazdirma mt-5 border-y border-cizgi py-5">
+    <section aria-labelledby="dilim-baslik" className="yazdirma giris-anim border-b border-cizgi pb-5">
       <h2 id="dilim-baslik" className="etiket">Yüzdelik dilimin</h2>
       <p className="mt-1 text-[15px] text-soluk">Dilimini yazarsan her okulun yönünü ve listenin dengesini gösteririz. Bilgi yalnızca bu cihazda kalır.</p>
       <form onSubmit={dilimKaydet} className="mt-3 flex max-w-sm gap-2">
@@ -85,8 +85,28 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
   );
 }
 
+/** Sayfa bandının sağında: adayın dilimi dev rakamla (bant her iki temada koyu çam, metin beyaz) */
+export function BantDilimi() {
+  const dilim = useYuzdelik(), puan = usePuan(), n = useListe().length;
+  return (
+    <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
+      <div>
+        <p className="font-mono text-xs font-medium tracking-wider text-white/80 uppercase">Yüzdelik dilimin</p>
+        {dilim != null
+          ? <p className="sayi giris-anim mt-1 text-5xl leading-none font-semibold text-white md:text-6xl">{yuzdeYaz(dilim)}</p>
+          : <p className="mt-1.5 text-[15px] text-white/85">Henüz girilmedi; aşağıya yaz.</p>}
+        {puan != null && <p className="mt-2 text-[15px] text-white/85">LGS puanın <span className="sayi text-white">{puanYaz(puan)}</span></p>}
+      </div>
+      <div>
+        <p className="font-mono text-xs font-medium tracking-wider text-white/80 uppercase">Taslak</p>
+        <p className="sayi mt-1 text-3xl leading-none font-semibold text-white">{n}<span className="text-white/80">/{TERCIH_SINIRI}</span></p>
+      </div>
+    </div>
+  );
+}
+
 function Uyari({ children }: { children: ReactNode }) {
-  return <p className="border-l border-terra-koyu py-1 pl-4 text-[15px]">{children}</p>;
+  return <p className="giris-anim border-l-2 border-terra-koyu py-1 pl-4 text-[15px]">{children}</p>;
 }
 
 /** Yalnızca kâğıtta: logo, tarih, dilim/puan, resmî kılavuz düzeninde numaralı tablo */
@@ -94,7 +114,7 @@ function YazdirmaBlogu({ okulList, dilim, puan }: { okulList: { id: string; p?: 
   const bugun = useBugun();
   const hucre = "border border-black px-1.5 py-1 align-top";
   return (
-    <div className="yalniz-yazdir text-black">
+    <div className="yalniz-yazdir bg-white text-black [--color-murekkep:#000] [--color-soluk:#333] [--color-cizgi:#999] [--color-cizgi-koyu:#666]">
       <div className="flex items-end justify-between gap-4 border-b border-black pb-2">
         <BrandLogo surum="tam" zemin="acik" className="h-8 w-auto" />
         <p className="text-[10pt]">{bugun}</p>
@@ -177,7 +197,7 @@ export function TercihListesi() {
   if (!liste.length) return (
     <>
       <DilimAlani dilim={dilim} puan={puan} />
-      <div className="mt-6 border-l-4 border-l-cizgi-koyu bg-white py-5 pr-4 pl-5">
+      <div className="mt-6 border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
         <h2 className="text-xl font-semibold">Taslağın henüz boş</h2>
         <p className="mt-2 text-soluk">Lise ararken beğendiğin okulları “Listeye ekle” ile buraya taşı. En fazla {TERCIH_SINIRI} okul ekleyebilirsin; liste yalnızca bu cihazda saklanır.</p>
         <Link className="dugme-ana mt-4" href="/">Lise ara</Link>
@@ -194,7 +214,7 @@ export function TercihListesi() {
           <p className="text-[15px] text-soluk"><span className="sayi font-semibold text-murekkep">{liste.length}/{TERCIH_SINIRI}</span> okul. En çok istediğini en üste koy; yerleştirme sırana göre yapılır.</p>
           {dilim != null && bilinen.length > 0 && (
             <p className="flex flex-wrap gap-x-3 gap-y-1 text-[15px]" aria-label="Yön dağılımı">
-              {YON_SIRASI.map((y) => <span key={y}><span className="sayi font-semibold">{dagilim[y]}</span> {YONLER[y].ad}</span>)}
+              {YON_SIRASI.map((y) => <span key={y} className="inline-flex items-baseline gap-1.5"><span className="sayi font-semibold">{dagilim[y]}</span><YonEtiketi y={y} /></span>)}
               {tabansiz > 0 && <span className="text-soluk"><span className="sayi">{tabansiz}</span> tabansız</span>}
             </p>
           )}
@@ -225,7 +245,7 @@ export function TercihListesi() {
           {okulList.map(({ id, p }, i) => {
             const y = p ? yon(p, dilim) : null;
             return (
-              <li key={id} className={`border border-l-4 border-cizgi bg-white ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
+              <li key={id} className={`border border-l-4 border-cizgi bg-yuzey transition-colors duration-200 ${y ? YON_RENK[y].serit : "border-l-cizgi-koyu"}`}>
                 <div className="flex gap-3 px-3 pt-3 pb-2 sm:px-4">
                   <span className="sayi w-6 shrink-0 pt-0.5 text-right text-lg font-semibold text-soluk">{i + 1}</span>
                   <div className="min-w-0 flex-1">
@@ -234,7 +254,7 @@ export function TercihListesi() {
                         <p className="min-w-0 text-lg leading-snug font-semibold break-words hyphens-auto">{p.ad}</p>
                         {y && <YonEtiketi y={y} />}
                       </div>
-                      <p className="mt-0.5 text-[15px] break-words"><span className="font-medium">{okulAlt(p)}</span><span className="text-soluk"> · {yer(p)}</span></p>
+                      <p className="mt-0.5 text-[15px] break-words"><span aria-hidden="true" className={`mr-1.5 inline-block size-2 rounded-full align-middle ${TURLER[p.tur].zemin}`} /><span className="font-medium">{okulAlt(p)}</span><span className="text-soluk"> · {yer(p)}</span></p>
                       <dl className="mt-2 grid grid-cols-3 gap-x-2 text-[15px]">
                         <div className="min-w-0"><dt className="etiket">Taban</dt><dd className="sayi">{puanYaz(p.taban)}</dd></div>
                         <div className="min-w-0"><dt className="etiket">Dilim</dt><dd className="sayi">{p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`}</dd></div>

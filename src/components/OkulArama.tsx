@@ -1,34 +1,36 @@
 "use client";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { LayoutGrid, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, type Siralama } from "@/lib/arama";
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { useYuzdelik, yaz } from "@/lib/store";
 import { useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
-import { YONLER, YON_SIRASI, yon, type Yon } from "@/lib/yon";
+import { YONLER, YON_RENK, YON_SIRASI, yon, type Yon } from "@/lib/yon";
 import { AdSlot } from "./AdSlot";
 import { filtreAc, useFiltreAcik } from "./aramaDurumu";
+import { BosDurum } from "./BosDurum";
 import { Filtreler } from "./Filtreler";
 import { Hesaplayici, type HesapModu } from "./Hesaplayici";
 import { OkulAyrinti } from "./OkulAyrinti";
 import { OkulKarti, SatirIskeleti } from "./OkulKarti";
+import { OkulTablosu } from "./OkulTablosu";
 import { useOkulVerisi } from "./okulYardim";
 import { Pencere } from "./Pencere";
+import { Sayac } from "./Sayac";
 
 const SAYFA = 30;
+type Cip = [string, () => void];
 
-/** Panel başlığı için seçili konum: "Konya · Selçuklu, Meram" (3'ten çok ilçede yalnızca sayı) */
+/** Seçili konum: "Konya · Selçuklu, Meram" (3'ten çok ilçede yalnızca sayı) */
 function kapsam(d: Arama) {
   if (!d.il) return "Türkiye";
   if (!d.ilce.length) return baslik(d.il);
   return baslik(d.il) + " · " + (d.ilce.length > 3 ? d.ilce.length + " ilçe" : d.ilce.map(baslik).join(", "));
 }
 
-/** Yüzdelik girişi ve yön göstergesi. kume: yön süzgeci dışındaki tüm süzgeçler uygulanmış sonuç (sayılar listedekiyle aynı) */
-function DilimPaneli({ d, set, kume, hesapAc }: {
-  d: Arama; set: (p: Partial<Arama>) => void; kume: Program[]; hesapAc: (m: HesapModu) => void;
-}) {
+/** Panelin dev yüzdelik girişi: beyaz yüzey, mono rakamlar */
+function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void }) {
   const [metin, setMetin] = useState<string | null>(null);
   const gorunen = metin ?? girdiYaz(d.dilim);
   const n = metin == null ? d.dilim : girdiOku(metin);
@@ -40,52 +42,64 @@ function DilimPaneli({ d, set, kume, hesapAc }: {
     if (s.trim() === "") set({ dilim: null, yon: [] });
     else if (v != null && v > 0 && v <= 100) set({ dilim: v });
   };
+  return (
+    <div className="min-w-0">
+      <label htmlFor="dilim" className="block rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-terra focus-within:ring-2">
+        <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">Yüzdelik dilimin</span>
+        <span className="flex items-baseline gap-1">
+          <span aria-hidden className="font-mono text-2xl text-[#5b605d] md:text-3xl">%</span>
+          <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-[#cfc8b9] md:text-5xl"
+            inputMode="decimal" placeholder="3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
+            aria-invalid={hata || undefined} aria-describedby={hata ? "dilim-hata" : undefined} />
+        </span>
+      </label>
+      {hata && <p id="dilim-hata" role="alert" className="mt-1 text-[15px] text-white">0 ile 100 arasında bir dilim yaz (ör. 3,45).</p>}
+    </div>
+  );
+}
+
+/** Canlı özet şeridi: sonuç sayısı ve yön sayıları; yön düğmeleri süzgeç olarak da çalışır */
+function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama>) => void; kume: Program[]; toplam: number }) {
   const sayac = useMemo(() => {
     const m: Record<Yon | "yok", number> = { iddiali: 0, hedef: 0, guclu: 0, yok: 0 };
     for (const p of kume) m[yon(p, d.dilim) ?? "yok"]++;
     return m;
   }, [kume, d.dilim]);
-
   return (
-    <section aria-labelledby="dilim-baslik" className="grid gap-x-10 gap-y-4 border-y border-cizgi py-5 md:grid-cols-[minmax(0,19rem)_1fr]">
-      <div>
-        <label htmlFor="dilim" id="dilim-baslik" className="etiket">Yüzdelik dilimin</label>
-        <div className="mt-1 flex items-baseline gap-1 border-b-2 border-murekkep focus-within:border-cam">
-          <span aria-hidden className="text-3xl font-medium text-soluk">%</span>
-          <input id="dilim" className="min-h-14 tabular-nums tracking-tight w-full min-w-0 bg-transparent text-4xl font-semibold outline-none placeholder:text-cizgi-koyu"
-            inputMode="decimal" placeholder="3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
-            aria-describedby="dilim-not" aria-invalid={hata || undefined} />
-        </div>
-        {hata && <p role="alert" className="mt-1 text-[15px] text-terra-koyu">0 ile 100 arasında bir dilim yaz (ör. 3,45).</p>}
-        <p id="dilim-not" className="mt-3 text-[15px] text-soluk">Bilmiyor musun?</p>
-        <div className="mt-1 flex flex-wrap gap-2">
-          <button className="dugme-sade px-3 text-[15px]" onClick={() => hesapAc("net")}>Netlerden hesapla</button>
-          <button className="dugme-sade px-3 text-[15px]" onClick={() => hesapAc("puan")}>Puandan çevir</button>
-        </div>
-      </div>
-      {d.dilim == null ? (
-        <div className="text-[15px] md:pt-5">
-          <p><b>Neden puan değil de yüzdelik dilim?</b> Sınavın zorluğu her yıl değiştiği için aynı puan farklı yıllarda farklı başarıyı gösterir. Yüzdelik dilim ise o yıl sınava girenler arasındaki yerini gösterir; okulları kıyaslamak için daha sağlam bir ölçüdür.</p>
-          <p className="mt-2 text-soluk">Dilimini girince okullar senin için “İddialı / Hedef / Güçlü ihtimal” diye ayrılır.</p>
-        </div>
-      ) : (
-        <div>
-          <p className="etiket">Yön göstergesi · {kapsam(d)}</p>
-          <ul className="mt-1 grid border-t border-cizgi sm:grid-cols-3 sm:border-t-0">
-            {YON_SIRASI.map((y) => (
-              <li key={y} className="border-b border-cizgi sm:border-b-0 sm:border-l sm:first:border-l-0 sm:pl-4 sm:first:pl-0">
-                <button className="block min-h-11 w-full py-2 text-left" aria-pressed={d.yon.includes(y)}
-                  onClick={() => set({ yon: d.yon.includes(y) ? d.yon.filter((x) => x !== y) : [...d.yon, y] })}>
-                  <span className={`font-semibold ${d.yon.includes(y) ? "text-cam underline underline-offset-4" : ""}`}>{YONLER[y].ad} <span className="sayi font-normal text-soluk">{sayiYaz(sayac[y])}</span></span>
-                  <span className="block text-sm text-soluk">{YONLER[y].aciklama}.</span>
+    <section aria-labelledby="ozet-baslik" className="border-b border-cizgi bg-yuzey">
+      <div className="mx-auto max-w-6xl px-4 py-3">
+        <h2 id="ozet-baslik" className="flex flex-wrap items-baseline gap-x-2 text-lg font-semibold" aria-live="polite">
+          <span><Sayac n={toplam} className="text-2xl" /> program</span>
+          <span className="text-[15px] font-normal text-soluk">{kapsam(d)}</span>
+        </h2>
+        {d.dilim == null ? (
+          <div className="mt-1 text-[15px] text-soluk">Dilimini yazınca okullar senin için <b className="text-murekkep">İddialı · Hedef · Güçlü ihtimal</b> diye ayrılır.{" "}
+            <details className="inline"><summary className="inline cursor-pointer font-medium text-cam underline underline-offset-4">Neden yüzdelik?</summary>
+              <span className="mt-1 block">Sınavın zorluğu her yıl değiştiği için aynı puan farklı yıllarda farklı başarıyı gösterir. Yüzdelik dilim ise o yıl sınava girenler arasındaki yerini gösterir; okulları kıyaslamak için daha sağlam bir ölçüdür.</span>
+            </details>
+          </div>
+        ) : (
+          <>
+            <div role="group" aria-label="Yön göstergesi" className="mt-2 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+              {YON_SIRASI.map((y) => (
+                <button key={y} aria-pressed={d.yon.includes(y)} title={YONLER[y].aciklama}
+                  onClick={() => set({ yon: d.yon.includes(y) ? d.yon.filter((x) => x !== y) : [...d.yon, y] })}
+                  className={`flex min-h-12 flex-col justify-center border border-l-4 border-cizgi-koyu px-3 py-1 text-left transition-colors duration-150 sm:min-w-36 ${YON_RENK[y].serit} ${d.yon.includes(y) ? "bg-cam-acik ring-1 ring-cam" : "bg-yuzey hover:bg-cam-acik/50"}`}>
+                  <span className="text-sm leading-tight font-semibold">{YONLER[y].ad}</span>
+                  <Sayac n={sayac[y]} className="text-xl leading-tight font-semibold" />
                 </button>
-              </li>
-            ))}
-          </ul>
-          {sayac.yok > 0 && <p className="mt-1 text-sm text-soluk">Tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> program yön almaz.</p>}
-          <p className="mt-2 text-sm text-soluk">Bu bir yerleşme tahmini değildir: okulun geçmiş tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir.</p>
-        </div>
-      )}
+              ))}
+            </div>
+            <details className="mt-2 text-sm text-soluk">
+              <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> program yön almaz</span>}</summary>
+              <ul className="mt-1 grid gap-1 sm:grid-cols-3">
+                {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {YONLER[y].aciklama}.</li>)}
+              </ul>
+              <p className="mt-1">Yerleşme tahmini değildir: okulun geçmiş tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir.</p>
+            </details>
+          </>
+        )}
+      </div>
     </section>
   );
 }
@@ -100,7 +114,6 @@ export function OkulArama() {
   useAramaKisayolu(aramaRef);
   const q = useDeferredValue(d.q);
   const [goster, setGoster] = useState(SAYFA);
-  const [secili, setSecili] = useState<Program | null>(null);
   const [hesap, setHesap] = useState<HesapModu | null>(null);
   const [mesaj, setMesaj] = useState("");
 
@@ -120,87 +133,122 @@ export function OkulArama() {
   // Yön sayıları yön süzgeci uygulanmadan önceki kümeden: seçili yönün dışındakiler de görünsün
   const yonsuz = useMemo(() => (veri ? suz(veri.d.programlar, { ...d, q, yon: [] }, anahtarlar) : []), [veri, d, q, anahtarlar]);
   const sonuc = useMemo(() => (d.yon.length && d.dilim != null ? yonsuz.filter((p) => d.yon.includes(yon(p, d.dilim)!)) : yonsuz), [yonsuz, d.yon, d.dilim]);
-  const dSabit = JSON.stringify({ ...d, q });
+  const dSabit = JSON.stringify({ ...d, q, ayrinti: null, gorunum: null });
   useEffect(() => setGoster(SAYFA), [dSabit]);
+
+  // Ayrıntı: ?ayrinti=<id> ile paylaşılır; açarken geçmişe kayıt eklenir, geri tuşu kapatır
+  const secili = d.ayrinti && veri ? veri.harita.get(d.ayrinti) ?? null : null;
+  const ayrintiAc = (p: Program) => {
+    const u = new URLSearchParams(location.search);
+    u.set("ayrinti", p.id);
+    history.pushState({ lgsAyrinti: true }, "", `${location.pathname}?${u.toString().replaceAll("%2C", ",")}`);
+    set({ ayrinti: p.id });
+  };
+  const ayrintiKapat = () => {
+    if ((history.state as { lgsAyrinti?: boolean } | null)?.lgsAyrinti) history.back();
+    else set({ ayrinti: null });
+  };
 
   const fs = suzgecSayisi(d);
   const temizle = () => set({ ilce: [], tur: [], dil: [], hazirlik: "hepsi", yon: [] });
   const ilSec = (v: string) => set({ il: v || null, ilce: [] });
 
-  // Etkin süzgeç çipleri: her biri tek dokunuşla kaldırılır
-  const cipler: [string, () => void][] = [
-    ...(d.il ? [[baslik(d.il), () => ilSec("")] as [string, () => void]] : []),
-    ...d.ilce.map((x) => [baslik(x), () => set({ ilce: d.ilce.filter((y) => y !== x) })] as [string, () => void]),
-    ...d.yon.map((x) => [YONLER[x].ad, () => set({ yon: d.yon.filter((y) => y !== x) })] as [string, () => void]),
-    ...d.tur.map((x) => [TURLER[x].kisa, () => set({ tur: d.tur.filter((y) => y !== x) })] as [string, () => void]),
-    ...d.dil.map((x) => [x, () => set({ dil: d.dil.filter((y) => y !== x) })] as [string, () => void]),
-    ...(d.hazirlik !== "hepsi" ? [[d.hazirlik === "var" ? "Hazırlıklı" : "Hazırlıksız", () => set({ hazirlik: "hepsi" })] as [string, () => void]] : []),
+  const cipler: Cip[] = [
+    ...(d.il ? [[baslik(d.il), () => ilSec("")] as Cip] : []),
+    ...d.ilce.map((x) => [baslik(x), () => set({ ilce: d.ilce.filter((y) => y !== x) })] as Cip),
+    ...d.yon.map((x) => [YONLER[x].ad, () => set({ yon: d.yon.filter((y) => y !== x) })] as Cip),
+    ...d.tur.map((x) => [TURLER[x].kisa, () => set({ tur: d.tur.filter((y) => y !== x) })] as Cip),
+    ...d.dil.map((x) => [x, () => set({ dil: d.dil.filter((y) => y !== x) })] as Cip),
+    ...(d.hazirlik !== "hepsi" ? [[d.hazirlik === "var" ? "Hazırlıklı" : "Hazırlıksız", () => set({ hazirlik: "hepsi" })] as Cip] : []),
   ];
 
-  const oneriler: [string, () => void][] = [];
-  if (veri && !sonuc.length) {
-    if (d.q) oneriler.push([`“${d.q}” aramasını temizle`, () => set({ q: "" })]);
-    if (d.yon.length) oneriler.push(["Yön süzgecini kaldır", () => set({ yon: [] })]);
-    if (d.ilce.length) oneriler.push(["İlçe seçimini kaldır", () => set({ ilce: [] })]);
-    if (fs) oneriler.push(["Tüm süzgeçleri temizle", temizle]);
-    if (d.il) oneriler.push(["Tüm Türkiye'de ara", () => ilSec("")]);
-  }
+  // Boş sonuçta tek tıkla gevşetme: önce süzgeçler, sonra il, en son arama metni
+  const gevset: [string, () => void] | null = !veri || sonuc.length ? null
+    : fs ? ["Süzgeçleri gevşet", temizle]
+      : d.il ? ["Tüm Türkiye'de ara", () => ilSec("")]
+        : d.q ? ["Aramayı temizle", () => set({ q: "" })] : null;
 
+  const sayfa = sonuc.slice(0, goster);
   return (
-    <div>
-      <p className="etiket mb-4">
-        {veri ? <>MEB e-Okul taban puanları · <span className="sayi">{sayiYaz(veri.d.programlar.length)}</span> program · {tarihYaz(veri.d.okundu)}</> : "MEB e-Okul taban puanları"}
-      </p>
-      <DilimPaneli d={d} set={set} kume={yonsuz} hesapAc={setHesap} />
-
-      {/* Yapışkan arama çubuğu ve etkin süzgeç çipleri */}
-      <div className="sticky top-0 z-20 -mx-4 border-b border-cizgi bg-krem px-4 pt-3 pb-2 md:static md:mx-0 md:border-0 md:px-0 md:pt-5">
-        <div className="flex gap-2">
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">Okul adı, ilçe veya kurum kodu ara</span>
-            <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
-            <input ref={aramaRef} type="search" className="giris pr-10 pl-9" placeholder="Okul, ilçe veya kurum kodu" value={d.q} onChange={(e) => set({ q: e.target.value })} />
-            {d.q ? <button className="dugme absolute top-0.5 right-0.5 px-0" aria-label="Aramayı temizle" onClick={() => set({ q: "" })}><X size={18} /></button>
-              : <kbd className="sayi pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-cizgi-koyu px-1.5 text-xs text-soluk md:block">/</kbd>}
-          </label>
-          <label className="hidden w-52 md:block">
-            <span className="sr-only">İl</span>
-            <select className="giris font-medium" value={d.il ?? ""} onChange={(e) => ilSec(e.target.value)}>
-              <option value="">Tüm Türkiye</option>
-              {iller.map((x) => <option key={x} value={x}>{baslik(x)}</option>)}
-            </select>
-          </label>
-          <button className="dugme-sade relative shrink-0 px-3 md:hidden" onClick={() => filtreAc()} aria-label={fs || d.il ? `Konum ve süzgeçler, ${fs + (d.il ? 1 : 0)} etkin` : "Konum ve süzgeçler"}>
-            <SlidersHorizontal size={18} aria-hidden />
-            {fs + (d.il ? 1 : 0) > 0 && <span aria-hidden className="rozet rozet-ust">{fs + (d.il ? 1 : 0)}</span>}
-          </button>
-        </div>
-        {cipler.length > 0 && (
-          <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Etkin süzgeçler">
-            {cipler.map(([ad, kaldir]) => (
-              <button key={ad} className="secim min-h-10 border-cam bg-cam-acik text-cam-koyu" onClick={kaldir} aria-label={`${ad} süzgecini kaldır`}>
-                {ad}<X size={15} aria-hidden />
-              </button>
-            ))}
-            {cipler.length > 1 && <button className="dugme min-h-10 shrink-0 px-2 text-[15px] text-cam underline underline-offset-4" onClick={() => { temizle(); ilSec(""); }}>Temizle</button>}
+    <>
+      {/* Araç paneli: marka bandının devamı */}
+      <div className="bg-marka text-white">
+        <div className="mx-auto max-w-6xl px-4 pt-3 pb-3 md:pt-7 md:pb-5">
+          <h1 className="text-xl font-bold md:text-3xl">Yüzdelik dilimine göre liseler</h1>
+          <p className="mt-1 font-mono text-[11px] tracking-wider text-white/80 uppercase md:text-xs">
+            MEB e-Okul taban puanları{veri && <> · <span className="tabular-nums">{sayiYaz(veri.d.programlar.length)}</span> program · {tarihYaz(veri.d.okundu)}</>}
+          </p>
+          <div className="mt-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-2 md:mt-5 md:grid-cols-[20rem_16rem_1fr] md:gap-3">
+            <DilimGirisi d={d} set={set} />
+            <label className="block min-w-0 rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-terra focus-within:ring-2">
+              <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">İl</span>
+              <select className="min-h-12 w-full min-w-0 bg-transparent text-lg font-semibold outline-none md:text-xl" value={d.il ?? ""} onChange={(e) => ilSec(e.target.value)}>
+                <option value="">Tüm Türkiye</option>
+                {iller.map((x) => <option key={x} value={x}>{baslik(x)}</option>)}
+              </select>
+            </label>
+            <p className="col-span-2 text-sm text-white/85 md:col-span-1 md:self-center">
+              <span className="hidden sm:inline">Dilimini bilmiyor musun? </span>
+              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("net")}>Netlerden hesapla</button>
+              <span aria-hidden> · </span>
+              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("puan")}>Puandan çevir</button>
+            </p>
           </div>
-        )}
+        </div>
       </div>
 
-      <div className="mt-4 grid items-start gap-8 md:grid-cols-[15rem_1fr] lg:grid-cols-[17rem_1fr]">
-        <aside aria-label="Süzgeçler" className="hidden md:block">
+      {/* Yapışkan arama ve etkin süzgeç çipleri */}
+      <div className="sticky top-0 z-20 bg-marka text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-3">
+          <div className="flex gap-2">
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Okul, ilçe veya kurum kodu ara</span>
+              <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5b605d]" />
+              <input ref={aramaRef} type="search" className="min-h-12 w-full rounded-md bg-white pr-10 pl-9 text-[#1f2422] outline-none placeholder:text-[#7a807c] focus:ring-2 focus:ring-terra"
+                placeholder="Okul, ilçe veya kurum kodu (aksansız da olur)" value={d.q} onChange={(e) => set({ q: e.target.value })} />
+              {d.q ? <button className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center text-[#1f2422]" aria-label="Aramayı temizle" onClick={() => set({ q: "" })}><X size={18} /></button>
+                : <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-[#cfc8b9] px-1.5 font-mono text-xs text-[#5b605d] md:block">/</kbd>}
+            </label>
+            <button className="relative inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-md border border-white/40 text-white md:hidden" onClick={() => filtreAc()}
+              aria-label={fs ? `Süzgeçler, ${fs} etkin` : "Süzgeçler"}>
+              <SlidersHorizontal size={20} aria-hidden />
+              {fs > 0 && <span aria-hidden className="rozet rozet-ust">{fs}</span>}
+            </button>
+          </div>
+          {cipler.length > 0 && (
+            <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Etkin süzgeçler">
+              {cipler.map(([ad, kaldir]) => (
+                <button key={ad} className="giris-anim inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-[15px] font-medium text-white hover:bg-white/20" onClick={kaldir} aria-label={`${ad} süzgecini kaldır`}>
+                  {ad}<X size={15} aria-hidden />
+                </button>
+              ))}
+              <button className="inline-flex min-h-10 shrink-0 items-center px-2 text-[15px] font-semibold text-white underline underline-offset-4" onClick={() => { temizle(); ilSec(""); }}>Tümünü temizle</button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <OzetSeridi d={d} set={set} kume={yonsuz} toplam={sonuc.length} />
+
+      <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 pt-4 pb-10 md:grid-cols-[15rem_1fr] lg:grid-cols-[17rem_1fr]">
+        <aside aria-label="Süzgeçler" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto pr-1 md:block">
           <Filtreler d={d} set={set} ildeki={ildeki} yonKumesi={yonsuz} />
         </aside>
 
         <section aria-labelledby="sonuc-baslik" className="min-w-0">
-          <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-murekkep pb-2">
-            <h2 id="sonuc-baslik" aria-live="polite" className="text-lg font-semibold">
-              {veri ? <><span className="sayi">{sayiYaz(sonuc.length)}</span> program</> : "Okullar yükleniyor…"}
-              {d.il && <span className="font-normal text-soluk"> · {baslik(d.il)}</span>}
-            </h2>
+          <div className="flex items-center justify-between gap-2 border-b-2 border-murekkep pb-2">
+            <h2 id="sonuc-baslik" className="sr-only">Sonuçlar</h2>
+            <div role="group" aria-label="Görünüm" className="inline-flex border border-cizgi-koyu">
+              {([["kart", "Kart", LayoutGrid], ["tablo", "Tablo", Table2]] as const).map(([g, ad, Ikon]) => (
+                <button key={g} aria-pressed={d.gorunum === g} onClick={() => set({ gorunum: g })}
+                  className={`inline-flex min-h-11 items-center gap-1.5 px-2.5 text-[15px] font-semibold transition-colors sm:px-3 duration-150 ${d.gorunum === g ? "bg-marka text-white" : "bg-yuzey text-murekkep hover:bg-cam-acik"}`}>
+                  <Ikon size={16} aria-hidden />{ad}
+                </button>
+              ))}
+            </div>
             <label className="min-w-0">
               <span className="sr-only">Sıralama</span>
-              <select className="min-h-11 max-w-full bg-transparent text-[15px] font-medium" value={d.sira} onChange={(e) => set({ sira: e.target.value as Siralama })}>
+              <select className="min-h-11 w-full max-w-full bg-transparent text-right text-[15px] font-medium sm:w-auto" value={d.sira} onChange={(e) => set({ sira: e.target.value as Siralama })}>
                 {SIRALAR.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
               </select>
             </label>
@@ -208,23 +256,21 @@ export function OkulArama() {
           <p aria-live="polite" className="min-h-6 py-1 text-[15px] text-cam">{mesaj}</p>
 
           {hata ? (
-            <div role="alert" className="border-l-2 border-terra-koyu pl-4"><p>Okul listesi yüklenemedi. Bağlantını kontrol edip yeniden dene.</p>
-              <button className="dugme-ana mt-3" onClick={yeniden}>Yeniden dene</button></div>
+            <BosDurum cumle="Okul listesi yüklenemedi. Bağlantını kontrol edip yeniden dene." eylem={yeniden} eylemAd="Yeniden dene" />
           ) : !veri ? (
-            <ul className="border border-cizgi">{Array.from({ length: 5 }, (_, i) => <SatirIskeleti key={i} />)}</ul>
+            <ul className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <SatirIskeleti key={i} />)}</ul>
           ) : !sonuc.length ? (
-            <div className="border-l-2 border-cizgi-koyu py-2 pl-4">
-              <h3 className="font-semibold">Bu seçimlerle okul bulunamadı</h3>
-              <p className="mt-1 text-soluk">Şunlardan birini deneyebilirsin:</p>
-              <div className="mt-3 flex flex-wrap gap-2">{oneriler.map(([ad, f]) => <button key={ad} className="dugme-sade" onClick={f}>{ad}</button>)}</div>
-            </div>
+            <BosDurum cumle="Bu seçimlere uyan okul yok." eylem={gevset?.[1]} eylemAd={gevset?.[0]}
+              ek={d.yon.length ? <button className="dugme-sade" onClick={() => set({ yon: [] })}>Yön süzgecini kaldır</button> : undefined} />
           ) : (
             <>
-              <ul id="sonuclar" className="border border-cizgi">
-                {sonuc.slice(0, goster).map((p) => (
-                  <OkulKarti key={p.id} p={p} y={yon(p, d.dilim)} ac={() => setSecili(p)} bildir={setMesaj} />
-                ))}
-              </ul>
+              {d.gorunum === "tablo" ? (
+                <OkulTablosu liste={sayfa} sira={d.sira} sirala={(s) => set({ sira: s })} ac={ayrintiAc} dilim={d.dilim} />
+              ) : (
+                <ul id="sonuclar" className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">
+                  {sayfa.map((p) => <OkulKarti key={p.id} p={p} y={yon(p, d.dilim)} aday={d.dilim} ac={() => ayrintiAc(p)} bildir={setMesaj} />)}
+                </ul>
+              )}
               {goster < sonuc.length && (
                 <button className="dugme-sade mt-4 w-full" onClick={() => setGoster((g) => g + SAYFA)}>
                   Daha fazla göster <span className="sayi text-soluk">({sayiYaz(sonuc.length - goster)} kaldı)</span>
@@ -238,7 +284,7 @@ export function OkulArama() {
       </div>
 
       {filtreAcik && (
-        <Pencere baslik="Konum ve süzgeçler" kapat={() => filtreAc(false)} alt={<>
+        <Pencere baslik="Süzgeçler" kapat={() => filtreAc(false)} alt={<>
           <button className="dugme-sade" onClick={() => { temizle(); ilSec(""); }} disabled={!fs && !d.il}>Temizle</button>
           <button className="dugme-ana flex-1" onClick={() => filtreAc(false)}><span className="sayi">{sayiYaz(sonuc.length)}</span> sonucu göster</button>
         </>}>
@@ -257,7 +303,7 @@ export function OkulArama() {
           <Hesaplayici ilkMod={hesap} kullan={(dilim, puan) => { set({ dilim }); yaz<number | null>("puan", puan); setHesap(null); }} />
         </Pencere>
       )}
-      {secili && veri && <OkulAyrinti p={secili} veri={veri.d} dilim={d.dilim} kapat={() => setSecili(null)} sec={setSecili} bildir={setMesaj} />}
-    </div>
+      {secili && veri && <OkulAyrinti p={secili} veri={veri.d} dilim={d.dilim} kapat={ayrintiKapat} sec={(k) => set({ ayrinti: k.id })} bildir={setMesaj} />}
+    </>
   );
 }

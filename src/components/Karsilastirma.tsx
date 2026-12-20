@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
-import { okulDilimi, yon } from "@/lib/yon";
+import { YON_RENK, okulDilimi, yon } from "@/lib/yon";
 import { alanYaz, useOkulVerisi } from "./okulYardim";
 import { YonEtiketi } from "./OkulKarti";
 
@@ -46,9 +46,9 @@ export function Karsilastirma() {
 
   return (
     <>
-      {hata && <p role="alert" className="mb-4 border-l border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile.</p>}
+      {hata && <p role="alert" className="mb-4 border-l-2 border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile.</p>}
       {kiyas.length < 2 && (
-        <div className="border-l-4 border-l-cizgi-koyu bg-white py-5 pr-4 pl-5">
+        <div className="border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
           <h2 className="text-xl font-semibold">{kiyas.length ? "Bir okul daha seç" : "Karşılaştırılacak okul yok"}</h2>
           <p className="mt-2 text-soluk">Yan yana görmek için 2 ya da {KIYAS_SINIRI} okul seç. Okul kartlarındaki “Kıyasla” düğmesini kullanabilir veya aşağıdan tercih taslağındaki okulları ekleyebilirsin.</p>
           <Link className="dugme-ana mt-4" href="/">Lise ara</Link>
@@ -56,12 +56,14 @@ export function Karsilastirma() {
       )}
 
       {kiyas.length > 0 && (
-        <section aria-label="Karşılaştırma tablosu" className="mt-4 border border-cizgi bg-white">
+        <section aria-label="Karşılaştırma tablosu" className="mt-4 border border-cizgi bg-yuzey">
           <div className={`grid ${sutun} gap-px bg-cizgi`}>
-            {okullar.map(({ id, p }) => (
-              <div key={id} className={`flex min-w-0 flex-col border-l-4 bg-white p-2.5 sm:p-3 md:p-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
+            {okullar.map(({ id, p }) => {
+              const y = p ? yon(p, dilim) : null;
+              return (
+              <div key={id} className={`giris-anim flex min-w-0 flex-col border-l-4 bg-yuzey p-2.5 sm:p-3 md:p-4 ${y ? YON_RENK[y].serit : "border-l-cizgi-koyu"}`}>
                 {p ? <>
-                  <p className="text-sm font-semibold text-murekkep">{TURLER[p.tur].kisa}</p>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-murekkep"><span aria-hidden="true" className={`inline-block size-2 shrink-0 rounded-full ${TURLER[p.tur].zemin}`} />{TURLER[p.tur].kisa}</p>
                   <h2 className="mt-0.5 text-base leading-snug font-semibold break-words hyphens-auto md:text-lg">{p.ad}</h2>
                 </> : <p className="text-[15px]">{veri || hata ? `${id}: bilgi bulunamadı` : "Yükleniyor…"}</p>}
                 <div className="mt-auto flex flex-col gap-1 pt-3 sm:flex-row">
@@ -73,7 +75,8 @@ export function Karsilastirma() {
                   <button type="button" className="dugme w-full px-0 sm:w-11" onClick={() => kiyasDegistir(id)} aria-label={`${p?.ad ?? id} okulunu karşılaştırmadan çıkar`}><X size={20} /></button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
           <dl>
             {satirlar.map((s) => {
@@ -88,7 +91,7 @@ export function Karsilastirma() {
                   </dt>
                   <div className={`grid ${sutun} gap-px bg-cizgi`}>
                     {okullar.map(({ id, p }, i) => (
-                      <dd key={id} className={`min-w-0 bg-white px-2.5 py-2 text-[15px] break-words hyphens-auto sm:px-3 md:px-4 ${s.sayi ? "sayi" : ""} ${enb != null && sayilar[i] === enb ? "font-bold text-cam" : ""}`}>
+                      <dd key={id} className={`min-w-0 bg-yuzey px-2.5 py-2 text-[15px] break-words hyphens-auto sm:px-3 md:px-4 ${s.sayi ? "sayi" : ""} ${enb != null && sayilar[i] === enb ? "font-bold text-cam" : ""}`}>
                         {p ? s.deger(p) : "—"}
                       </dd>
                     ))}
@@ -106,10 +109,10 @@ export function Karsilastirma() {
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {eklenebilir.map((p) => (
               <li key={p.id} className="min-w-0">
-                <button type="button" className={`flex min-h-11 w-full items-center gap-2 border border-l-4 border-cizgi bg-white px-3 py-2 text-left text-[15px] hover:bg-krem ${TURLER[p.tur].serit}`} onClick={() => kiyasDegistir(p.id)}>
+                <button type="button" className="flex min-h-11 w-full items-center gap-2 border border-cizgi bg-yuzey px-3 py-2 text-left text-[15px] transition-colors duration-200 hover:border-cam" onClick={() => kiyasDegistir(p.id)}>
                   <Plus size={16} aria-hidden className="shrink-0" />
                   <span className="min-w-0 flex-1 break-words">{p.ad}</span>
-                  <span className="shrink-0 text-sm text-soluk">{TURLER[p.tur].kisa}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 text-sm text-soluk"><span aria-hidden="true" className={`inline-block size-2 rounded-full ${TURLER[p.tur].zemin}`} />{TURLER[p.tur].kisa}</span>
                 </button>
               </li>
             ))}

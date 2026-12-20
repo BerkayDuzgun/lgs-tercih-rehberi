@@ -18,7 +18,16 @@ export const metadata: Metadata = {
   },
   manifest: `${SITE.base}/manifest.json`,
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1B5E4B" };
+/** Tarayıcı çubuğu marka bandıyla aynı renk: bant her iki temada aynı koyu çam */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1B5E4B" },
+    { media: "(prefers-color-scheme: dark)", color: "#1B5E4B" },
+  ],
+};
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
     <html lang="tr" className={`${dm.variable} ${mono.variable}`}>

@@ -19,18 +19,50 @@ const YASAL = [
   { href: "/kullanim-kosullari/", ad: "Kullanım koşulları" },
 ];
 
+/** Marka bandı her iki temada aynı koyu çam; odak halkası bant üzerinde beyaz */
+const BANT_ODAK = "focus-visible:outline-white";
+
 const Rozet = ({ sayi, ust }: { sayi: number; ust?: boolean }) =>
   sayi > 0 ? <span aria-hidden="true" className={`rozet${ust ? " rozet-ust" : ""}`}>{sayi}</span> : null;
+
+/** Bant üzerindeki rozet: sabit çam zemin üzerinde beyaz kapsül, çam rakam (her iki temada aynı) */
+const BantRozet = ({ sayi }: { sayi: number }) =>
+  sayi > 0 ? (
+    <span aria-hidden="true" className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FBF9F4] px-1.5 font-mono text-xs leading-none font-semibold text-marka tabular-nums">
+      {sayi}
+    </span>
+  ) : null;
 
 /** Ekran okuyucu için sayılı ad: "Tercihlerim, 3 okul" */
 const sayili = (ad: string, n: number) => (n > 0 ? `${ad}, ${n} okul` : ad);
 
-/** Site kabuğu: üst çubuk, alt bilgi, mobil alt çubuk ve çerez bandı. Sayfalar kendi <main>'ini verir. */
+/**
+ * Sayfa başlık bandı: marka bandının hemen altında, aynı çam yüzeyde beyaz h1 (sayfanın tek h1'i).
+ * Kâğıtta arka plan basılmadığı için siyah metne döner; gizlenmesi istenirse yazdirmadaGizle.
+ */
+export function SayfaBandi({ etiket, baslik, genislik = "max-w-2xl", yazdirmadaGizle, children }: {
+  etiket?: string; baslik: string; genislik?: string; yazdirmadaGizle?: boolean; children?: ReactNode;
+}) {
+  return (
+    <div className={`bg-marka text-white print:bg-transparent print:text-black ${yazdirmadaGizle ? "yazdirma" : ""}`}>
+      <div className={`mx-auto flex ${genislik} flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pt-6 pb-7 md:pt-9 md:pb-10`}>
+        <div className="min-w-0">
+          {etiket && <p className="font-mono text-xs font-medium tracking-wider text-white/80 uppercase print:text-black">{etiket}</p>}
+          <h1 className="mt-1.5 text-3xl font-bold break-words text-white md:text-4xl print:text-black">{baslik}</h1>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Site kabuğu: marka bandı, alt bilgi, mobil alt çubuk ve çerez bandı. Sayfalar kendi <main>'ini verir. */
 export function Kabuk({ children }: { children: ReactNode }) {
   const p = yol(usePathname());
   const liste = useListe().length;
   const kiyas = useKiyas().length;
   const etkin = (href: string) => (yol(href) === p ? ("page" as const) : undefined);
+  const anaSayfa = p === "/";
 
   const menu = [
     { href: "/", ad: "Lise ara", sayi: 0 },
@@ -47,29 +79,30 @@ export function Kabuk({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
-      <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border focus:border-cam focus:bg-white focus:p-3">
+      <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:border focus:border-cam focus:bg-yuzey focus:p-3 focus:text-murekkep">
         İçeriğe geç
       </a>
 
-      <header className="yazdirma border-b border-cizgi bg-krem">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" aria-label="Lise Yolu, ana sayfa" className="-ml-1 flex min-h-14 min-w-0 items-center rounded-md px-1">
-            <BrandLogo dekoratif />
+      {/* Marka bandı: düz çam yüzey. Ana sayfada alt çizgi yok; araç paneli bandın altına yapışır. */}
+      <header className={`yazdirma bg-marka text-white ${anaSayfa ? "" : "border-b border-marka-koyu"}`}>
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:h-16">
+          <Link href="/" aria-label="Lise Yolu, ana sayfa" className={`-ml-1 flex min-h-11 min-w-0 items-center rounded-md px-1 ${BANT_ODAK}`}>
+            <BrandLogo zemin="koyu" dekoratif />
           </Link>
 
           {/* Mobil: tek kontrol */}
           <Link href="/tercihlerim/" aria-current={etkin("/tercihlerim/")} aria-label={sayili("Tercihlerim", liste)}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-cizgi-koyu bg-white px-3 text-[15px] font-semibold text-murekkep aria-[current=page]:border-cam aria-[current=page]:text-cam md:hidden">
-            Tercihlerim<Rozet sayi={liste} />
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-white/45 px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-marka-koyu aria-[current=page]:border-white aria-[current=page]:bg-marka-koyu md:hidden ${BANT_ODAK}`}>
+            Tercihlerim<BantRozet sayi={liste} />
           </Link>
 
-          <nav aria-label="Ana menü" className="hidden md:block">
-            <ul className="flex items-center">
+          <nav aria-label="Ana menü" className="hidden self-stretch md:block">
+            <ul className="flex h-full items-stretch">
               {menu.map((m) => (
-                <li key={m.href}>
+                <li key={m.href} className="flex">
                   <Link href={m.href} aria-current={etkin(m.href)} aria-label={m.sayi > 0 ? sayili(m.ad, m.sayi) : undefined}
-                    className="relative inline-flex min-h-14 items-center gap-2 px-3 text-[15px] font-medium text-soluk hover:text-murekkep aria-[current=page]:text-murekkep aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-cam">
-                    {m.ad}<Rozet sayi={m.sayi} />
+                    className={`relative inline-flex min-h-11 items-center gap-2 px-3 text-[15px] font-medium text-white/85 transition-colors duration-200 hover:text-white aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-terra ${BANT_ODAK}`}>
+                    {m.ad}<BantRozet sayi={m.sayi} />
                   </Link>
                 </li>
               ))}
@@ -83,7 +116,9 @@ export function Kabuk({ children }: { children: ReactNode }) {
       <footer className="yazdirma mt-16 border-t border-cizgi bg-krem">
         <div className="mx-auto max-w-6xl px-4 pt-8 pb-10 text-[15px] text-soluk">
           <p className="flex items-center gap-3 text-murekkep">
-            <BrandLogo surum="amblem" dekoratif className="size-6" />
+            {/* Amblem açık ve koyu temada kendi zemin sürümüyle */}
+            <span className="shrink-0 dark:hidden"><BrandLogo surum="amblem" zemin="acik" dekoratif className="size-6" /></span>
+            <span className="hidden shrink-0 dark:inline"><BrandLogo surum="amblem" zemin="koyu" dekoratif className="size-6" /></span>
             <span><b className="font-semibold">Lise Yolu</b> · MEB e-Okul verisiyle bağımsız LGS tercih rehberi</span>
           </p>
           <nav aria-label="Yasal bağlantılar" className="mt-4 border-t border-cizgi pt-2">
@@ -109,12 +144,12 @@ export function Kabuk({ children }: { children: ReactNode }) {
       </footer>
 
       <nav aria-label="Alt menü"
-        className="yazdirma fixed inset-x-0 bottom-0 z-40 border-t border-cizgi bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        className="yazdirma fixed inset-x-0 bottom-0 z-40 border-t border-cizgi bg-yuzey pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className="flex h-[4.25rem] items-stretch">
           {alt.map(({ href, ad, uzun, Ikon, sayi }) => (
             <li key={href} className="flex min-w-0 flex-1">
               <Link href={href} aria-current={etkin(href)} aria-label={sayili(uzun, sayi)}
-                className="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[13px] leading-none font-medium text-soluk aria-[current=page]:text-cam aria-[current=page]:before:absolute aria-[current=page]:before:inset-x-4 aria-[current=page]:before:top-0 aria-[current=page]:before:h-0.5 aria-[current=page]:before:bg-cam">
+                className="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[13px] leading-none font-medium text-soluk transition-colors duration-200 aria-[current=page]:text-cam aria-[current=page]:before:absolute aria-[current=page]:before:inset-x-4 aria-[current=page]:before:top-0 aria-[current=page]:before:h-0.5 aria-[current=page]:before:bg-cam">
                 <span className="relative">
                   <Ikon size={22} strokeWidth={1.75} aria-hidden="true" />
                   <Rozet sayi={sayi} ust />

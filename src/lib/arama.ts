@@ -5,7 +5,8 @@ import { YON_SIRASI, yon, type Yon } from "./yon";
 
 /** Lise arama ekranının durumu; tamamı adres çubuğuna yazılır (?dilim=3,5&il=Konya&ilce=Selçuklu,Meram) */
 export type Hazirlik = "hepsi" | "var" | "yok";
-export type Siralama = "taban" | "taban-artan" | "kontenjan" | "ad";
+export type Siralama = "taban" | "taban-artan" | "kontenjan" | "kontenjan-artan" | "ad" | "ad-ters" | "yer";
+export type Gorunum = "kart" | "tablo";
 export interface Arama {
   /** Adayın genel yüzdelik dilimi, ör. 3.45 */ dilim: number | null;
   /** Veri biçiminde (BÜYÜK HARF) il */ il: string | null;
@@ -16,10 +17,12 @@ export interface Arama {
   yon: Yon[];
   q: string;
   sira: Siralama;
+  /** Kart veya tablo görünümü */ gorunum: Gorunum;
+  /** Açık ayrıntının program kimliği (Program.id); paylaşılabilir: ?ayrinti=750641-1 */ ayrinti: string | null;
 }
-export const ARAMA_ILK: Arama = { dilim: null, il: null, ilce: [], tur: [], dil: [], hazirlik: "hepsi", yon: [], q: "", sira: "taban" };
+export const ARAMA_ILK: Arama = { dilim: null, il: null, ilce: [], tur: [], dil: [], hazirlik: "hepsi", yon: [], q: "", sira: "taban", gorunum: "kart", ayrinti: null };
 
-export const SIRALAR: [Siralama, string][] = [["taban", "Taban: yüksekten düşüğe"], ["taban-artan", "Taban: düşükten yükseğe"], ["kontenjan", "Boş kontenjan çok olan"], ["ad", "Okul adı (A–Z)"]];
+export const SIRALAR: [Siralama, string][] = [["taban", "Taban: yüksekten düşüğe"], ["taban-artan", "Taban: düşükten yükseğe"], ["kontenjan", "Boş yer: çoktan aza"], ["kontenjan-artan", "Boş yer: azdan çoğa"], ["ad", "Okul adı (A–Z)"], ["ad-ters", "Okul adı (Z–A)"], ["yer", "İlçe / il (A–Z)"]];
 const TUR_KODLARI: OkulTuru[] = ["fen", "sosyal", "anadolu", "imam-hatip", "mesleki", "diger"];
 const buyuk = (s: string) => s.toLocaleUpperCase("tr");
 
@@ -34,6 +37,8 @@ export const ARAMA_URL: UrlKodlayici<Arama> = {
     yon: d.yon,
     q: d.q.trim() || undefined,
     sira: d.sira === "taban" ? undefined : d.sira,
+    gorunum: d.gorunum === "kart" ? undefined : d.gorunum,
+    ayrinti: d.ayrinti ?? undefined,
   }),
   oku: (p, v) => {
     const dilim = sayiOku(p, "dilim");
@@ -48,6 +53,8 @@ export const ARAMA_URL: UrlKodlayici<Arama> = {
       yon: liste(p, "yon").filter((t): t is Yon => (YON_SIRASI as string[]).includes(t)),
       q: p.get("q") ?? "",
       sira: SIRALAR.some(([k]) => k === sira) ? (sira as Siralama) : "taban",
+      gorunum: p.get("gorunum") === "tablo" ? "tablo" : "kart",
+      ayrinti: p.get("ayrinti") || null,
     };
   },
 };
@@ -69,8 +76,17 @@ export function suz(programlar: Program[], d: Arama, anahtarlar: Map<string, str
     (!d.yon.length || d.dilim == null || d.yon.includes(yon(p, d.dilim)!)) &&
     terimler.every((t) => anahtarlar.get(p.id)?.includes(t)));
   const t = (p: Program, y: 1 | -1) => (p.taban == null ? Infinity : y * p.taban);
-  return l.sort((a, b) =>
-    d.sira === "ad" ? a.ad.localeCompare(b.ad, "tr")
-      : d.sira === "kontenjan" ? (b.bosKontenjan ?? -1) - (a.bosKontenjan ?? -1)
-        : d.sira === "taban-artan" ? t(a, 1) - t(b, 1) : t(a, -1) - t(b, -1));
+  const k = (p: Program, y: 1 | -1) => (p.bosKontenjan == null ? Infinity : y * p.bosKontenjan);
+  const s = (a: string, b: string) => a.localeCompare(b, "tr");
+  return l.sort((a, b) => {
+    switch (d.sira) {
+      case "ad": return s(a.ad, b.ad);
+      case "ad-ters": return s(b.ad, a.ad);
+      case "yer": return s(a.il, b.il) || s(a.ilce, b.ilce) || s(a.ad, b.ad);
+      case "kontenjan": return k(a, -1) - k(b, -1);
+      case "kontenjan-artan": return k(a, 1) - k(b, 1);
+      case "taban-artan": return t(a, 1) - t(b, 1);
+      default: return t(a, -1) - t(b, -1);
+    }
+  });
 }
