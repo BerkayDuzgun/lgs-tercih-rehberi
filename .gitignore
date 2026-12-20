@@ -14,3 +14,6 @@ data/raw/lgs2026_taban_puan_kitapcigi.pdf
 data/raw/istanbul_mem_2025.json
 # "Tüm hakları MEB'e aittir, izinsiz çoğaltılamaz" ibaresi taşır; bilgileri kaynak gösterilerek kullanılır, dosya yayımlanmaz
 data/raw/lgs2026_meb_yerlestirme_raporu.pdf
+
+# next dev her açılışta üretir
+AGENTS.md
