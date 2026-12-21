@@ -1,4 +1,6 @@
+import type { GecmisYil } from "./gecmis";
 import { SITE } from "./site";
+export { gecmisi, type GecmisYil } from "./gecmis";
 
 /** scripts/parse_and_build.py çıktısı: public/data/okullar.json */
 export type OkulTuru = "fen" | "anadolu" | "sosyal" | "imam-hatip" | "mesleki" | "diger";
@@ -12,8 +14,15 @@ export interface Program {
   bosKontenjan: number | null;
   /** e-Okul "Emsal Puan-1" (hazırlıklıda "Hazırlık Puan"): nakillerle güncellenen taban; null = oluşmamış */
   taban: number | null;
+  /** İsteğe bağlı: önceki yılların MEB yerleştirme tabanı ve yüzdelik dilimi. Alan yoksa arayüz hiçbir şey göstermez. */
+  gecmis?: GecmisYil[] | null;
 }
-export interface OkulVerisi { kaynak: string; okundu: string; tamam: boolean; programlar: Program[] }
+export interface OkulVerisi {
+  kaynak: string; okundu: string; tamam: boolean; programlar: Program[];
+  /** İsteğe bağlı: gecmis alanının kaynağı (ör. "MEB 2024 ve 2025 LGS yerleştirme sonuçları") */
+  gecmisKaynak?: string;
+}
+
 
 /** zemin: nokta/şerit dolgusu, serit: kartın ince sol çizgisi (metin rengi olarak kullanmayın; kontrast için metin koyu kalır) */
 export const TURLER: Record<OkulTuru, { ad: string; kisa: string; zemin: string; serit: string }> = {

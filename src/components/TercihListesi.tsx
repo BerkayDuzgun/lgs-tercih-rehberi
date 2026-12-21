@@ -6,7 +6,7 @@ import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/
 import { yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
-import { YONLER, YON_RENK, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
+import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
 import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
@@ -27,7 +27,7 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
   const dilimKaydet = (e: FormEvent) => {
     e.preventDefault();
     const v = girdiOku(dGiris);
-    if (v == null || v <= 0 || v > 100) return setHata("Dilim 0 ile 100 arasında olmalı (ör. 3,45).");
+    if (v == null || v <= 0 || v > 100) return setHata("Dilim 0’dan büyük, en çok 100 olmalı (ör. 3,45).");
     yaz<number | null>("yuzdelik", v);
     // Elle girilen dilim, kayıtlı puanla çelişebilir: puanı bırak
     if (puan != null && yuvarla(yuzdelik(puan)) !== v) yaz<number | null>("puan", null);
@@ -241,11 +241,14 @@ export function TercihListesi() {
         {hata && <p role="alert" className="mt-4 border-l border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile. Taslağın silinmedi.</p>}
         {veri && !veri.d.tamam && <p className="mt-4 text-[15px] text-soluk">Okul verisinin okunması sürüyor ({veri.d.okundu}); bazı okulların bilgisi henüz eksik olabilir.</p>}
 
+        {kiyas.length >= KIYAS_SINIRI && (
+          <p className="mt-3 text-sm text-soluk" data-testid="kiyas-dolu">Kıyas dolu ({KIYAS_SINIRI}/{KIYAS_SINIRI}): başka bir okulu kıyaslamak için önce birini kıyastan çıkar.</p>
+        )}
         <ol className="mt-4 grid gap-2">
           {okulList.map(({ id, p }, i) => {
             const y = p ? yon(p, dilim) : null;
             return (
-              <li key={id} className={`border border-l-4 border-cizgi bg-yuzey transition-colors duration-200 ${y ? YON_RENK[y].serit : "border-l-cizgi-koyu"}`}>
+              <li key={id} className={`border border-l-4 border-cizgi bg-yuzey transition-colors duration-200 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
                 <div className="flex gap-3 px-3 pt-3 pb-2 sm:px-4">
                   <span className="sayi w-6 shrink-0 pt-0.5 text-right text-lg font-semibold text-soluk">{i + 1}</span>
                   <div className="min-w-0 flex-1">
@@ -272,7 +275,8 @@ export function TercihListesi() {
                   <button type="button" className="dugme px-0" disabled={i === 0} onClick={() => tasi(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} /></button>
                   <button type="button" className="dugme px-0" disabled={i === liste.length - 1} onClick={() => tasi(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} /></button>
                   <button type="button" className="secim disabled:opacity-45" aria-pressed={kiyas.includes(id)}
-                    disabled={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI} onClick={() => kiyasDegistir(id)}>
+                    disabled={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI}
+                    title={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI ? `En fazla ${KIYAS_SINIRI} okul kıyaslanabilir` : undefined} onClick={() => kiyasDegistir(id)}>
                     <Columns3 size={18} aria-hidden />{kiyas.includes(id) ? "Kıyasta" : "Kıyasla"}</button>
                   <button type="button" className="dugme px-0" onClick={() => listeDegistir(id)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={20} /></button>
                 </div>

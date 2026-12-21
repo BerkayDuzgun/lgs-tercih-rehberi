@@ -82,3 +82,62 @@ test("hedefe kaç net: gerçek kayıtlarda önerilen artışla puan ≥ taban", 
   assert.equal(hedefeKacNet(tam, 450).durum, "zaten");
   assert.equal(hedefeKacNet(netler(BOS_CEVAP as Cevaplar), 500.5).durum, "ulasilamaz");
 });
+test("oturumlar: kılavuz Tablo-1 düzeni ve ara netler", async () => {
+  const { OTURUMLAR, oturumOzeti, net } = await import("../src/lib/hesap.ts");
+  const soru = (o: (typeof OTURUMLAR)[number]) => o.dersler.reduce((t, id) => t + DERSLER.find((d) => d.id === id)!.soru, 0);
+  assert.deepEqual(OTURUMLAR.map(soru), [50, 40]);
+  assert.deepEqual(OTURUMLAR.map((o) => o.sure), [75, 80]);
+  assert.deepEqual([...OTURUMLAR.flatMap((o) => o.dersler)].sort(), DERSLER.map((d) => d.id).sort());
+  const c = { tur: { d: 15, y: 3 }, ink: { d: 8, y: 1 }, din: { d: 9, y: 0 }, dil: { d: 7, y: 3 }, mat: { d: 12, y: 6 }, fen: { d: 14, y: 3 } };
+  const s = oturumOzeti(OTURUMLAR[0], c), n = oturumOzeti(OTURUMLAR[1], c);
+  assert.ok(Math.abs(s.net - (net(c.tur) + net(c.ink) + net(c.din) + net(c.dil))) < 1e-9);
+  assert.ok(Math.abs(n.net - (net(c.mat) + net(c.fen))) < 1e-9);
+  assert.equal(s.bos, 50 - 39 - 7);
+  const din = oturumOzeti(OTURUMLAR[0], c, { din: true });
+  assert.equal(din.soru, 40); assert.equal(din.sure, 60); assert.ok(Math.abs(din.net - (s.net - 9)) < 1e-9);
+  assert.equal(oturumOzeti(OTURUMLAR[0], c, { dil: true }).sure, null);
+});
+test("yerleştirme raporu: arayüzün dayandığı sayılar raporla tutarlı", async () => {
+  const y = (await import("../public/data/yerlesim.json", { with: { type: "json" } })).default as any;
+  const son = y.tercihSirasi["2026"] as { sira: number; ogrenci: number; yuzde: number }[];
+  assert.deepEqual(son.map((x) => x.sira), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.ok(Math.abs(son.reduce((t, x) => t + x.yuzde, 0) - 100) < 0.05);
+  assert.ok(Math.abs(son.slice(0, 3).reduce((t, x) => t + x.yuzde, 0) - 71.43) < 1e-9);
+  const t = y.dilim5["2026"].Toplam;
+  assert.equal(Object.values(t.turler as Record<string, number>).reduce((a, b) => a + b, 0), t.toplam);
+  assert.equal(Math.round((t.turler["Fen Lisesi"] / t.toplam) * 10000) / 100, 52.16); // rapor s. 3.1.1: %52,16
+  const ilk3 = ["1", "2", "3"].reduce((s, k) => s + y.dilim5["2026"][k].yuzde, 0);
+  assert.ok(Math.abs(ilk3 - 69.86) < 1e-9); // rapor: %69,86 ilk üç tercih
+  // src/lib/okul.ts TURLER.ad ile aynı olmalı (arayüz tür rengini bu adla bulur)
+  const adlar = new Set(["Fen Lisesi", "Anadolu Lisesi", "Sosyal Bilimler Lisesi", "Anadolu İmam Hatip Lisesi", "Mesleki ve Teknik Anadolu Lisesi"]);
+  for (const ad of Object.keys(t.turler)) assert.ok(adlar.has(ad), ad);
+});
+test("gecmis alanı: yoksa boş, varsa süzülüp sıralanır", async () => {
+  const { gecmisi } = await import("../src/lib/gecmis.ts");
+  assert.deepEqual(gecmisi({}), []);
+  assert.deepEqual(gecmisi({ gecmis: null }), []);
+  assert.deepEqual(gecmisi({ gecmis: [{ yil: 2025, taban: 480.1, yuzdelik: 1.2 }, { yil: 2024, taban: null, yuzdelik: null }, { yil: 2023, taban: 470, yuzdelik: null }] }),
+    [{ yil: 2023, taban: 470, yuzdelik: null }, { yil: 2025, taban: 480.1, yuzdelik: 1.2 }]);
+});
+test("hedefe kaç net: yanlışlı (kesirli) netlerde ulaşılabilir her taban için seçenek var", async () => {
+  const { hedefeKacNet, netler, puanNetten } = await import("../src/lib/hesap.ts");
+  const ok = (await import("../public/data/okullar.json", { with: { type: "json" } })).default as { programlar: { taban: number | null }[] };
+  const durumlar = [
+    { tur: { d: 15, y: 3 }, mat: { d: 12, y: 2 }, fen: { d: 14, y: 4 }, ink: { d: 8, y: 1 }, din: { d: 9, y: 1 }, dil: { d: 7, y: 2 } },
+    { tur: { d: 10, y: 10 }, mat: { d: 5, y: 15 }, fen: { d: 9, y: 11 }, ink: { d: 4, y: 5 }, din: { d: 6, y: 4 }, dil: { d: 3, y: 7 } },
+  ];
+  for (const c of durumlar) for (const muaf of [{}, { din: true }]) {
+    const n = netler(c);
+    for (const t of new Set(ok.programlar.map((p) => p.taban).filter((x): x is number => x != null))) {
+      const s = hedefeKacNet(n, t, muaf);
+      if (s.durum !== "secenek") continue;
+      assert.ok(s.secenekler.length > 0, `taban ${t} için seçenek yok`);
+      for (const o of s.secenekler) {
+        assert.ok(o.puan >= t - 1e-9, `${o.ad} ${o.puan} < ${t}`);
+        const y = Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v + ((o.artis as Record<string, number>)[k] ?? 0)]));
+        for (const d of DERSLER) assert.ok(y[d.id]! <= d.soru + 1e-9, `${d.id} ${y[d.id]}`);
+        assert.ok(Math.abs(puanNetten(y as never, muaf) - o.puan) < 1e-9);
+      }
+    }
+  }
+});

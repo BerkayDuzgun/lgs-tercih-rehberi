@@ -26,18 +26,27 @@ Lise Yolu yalnızca resmî veya kamuya açık kaynaklardaki verileri kullanır. 
 - **Kaynak:** Altınordu İlçe MEM LGS Planlama Defteri, s. 12 (puan–yüzdelik noktaları) ve MEB 2026 Merkezî Sınav Raporu (tam puan noktası).
 - **Kullanım:** `src/lib/hesap.ts` içindeki `yuzdelik(puan)`, noktalar arasını tekdüze kübik ara değerle doldurur. Sonuç “yaklaşık” diye etiketlenir.
 
-## 3. Puan hesabı
+## 3. Yerleştirme istatistikleri (2025–2026)
+
+- **Dosya:** `public/data/yerlesim.json`. Veri hattı `data/raw/meb/lgs2026_ilk_yerlestirme_raporu.pdf` dosyasından üretir; kaynak adı ve bağlantısı dosyanın `kaynak` ve `url` alanlarındadır.
+- **Kaynak:** MEB ÖDSGM, *2026 LGS Kapsamında İlk Yerleştirme Sonuç Raporu* (Ağustos 2026), https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_08/6a72dd74c263a920303943_lgs_2026_yerlestirme_raporu_kamuoyu_0508.pdf
+- **İçerik:** merkezî ve yerel yerleştirmede kontenjan, tercih yapan, yerleşen ve doluluk; merkezî puanla yerleşenlerin kaçıncı tercihine yerleştiği; ilk %5 dilimdeki öğrencilerin tercih sırasına ve okul türüne göre dağılımı (Tablo 4). İki yıl (2025, 2026) yan yana verilir.
+- **Kullanım:** `src/components/YerlesimGercekleri.tsx`. Panel /hesapla ve /tercihlerim sayfalarında görünür; %5 dilim bölümü yalnız adayın yaklaşık dilimi 5 veya altındaysa çıkar. Rakamlar ilk yerleştirmeye aittir, nakiller dahil değildir. Kaynak satırı panelin altında her zaman görünür.
+- **Okul bazlı geçmiş yıl tabanı:** MEB bunu dosya olarak yayımlamaz. `Program.gecmis` alanı ve `GecmisTaban` bileşeni hazırdır ama veri gelmediği sürece hiçbir şey göstermez.
+
+## 4. Puan hesabı
 
 - `src/lib/hesap.ts` içindeki `puanHesapla`. MEB standart sapmaları yayımlamadığı için bunlar 2026 Merkezî Sınav Raporu'ndaki madde güçlüğü ve KR-20 güvenirlik değerlerinden kestirilir. Sonuç yaklaşıktır. Yöntemin ayrıntısı dosyanın başındaki yorumda.
 
-## 4. `data/raw/` klasöründeki belgeler
+## 5. `data/raw/` klasöründeki belgeler
 
 | Dosya | Ne için kullanılıyor |
 |---|---|
 | `lgs2026_meb_merkezi_sinav_raporu.pdf` | MEB 2026 Merkezî Sınav Raporu: puan hesabındaki ders güçlüğü/güvenirlik değerleri ve yüzdelik eğrisinin tam puan noktası |
 | `altinordu2026_lgs_planlama.pdf` | Altınordu İlçe MEM LGS Planlama Defteri: yüzdelik eğrisinin noktaları (s. 12); yerel tercih kuralları ve yetenek sınavıyla öğrenci alan okulların süreci (s. 11) |
 | `lgs2026_meb_yerlestirme_raporu.pdf` | MEB 2026 İlk Yerleştirme Sonuç Raporu: tercih kuralları (10 merkezî tercih, 5 yerel tercih ve kısıtları, eşitlik durumunda sıralama)  Dosya “tüm hakları MEB'e aittir” ibaresi taşıdığı için depoya eklenmez (`.gitignore`); meb.gov.tr'den indirilir. |
-| `lgs2026_basvuru_kilavuzu.pdf` | 2026 başvuru kılavuzu: tercih ve nakil takvimi (tercih sayısı kuralı bu kılavuzda yer almaz) |
+| `meb/lgs2026_ilk_yerlestirme_raporu.pdf` | Aynı raporun veri hattının okuduğu kopyası: `public/data/yerlesim.json` istatistikleri (bkz. 3. bölüm) |
+| `lgs2026_basvuru_kilavuzu.pdf` | 2026 başvuru kılavuzu: tercih ve nakil takvimi (tercih sayısı kuralı bu kılavuzda yer almaz); net kuralı md. 11(b), muafiyet md. 11(f), oturum düzeni md. 9 Tablo-1 ve md. 10 |
 | `kocaeli2026_tercih_rehberi.pdf` | Tercih rehberi metinlerinin gözden geçirilmesinde yardımcı kaynak; veri dosyalarına aktarılmaz |
 | `eokul_okullar.jsonl`, `eokul_tamam.json` | e-Okul ham okuma çıktısı ve tamamlanma işareti (bkz. 1. bölüm) |
 
@@ -46,7 +55,7 @@ Lise Yolu yalnızca resmî veya kamuya açık kaynaklardaki verileri kullanır. 
 - **`lgs2026_taban_puan_kitapcigi.pdf`**: “İzinsiz yayınlanamaz” ibaresi taşıdığı için hiçbir veri bu kitapçıktan alınmaz. Dosya `.gitignore` içindedir, depoya girmez.
 - **`istanbul_mem_2025.json`**: Yalnızca e-Okul verisiyle karşılaştırma (çapraz kontrol) için kullanılır; sitede yayımlanmaz. Dosya `.gitignore` içindedir.
 
-## 5. Metinlerdeki kurallar ve tarihler
+## 6. Metinlerdeki kurallar ve tarihler
 
 Tercih kuralları ve takvim MEB'in 2026 belgelerine göre yazılmıştır (2026 takvimi: 13-24 Temmuz tercihler, 5-7 Ağustos 1. nakil, 10-12 Ağustos 2. nakil). Yeni yılda o yılın başvuru kılavuzu esas alınmalı ve metinler güncellenmelidir.
 

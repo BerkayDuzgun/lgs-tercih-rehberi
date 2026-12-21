@@ -13,8 +13,10 @@ export const aramaAnahtari = (s: string) =>
   s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i").replace(/\s+/g, " ").trim();
 
 /** "Matematik +7 net · Fen +7 net" */
+/** 6 · 6,67 (kesirli artış yalnızca dersin bütün kalan payı alındığında çıkar) */
+export const netYaz = (v: number) => v.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 export const artisYaz = (s: Secenek) =>
-  DERSLER.filter((d) => (s.artis[d.id] ?? 0) > 0).map((d) => `${d.kisa} +${s.artis[d.id]} net`).join(" · ");
+  DERSLER.filter((d) => (s.artis[d.id] ?? 0) > 0).map((d) => `${d.kisa} +${netYaz(s.artis[d.id]!)} net`).join(" · ");
 
 const ONERI = 8;
 
@@ -119,7 +121,7 @@ function HedefSonuc({ p, c, muaf, temizle }: { p: Program; c: Cevaplar; muaf: Mu
                     <li key={o.ad} className="rounded-md border border-cizgi bg-krem p-3">
                       <h3 className="font-semibold">{o.ad}</h3>
                       <p className="mt-1 text-[15px]">{artisYaz(o)}</p>
-                      <p className="mt-1 text-sm text-soluk">Toplam <span className="sayi text-murekkep">+{o.toplam} net</span> · sonuç <span className="sayi text-murekkep">≈ {puanYaz(o.puan)}</span> puan</p>
+                      <p className="mt-1 text-sm text-soluk">Toplam <span className="sayi text-murekkep">+{netYaz(o.toplam)} net</span> · sonuç <span className="sayi text-murekkep">≈ {puanYaz(o.puan)}</span> puan</p>
                     </li>
                   ))}
                 </ul>}

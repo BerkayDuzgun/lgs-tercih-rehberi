@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link2, Printer } from "lucide-react";
 import { baslik, girdiYaz, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import {
-  BOS_CEVAP, DERSLER, KAYNAK, adimlar, bosMu, cevapCoz, cevapKodla, duzelt, hedefeKacNet, net, netler, puanHesapla, yuzdelik, yuzdelikAraligi,
+  BOS_CEVAP, DERSLER, KAYNAK, adimlar, bosMu, cevapCoz, cevapKodla, duzelt, hedefeKacNet, net, netler, OTURUMLAR, oturumOzeti, puanHesapla, yuzdelik, yuzdelikAraligi,
   type Cevaplar, type DersId, type Muaf,
 } from "@/lib/hesap";
 import type { Program } from "@/lib/okul";
@@ -12,9 +12,10 @@ import { yaz } from "@/lib/store";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { YONLER, YON_RENK, YON_SIRASI, okulDilimi, yon, type Yon } from "@/lib/yon";
 import { DenemeTakibi, muafOku, muafYaz, uzunTarih, bugun } from "./DenemeTakibi";
-import { HedefNet, artisYaz } from "./HedefNet";
+import { HedefNet, artisYaz, netYaz } from "./HedefNet";
 import { TurNoktasi, YonEtiketi } from "./OkulKarti";
 import { useOkulVerisi, yer } from "./okulYardim";
+import { YerlesimGercekleri } from "./YerlesimGercekleri";
 
 /** Sayfanın tüm durumu; adres çubuğuna yazılır: ?n=15-3.12-2.…&muaf=din,dil&il=Konya&hedef=750641-1 */
 type Durum = { c: Cevaplar; muaf: Muaf; il: string | null; hedef: string | null };
@@ -66,40 +67,62 @@ export function HesapPaneli() {
   return (
     <div className="mx-auto max-w-5xl px-4 pt-5 pb-6 md:pt-8 md:pb-10">
       <div className="grid gap-5 md:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] md:items-start md:gap-8">
-        {/* 1. Net girişi */}
-        <section aria-labelledby="net-baslik" className="kutu yazdirma min-w-0">
+        {/* 1. Net girişi: kitapçıktaki gibi iki oturum, her biri ayrı kart */}
+        <section aria-labelledby="net-baslik" className="yazdirma min-w-0">
           <h2 id="net-baslik" className="text-xl font-semibold">Netlerin</h2>
           <p className="mt-1 text-[15px] text-soluk">Her ders için doğru ve yanlış sayını yaz; boş ve net kendiliğinden hesaplanır.</p>
 
-          <div role="group" aria-label="Muafiyet" className="mt-4 flex flex-wrap gap-2">
+          <div role="group" aria-label="Muafiyet" className="mt-3 flex flex-wrap gap-2">
             <button type="button" className="secim" aria-pressed={!!muaf.din} data-testid="muaf-din" onClick={() => muafDegis("din")}>Din kültüründen muafım</button>
             <button type="button" className="secim" aria-pressed={!!muaf.dil} data-testid="muaf-dil" onClick={() => muafDegis("dil")}>Yabancı dilden muafım</button>
           </div>
 
-          <div className="mt-4">
-            <div className={`etiket ${SATIR} pb-1 text-center`} aria-hidden>
-              <span className="text-left">Ders</span><span>Doğru</span><span>Yanlış</span><span>Boş</span><span>Net</span>
-            </div>
-            {DERSLER.map((k) => {
-              const m = muafMi(k.id, muaf);
-              const x = c[k.id];
-              return (
-                <div key={k.id} role="group" aria-label={k.ad} data-testid={`ders-${k.id}`} className={`${SATIR} border-t border-cizgi py-1.5 ${m ? "opacity-60" : ""}`}>
-                  <span className="text-[15px] leading-tight font-medium sm:text-base">{k.ad}<small className="block text-sm font-normal text-soluk">{k.soru} soru</small></span>
-                  <input aria-label={`${k.ad} doğru`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
-                    value={x.d || ""} onChange={(e) => degis(k.id, "d", e.target.value)} />
-                  <input aria-label={`${k.ad} yanlış`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
-                    value={x.y || ""} onChange={(e) => degis(k.id, "y", e.target.value)} />
-                  <span className="sayi text-center text-soluk" data-testid={`bos-${k.id}`}><span className="sr-only">Boş </span>{m ? "—" : k.soru - x.d - x.y}</span>
-                  <b className="sayi text-center text-[15px] sm:text-base" data-testid={`net-${k.id}`} data-deger={m ? undefined : net(x)}>
-                    <span className="sr-only">Net </span>{m ? <span className="font-normal text-soluk">muaf</span> : iki(net(x))}
-                  </b>
+          {OTURUMLAR.map((o) => {
+            const oz = oturumOzeti(o, c, muaf);
+            return (
+              <section key={o.id} aria-labelledby={`oturum-${o.id}`} data-testid={`oturum-${o.id}`} data-net={yuvarla(oz.net)}
+                className="kutu mt-4 p-3 md:p-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h3 id={`oturum-${o.id}`} className="text-lg font-semibold">{o.ad}</h3>
+                  <p className="etiket">{o.sira}. oturum · {oz.soru} soru{oz.sure ? ` · ${oz.sure} dk` : ""}</p>
                 </div>
-              );
-            })}
-          </div>
-          <div className="mt-2 flex flex-wrap items-start justify-between gap-2 border-t border-cizgi pt-2">
-            <p className="max-w-[26rem] flex-1 text-sm text-soluk">3 yanlış 1 doğruyu götürür (net = doğru − yanlış ÷ 3). Kaynak: {KAYNAK.net}</p>
+                <div className="mt-2">
+                  <div className={`etiket ${SATIR} pb-1 text-center`} aria-hidden>
+                    <span className="text-left">Ders</span><span>Doğru</span><span>Yanlış</span><span>Boş</span><span>Net</span>
+                  </div>
+                  {o.dersler.map((id) => {
+                    const k = DERSLER.find((x) => x.id === id)!;
+                    const m = muafMi(k.id, muaf);
+                    const x = c[k.id];
+                    return (
+                      <div key={k.id} role="group" aria-label={k.ad} data-testid={`ders-${k.id}`} className={`${SATIR} border-t border-cizgi py-1.5 ${m ? "opacity-60" : ""}`}>
+                        <span className="text-[15px] leading-tight font-medium sm:text-base">{k.ad}<small className="block text-sm font-normal text-soluk">{k.soru} soru</small></span>
+                        <input aria-label={`${k.ad} doğru`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
+                          value={x.d || ""} onChange={(e) => degis(k.id, "d", e.target.value)} />
+                        <input aria-label={`${k.ad} yanlış`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
+                          value={x.y || ""} onChange={(e) => degis(k.id, "y", e.target.value)} />
+                        <span className="sayi text-center text-soluk" data-testid={`bos-${k.id}`}><span className="sr-only">Boş </span>{m ? "—" : k.soru - x.d - x.y}</span>
+                        <b className="sayi text-center text-[15px] sm:text-base" data-testid={`net-${k.id}`} data-deger={m ? undefined : net(x)}>
+                          <span className="sr-only">Net </span>{m ? <span className="font-normal text-soluk">muaf</span> : iki(net(x))}
+                        </b>
+                      </div>
+                    );
+                  })}
+                  <div className={`${SATIR} border-t-2 border-murekkep/70 pt-2`} data-testid={`ara-${o.id}`}>
+                    <span className="text-[15px] font-semibold sm:text-base">{o.ad.split(" ")[0]} ara net</span>
+                    <span className="sayi text-center text-soluk"><span className="sr-only">Doğru </span>{oz.d}</span>
+                    <span className="sayi text-center text-soluk"><span className="sr-only">Yanlış </span>{oz.y}</span>
+                    <span className="sayi text-center text-soluk"><span className="sr-only">Boş </span>{oz.bos}</span>
+                    <b className="sayi text-center text-base sm:text-lg" aria-live="polite"><span className="sr-only">Ara net </span>{iki(oz.net)}</b>
+                  </div>
+                  <p className="sayi mt-1 text-right text-sm text-soluk">en çok {oz.soru} net</p>
+                </div>
+              </section>
+            );
+          })}
+
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
+            <p className="max-w-[26rem] flex-1 text-sm text-soluk">3 yanlış 1 doğruyu götürür (net = doğru − yanlış ÷ 3). Kaynak: {KAYNAK.net}. Oturum düzeni: {KAYNAK.oturum}.</p>
             <button type="button" className="dugme px-3 text-[15px] text-cam underline underline-offset-4" data-testid="temizle"
               disabled={bos} onClick={() => setD((x) => ({ ...x, c: BOS_CEVAP }))}>Temizle</button>
           </div>
@@ -112,6 +135,7 @@ export function HesapPaneli() {
       <div className="mt-6 grid gap-6">
         <UygunOkullar dilim={dilim} il={il} iller={iller} setIl={(v) => setD((x) => ({ ...x, il: v }))} hedef={d.hedef} setHedef={setHedef}
           programlar={veri?.d.programlar ?? null} tamam={veri?.d.tamam ?? true} hata={hata} yeniden={yeniden} />
+        <div className="yazdirma"><YerlesimGercekleri dilim={dilim} /></div>
         <div className="yazdirma">
           <HedefNet c={c} muaf={muaf} hedef={d.hedef} setHedef={setHedef} programlar={veri?.d.programlar ?? null} harita={veri?.harita ?? null} hata={hata} yeniden={yeniden} />
         </div>
@@ -343,15 +367,25 @@ function YazdirmaOzeti({ c, muaf, puan, dilim, hedef }: { c: Cevaplar; muaf: Mua
       <table className="mt-1 w-full border-collapse text-sm">
         <thead><tr><th className={`${hucre} text-left`}>Ders</th><th className={hucre}>Doğru</th><th className={hucre}>Yanlış</th><th className={hucre}>Boş</th><th className={hucre}>Net</th></tr></thead>
         <tbody>
-          {DERSLER.map((k) => {
-            const m = muafMi(k.id, muaf), x = c[k.id];
-            return (
-              <tr key={k.id}>
-                <td className={hucre}>{k.ad}</td>
-                <td className={`${hucre} text-center`}>{m ? "—" : x.d}</td><td className={`${hucre} text-center`}>{m ? "—" : x.y}</td>
-                <td className={`${hucre} text-center`}>{m ? "—" : k.soru - x.d - x.y}</td><td className={`${hucre} text-center`}>{m ? "muaf" : iki(net(x))}</td>
-              </tr>
-            );
+          {OTURUMLAR.map((o) => {
+            const oz = oturumOzeti(o, c, muaf);
+            return [
+              ...o.dersler.map((id) => {
+                const k = DERSLER.find((z) => z.id === id)!, m = muafMi(k.id, muaf), x = c[k.id];
+                return (
+                  <tr key={k.id}>
+                    <td className={hucre}>{k.ad}</td>
+                    <td className={`${hucre} text-center`}>{m ? "—" : x.d}</td><td className={`${hucre} text-center`}>{m ? "—" : x.y}</td>
+                    <td className={`${hucre} text-center`}>{m ? "—" : k.soru - x.d - x.y}</td><td className={`${hucre} text-center`}>{m ? "muaf" : iki(net(x))}</td>
+                  </tr>
+                );
+              }),
+              <tr key={o.id} className="font-semibold">
+                <td className={hucre}>{o.ad} ara net ({o.sira}. oturum)</td>
+                <td className={`${hucre} text-center`}>{oz.d}</td><td className={`${hucre} text-center`}>{oz.y}</td>
+                <td className={`${hucre} text-center`}>{oz.bos}</td><td className={`${hucre} text-center`}>{iki(oz.net)}</td>
+              </tr>,
+            ];
           })}
         </tbody>
       </table>
@@ -365,7 +399,7 @@ function YazdirmaOzeti({ c, muaf, puan, dilim, hedef }: { c: Cevaplar; muaf: Mua
           {s?.durum === "ulasilamaz" && <p>Bu taban, bu hesapla ulaşılabilecek en yüksek puanın (≈ {puanYaz(s.enCok)}) üstünde.</p>}
           {s?.durum === "secenek" && (
             <ul className="list-disc pl-5">
-              {s.secenekler.map((o) => <li key={o.ad}>{o.ad}: {artisYaz(o)} (toplam +{o.toplam} net, ≈ {puanYaz(o.puan)} puan)</li>)}
+              {s.secenekler.map((o) => <li key={o.ad}>{o.ad}: {artisYaz(o)} (toplam +{netYaz(o.toplam)} net, ≈ {puanYaz(o.puan)} puan)</li>)}
             </ul>
           )}
         </>

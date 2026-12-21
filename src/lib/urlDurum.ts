@@ -11,8 +11,16 @@ export interface UrlKodlayici<T> {
   oku: (p: URLSearchParams, varsayilan: T) => T;
 }
 
-/** Çoklu değerler tek parametrede virgülle tutulur: ?il=Konya,Ankara */
-export const liste = (p: URLSearchParams, ad: string) => (p.get(ad) ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+/**
+ * Çoklu değerler tek parametrede virgülle tutulur: ?il=Konya,Ankara
+ * Değerlerden biri virgül içeriyorsa (ör. "Çevre, Şehircilik ve İklim Değişikliği Bakanlığı") parametre
+ * tekrarlanır: ?kurum=A&kurum=B (tek değerde sonuna boş bir ?kurum= eklenir). Tekrarlı biçim bölünmez.
+ */
+export const liste = (p: URLSearchParams, ad: string) => {
+  const t = p.getAll(ad);
+  const ham = t.length > 1 ? t : (t[0] ?? "").split(",");
+  return ham.map((s) => s.trim()).filter(Boolean);
+};
 export const sayiOku = (p: URLSearchParams, ad: string) => {
   const s = p.get(ad);
   if (s === null || s.trim() === "") return null;
@@ -21,18 +29,37 @@ export const sayiOku = (p: URLSearchParams, ad: string) => {
 };
 
 function sorgu(d: Record<string, string | string[] | undefined>) {
-  const p = new URLSearchParams();
+  const parca: string[] = [];
+  const kodla = (k: string, v: string) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`;
   for (const [k, v] of Object.entries(d)) {
+    if (Array.isArray(v) && v.some((x) => x.includes(","))) {
+      const dolu = v.filter(Boolean);
+      for (const x of dolu.length === 1 ? [...dolu, ""] : dolu) parca.push(kodla(k, x));
+      continue;
+    }
     const s = Array.isArray(v) ? v.join(",") : v;
-    if (s) p.set(k, s);
+    if (s) parca.push(kodla(k, s).replaceAll("%2C", ","));
   }
-  const q = p.toString().replaceAll("%2C", ",");
+  const q = parca.join("&");
   return q ? `?${q}` : "";
+}
+
+/** Henüz adrese yazılmamış (250 ms bekleyen) değişiklikler */
+const bekleyen = new Set<() => void>();
+/** Bekleyen tüm durumları hemen adrese yazar; pushState'ten (ör. ayrıntı açmadan) önce çağırın */
+export function bekleyenleriYaz() {
+  for (const f of [...bekleyen]) f();
+}
+if (typeof window !== "undefined") {
+  // Tıklama/dokunma ayrıntı açabilir: önce son filtre adrese geçsin ki geri tuşu onu kaybetmesin
+  window.addEventListener("pointerdown", bekleyenleriYaz, true);
+  window.addEventListener("keydown", (e) => e.key === "Enter" && bekleyenleriYaz(), true);
+  window.addEventListener("pagehide", bekleyenleriYaz);
 }
 
 /**
  * useState gibi çalışır; ilk çizimde varsayılanı döndürür (statik derleme ile uyumlu),
- * ardından adresteki parametreleri okur. Değişiklikler 250 ms sonra geçmişi kirletmeden
+ * ardından adresteki parametreleri okur. Değişiklikler 250 ms sonra (tıklama/Enter/sayfadan çıkışta hemen) geçmişi kirletmeden
  * (replaceState) adrese yazılır. Geri/ileri tuşlarında durum adresten yeniden okunur.
  */
 export function useUrlDurum<T>(varsayilan: T, k: UrlKodlayici<T>) {
@@ -49,11 +76,18 @@ export function useUrlDurum<T>(varsayilan: T, k: UrlKodlayici<T>) {
   }, []);
   useEffect(() => {
     if (!hazir) return;
-    const t = setTimeout(() => {
+    const yaz = () => {
+      clearTimeout(t);
+      bekleyen.delete(yaz);
       const yeni = location.pathname + sorgu(ref.current.k.yaz(d)) + location.hash;
       if (yeni !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", yeni);
-    }, 250);
-    return () => clearTimeout(t);
+    };
+    const t = setTimeout(yaz, 250);
+    bekleyen.add(yaz);
+    return () => {
+      clearTimeout(t);
+      bekleyen.delete(yaz);
+    };
   }, [d, hazir]);
   return [d, setD, hazir] as const;
 }

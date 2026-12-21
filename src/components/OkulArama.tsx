@@ -44,16 +44,16 @@ function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void })
   };
   return (
     <div className="min-w-0">
-      <label htmlFor="dilim" className="block rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-terra focus-within:ring-2">
+      <label htmlFor="dilim" className="block rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-white ring-offset-2 ring-offset-marka focus-within:ring-2">
         <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">Yüzdelik dilimin</span>
         <span className="flex items-baseline gap-1">
           <span aria-hidden className="font-mono text-2xl text-[#5b605d] md:text-3xl">%</span>
-          <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-[#cfc8b9] md:text-5xl"
+          <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-[#8a8f8b] md:text-5xl"
             inputMode="decimal" placeholder="3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
             aria-invalid={hata || undefined} aria-describedby={hata ? "dilim-hata" : undefined} />
         </span>
       </label>
-      {hata && <p id="dilim-hata" role="alert" className="mt-1 text-[15px] text-white">0 ile 100 arasında bir dilim yaz (ör. 3,45).</p>}
+      {hata && <p id="dilim-hata" role="alert" className="mt-1 text-[15px] text-white">Dilim 0’dan büyük, en çok 100 olmalı (ör. 3,45).</p>}
     </div>
   );
 }
@@ -202,10 +202,10 @@ export function OkulArama() {
         <div className="mx-auto max-w-6xl px-4 pb-3">
           <div className="flex gap-2">
             <label className="relative min-w-0 flex-1">
-              <span className="sr-only">Okul, ilçe veya kurum kodu ara</span>
+              <span className="sr-only">Okul, ilçe veya kurum kodu ara (Türkçe harfsiz de yazabilirsin)</span>
               <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5b605d]" />
-              <input ref={aramaRef} type="search" className="min-h-12 w-full rounded-md bg-white pr-10 pl-9 text-[#1f2422] outline-none placeholder:text-[#7a807c] focus:ring-2 focus:ring-terra"
-                placeholder="Okul, ilçe veya kurum kodu (aksansız da olur)" value={d.q} onChange={(e) => set({ q: e.target.value })} />
+              <input ref={aramaRef} type="search" className={`min-h-12 w-full rounded-md bg-white ${d.q ? "pr-12" : "pr-3 md:pr-10"} pl-9 text-[#1f2422] outline-none placeholder:text-[#646a66] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-marka`}
+                placeholder="Okul veya ilçe ara" value={d.q} onChange={(e) => set({ q: e.target.value })} />
               {d.q ? <button className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center text-[#1f2422]" aria-label="Aramayı temizle" onClick={() => set({ q: "" })}><X size={18} /></button>
                 : <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-[#cfc8b9] px-1.5 font-mono text-xs text-[#5b605d] md:block">/</kbd>}
             </label>
@@ -218,11 +218,11 @@ export function OkulArama() {
           {cipler.length > 0 && (
             <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Etkin süzgeçler">
               {cipler.map(([ad, kaldir]) => (
-                <button key={ad} className="giris-anim inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-[15px] font-medium text-white hover:bg-white/20" onClick={kaldir} aria-label={`${ad} süzgecini kaldır`}>
+                <button key={ad} className="giris-anim inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-[15px] font-medium text-white hover:bg-white/20" onClick={kaldir} aria-label={`${ad} süzgecini kaldır`}>
                   {ad}<X size={15} aria-hidden />
                 </button>
               ))}
-              <button className="inline-flex min-h-10 shrink-0 items-center px-2 text-[15px] font-semibold text-white underline underline-offset-4" onClick={() => { temizle(); ilSec(""); }}>Tümünü temizle</button>
+              <button className="inline-flex min-h-11 shrink-0 items-center px-2 text-[15px] font-semibold text-white underline underline-offset-4" onClick={() => { temizle(); ilSec(""); }}>Tümünü temizle</button>
             </div>
           )}
         </div>
@@ -260,7 +260,7 @@ export function OkulArama() {
           ) : !veri ? (
             <ul className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <SatirIskeleti key={i} />)}</ul>
           ) : !sonuc.length ? (
-            <BosDurum cumle="Bu seçimlere uyan okul yok." eylem={gevset?.[1]} eylemAd={gevset?.[0]}
+            <BosDurum cumle={d.q.trim() ? `“${d.q.trim()}” aramasına${d.il ? ` ${baslik(d.il)} içinde` : ""} uyan okul yok. Yazımı kontrol et ya da daha kısa bir sözcük dene.` : "Bu seçimlere uyan okul yok."} eylem={gevset?.[1]} eylemAd={gevset?.[0]}
               ek={d.yon.length ? <button className="dugme-sade" onClick={() => set({ yon: [] })}>Yön süzgecini kaldır</button> : undefined} />
           ) : (
             <>

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
-import { YON_RENK, okulDilimi, yon } from "@/lib/yon";
+import { okulDilimi, yon } from "@/lib/yon";
 import { alanYaz, useOkulVerisi } from "./okulYardim";
 import { YonEtiketi } from "./OkulKarti";
 
@@ -16,7 +16,7 @@ const SATIRLAR: Satir[] = [
   { ad: "İl / ilçe", deger: (p) => `${baslik(p.il)} / ${baslik(p.ilce)}` },
   { ad: "Taban (emsal) puan", deger: (p) => puanYaz(p.taban), sayi: true, not: "Nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir.", enIyi: (p) => p.taban },
   { ad: "Yaklaşık dilim", deger: (p) => (p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`), sayi: true, not: "Tabandan 2026 dağılımıyla hesaplanır; resmî değildir." },
-  { ad: "Güncel boş kontenjan", deger: (p) => sayiYaz(p.bosKontenjan), sayi: true, not: "e-Okul'daki şu anki boş yer; toplam kontenjan değildir.", enIyi: (p) => p.bosKontenjan },
+  { ad: "Güncel boş yer", deger: (p) => sayiYaz(p.bosKontenjan), sayi: true, not: "e-Okul'daki şu anki boş yer; toplam kontenjan değildir.", enIyi: (p) => p.bosKontenjan },
   { ad: "Hazırlık sınıfı", deger: (p) => (p.hazirlik ? "Var (5 yıl)" : "Yok") },
   { ad: "Yabancı dil", deger: (p) => p.dil ?? "—" },
   { ad: "Alan", deger: (p) => alanYaz(p.alan) ?? "—" },
@@ -59,9 +59,8 @@ export function Karsilastirma() {
         <section aria-label="Karşılaştırma tablosu" className="mt-4 border border-cizgi bg-yuzey">
           <div className={`grid ${sutun} gap-px bg-cizgi`}>
             {okullar.map(({ id, p }) => {
-              const y = p ? yon(p, dilim) : null;
               return (
-              <div key={id} className={`giris-anim flex min-w-0 flex-col border-l-4 bg-yuzey p-2.5 sm:p-3 md:p-4 ${y ? YON_RENK[y].serit : "border-l-cizgi-koyu"}`}>
+              <div key={id} className={`giris-anim flex min-w-0 flex-col border-l-4 bg-yuzey p-2.5 sm:p-3 md:p-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
                 {p ? <>
                   <p className="flex items-center gap-1.5 text-sm font-semibold text-murekkep"><span aria-hidden="true" className={`inline-block size-2 shrink-0 rounded-full ${TURLER[p.tur].zemin}`} />{TURLER[p.tur].kisa}</p>
                   <h2 className="mt-0.5 text-base leading-snug font-semibold break-words hyphens-auto md:text-lg">{p.ad}</h2>

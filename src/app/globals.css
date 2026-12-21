@@ -32,6 +32,8 @@
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--color-terra); outline-offset: 2px; }
+  /* Çam bant üzerinde terracotta halka 1,8:1 kalıyordu; bantta beyaz halka */
+  .bg-marka :focus-visible { outline-color: #fff; }
   ::selection { background: var(--color-cam-acik); }
 }
 

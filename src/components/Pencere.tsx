@@ -37,9 +37,14 @@ export function Pencere({ baslik, kapat, children, alt, genis, ust }: {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    // Kapanınca odak açan öğeye döner: <dialog> DOM'dan kaldırıldıktan sonra kapandığı için tarayıcı bunu kendisi yapamaz
+    const acan = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     if (!d.open) d.showModal();
     kilitle();
-    return () => { d.close(); coz(); };
+    return () => {
+      d.close(); coz();
+      if (acan?.isConnected && !document.querySelector("dialog[open]")) acan.focus({ preventScroll: true });
+    };
   }, []);
   const kapatDugmesi = (
     <button type="button" className="dugme shrink-0 px-0 text-soluk hover:text-murekkep" onClick={kapat} aria-label="Kapat">

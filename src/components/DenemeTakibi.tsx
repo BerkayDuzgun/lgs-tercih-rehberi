@@ -40,7 +40,10 @@ export function DenemeTakibi({ c, muaf, yukle }: { c: Cevaplar; muaf: Muaf; yukl
   const kaydet = () => {
     if (bos || !gun) return;
     const isim = (ad ?? varsayilanAd).trim() || varsayilanAd;
-    const ok = denemeEkle({ ad: isim, tarih: gun, kod: cevapKodla(c), muaf: muafYaz(muaf), puan: yuvarla(puanHesapla(c, muaf)) });
+    const kod = cevapKodla(c), m = muafYaz(muaf);
+    const ayni = denemeler.find((x) => x.tarih === gun && x.kod === kod && (x.muaf ?? undefined) === m);
+    if (ayni) return setMesaj(`Bu netler bu tarihle zaten kayıtlı: ${ayni.ad}.`);
+    const ok = denemeEkle({ ad: isim, tarih: gun, kod, muaf: m, puan: yuvarla(puanHesapla(c, muaf)) });
     setMesaj(ok ? `${isim} kaydedildi.` : `En fazla ${DENEME_SINIRI} deneme saklanabilir. Yenisi için eski bir denemeyi sil.`);
     if (ok) setAd(null);
   };

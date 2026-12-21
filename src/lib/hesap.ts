@@ -37,8 +37,27 @@ export const KAYNAK = {
   sapma: "MEB 2026 Merkezî Sınav Raporu, Tablo 8 (madde güçlüğü ve KR-20 güvenirliği)",
   muaf: "MEB 2026 Merkezî Sınav Başvuru ve Uygulama Kılavuzu, md. 11(f), s. 13",
   olcek: "MEB 2026 Merkezî Sınav Raporu, bölüm 1.3",
+  oturum: "MEB 2026 Merkezî Sınav Başvuru ve Uygulama Kılavuzu, md. 9 Tablo-1 ve md. 10(b)-(c)",
   yuzdelik: egri.kaynak,
 } as const;
+
+/** Kılavuz md. 9 Tablo-1: birinci oturum sözel (50 soru, 75 dk), ikinci oturum sayısal (40 soru, 80 dk); ders sırası kitapçıktaki gibi */
+export const OTURUMLAR = [
+  { id: "sozel", ad: "Sözel bölüm", sira: 1, dersler: ["tur", "ink", "din", "dil"], sure: 75 },
+  { id: "sayisal", ad: "Sayısal bölüm", sira: 2, dersler: ["mat", "fen"], sure: 80 },
+] as const satisfies readonly { id: string; ad: string; sira: number; dersler: readonly DersId[]; sure: number }[];
+export type OturumId = (typeof OTURUMLAR)[number]["id"];
+
+/** Oturumun ara neti: muaf dersler sayılmaz. Süre md. 10(c): yalnız din kültüründen muafa birinci oturum 60 dk;
+ *  yabancı dil muafiyeti özel eğitim ek süresiyle değiştiği için (md. 10(ç)) süre o durumda null döner. */
+export function oturumOzeti(o: (typeof OTURUMLAR)[number], c: Cevaplar, muaf: Muaf = {}) {
+  const sayilan = o.dersler.filter((id) => !(id === "din" && muaf.din) && !(id === "dil" && muaf.dil));
+  const soru = sayilan.reduce((t, id) => t + DERSLER.find((d) => d.id === id)!.soru, 0);
+  const toplam = sayilan.reduce((t, id) => t + net(c[id]), 0);
+  const d = sayilan.reduce((t, id) => t + c[id].d, 0), y = sayilan.reduce((t, id) => t + c[id].y, 0);
+  const sure = o.id === "sayisal" ? o.sure : muaf.dil ? null : muaf.din ? 60 : o.sure;
+  return { net: toplam, soru, d, y, bos: soru - d - y, sure };
+}
 
 export const BOS_CEVAP = Object.fromEntries(DERSLER.map((d) => [d.id, { d: 0, y: 0 }])) as Cevaplar;
 
@@ -141,7 +160,9 @@ export type HedefSonucu =
 
 const BOSLUK = (n: Netler, id: DersId) => DERSLER.find((d) => d.id === id)!.soru - n[id];
 
-/** Tam net adımlarıyla (boş bir soruyu doğruya çevirmek = +1 net) hedef puana ulaştıran birkaç somut seçenek */
+/** Hedef puana ulaştıran birkaç somut seçenek. Adımlar tam net (boş bir soruyu doğruya çevirmek = +1 net);
+ *  bir dersin kalan payı kesirliyse (ör. 2 yanlış → 2⅔ net yer) son adım o kesrin tamamıdır, böylece yanlışlı
+ *  netlerde de tavana kadar her yol denenir. */
 export function hedefeKacNet(n: Netler, hedef: number, muaf: Muaf = {}): HedefSonucu {
   const simdi = puanNetten(n, muaf);
   if (simdi >= hedef) return { durum: "zaten", puan: simdi };
@@ -150,10 +171,11 @@ export function hedefeKacNet(n: Netler, hedef: number, muaf: Muaf = {}): HedefSo
   if (tavan < hedef - 1e-9) return { durum: "ulasilamaz", enCok: tavan };
   const dersler = DERSLER.filter((d) => sayilir(d.id, muaf)).map((d) => d.id);
   const payda = dersler.reduce((t, id) => t + enCok(id), 0);
+  const yer = (id: DersId) => Math.max(0, BOSLUK(n, id));
   const uygula = (a: Partial<Netler>) => puanNetten(Object.fromEntries(DERSLER.map((d) => [d.id, n[d.id] + (a[d.id] ?? 0)])) as Netler, muaf);
   const sec: Secenek[] = [];
   const ekle = (ad: string, a: Partial<Netler>) => {
-    const temiz = Object.fromEntries(Object.entries(a).filter(([, v]) => v! > 0)) as Partial<Netler>;
+    const temiz = Object.fromEntries(Object.entries(a).filter(([, v]) => v! > 1e-9)) as Partial<Netler>;
     const p = uygula(temiz);
     if (p < hedef - 1e-9) return;
     const anahtar = JSON.stringify(Object.entries(temiz).sort());
@@ -163,12 +185,14 @@ export function hedefeKacNet(n: Netler, hedef: number, muaf: Muaf = {}): HedefSo
   // 1) Tek ders: yalnızca o derste artış
   for (const id of dersler) {
     const gerek = Math.ceil((hedef - simdi) / ((400 * AGIRLIK[id]) / payda) - 1e-9);
-    if (gerek <= Math.floor(BOSLUK(n, id) + 1e-9)) ekle(`Yalnızca ${DERSLER.find((d) => d.id === id)!.kisa}`, { [id]: Math.max(1, gerek) });
+    const ad = `Yalnızca ${DERSLER.find((d) => d.id === id)!.kisa}`;
+    if (Math.max(1, gerek) <= yer(id) + 1e-9) ekle(ad, { [id]: Math.max(1, gerek) });
+    else ekle(ad, { [id]: yer(id) }); // tam adım sığmıyorsa dersin bütün kalan payı (ekle, hedefe ulaşmıyorsa eklemez)
   }
   // 2) Dengeli: verilen ders kümesinde her birine +k (yer kalmayan derste tavanında kalır)
   const dengeli = (ad: string, kume: DersId[]) => {
-    for (let k = 1; k <= 20; k++) {
-      const a = Object.fromEntries(kume.map((id) => [id, Math.min(k, Math.floor(BOSLUK(n, id) + 1e-9))])) as Partial<Netler>;
+    for (let k = 1; k <= 21; k++) {
+      const a = Object.fromEntries(kume.map((id) => [id, Math.min(k, yer(id))])) as Partial<Netler>;
       if (uygula(a) >= hedef - 1e-9) { ekle(ad, a); return; }
     }
   };
@@ -178,9 +202,11 @@ export function hedefeKacNet(n: Netler, hedef: number, muaf: Muaf = {}): HedefSo
   // 3) Açgözlü: her adımda en çok puan getiren derse +1 (en az toplam net)
   const a: Partial<Netler> = {};
   for (let i = 0; i < 100 && uygula(a) < hedef - 1e-9; i++) {
-    const aday = dersler.filter((id) => (a[id] ?? 0) + 1 <= BOSLUK(n, id) + 1e-9).sort((x, y) => AGIRLIK[y] - AGIRLIK[x])[0];
+    const kalan = (id: DersId) => yer(id) - (a[id] ?? 0);
+    const tam = dersler.filter((id) => kalan(id) >= 1 - 1e-9).sort((x, y) => AGIRLIK[y] - AGIRLIK[x])[0];
+    const aday = tam ?? dersler.filter((id) => kalan(id) > 1e-9).sort((x, y) => AGIRLIK[y] - AGIRLIK[x])[0];
     if (!aday) break;
-    a[aday] = (a[aday] ?? 0) + 1;
+    a[aday] = (a[aday] ?? 0) + Math.min(1, kalan(aday));
   }
   ekle("En az net", a);
   sec.sort((x, y) => x.toplam - y.toplam || Object.keys(x.artis).length - Object.keys(y.artis).length);

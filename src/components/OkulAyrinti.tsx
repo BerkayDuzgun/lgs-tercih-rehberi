@@ -7,6 +7,7 @@ import { YONLER, okulDilimi, yon } from "@/lib/yon";
 import { OkulDugmeleri, TurNoktasi, YonEtiketi } from "./OkulKarti";
 import { alanYaz, hazirlikYaz } from "./okulYardim";
 import { Pencere } from "./Pencere";
+import { GecmisTaban } from "./GecmisTaban";
 import { YuzdelikSeridi } from "./YuzdelikSeridi";
 
 const BENZER_SINIRI = 12;
@@ -174,6 +175,7 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
                 {veri.kaynak} · <span className="sayi">{tarihYaz(veri.okundu)}</span>
               </Satir>
             </dl>
+            <GecmisTaban p={p} kaynak={veri.gecmisKaynak} />
             {kardes.length > 0 && (
               <section className="mt-5">
                 <h3 className="etiket mb-2">Bu okulun diğer programları</h3>

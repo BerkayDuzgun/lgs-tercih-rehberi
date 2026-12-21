@@ -18,4 +18,6 @@ export const tarihYaz = (d: Date | string) =>
   new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
 /** İl/ilçe adını başlık biçimine çevirir: "AFYONKARAHİSAR" → "Afyonkarahisar" */
 export const baslik = (s: string) =>
-  s.toLocaleLowerCase("tr").replace(/(^|[\s/(-])(\p{L})/gu, (_, a, b: string) => a + b.toLocaleUpperCase("tr"));
+  s.toLocaleLowerCase("tr").replace(/(^|[\s/(-])(\p{L})/gu, (_, a, b: string) => a + b.toLocaleUpperCase("tr"))
+    // bağlaçlar küçük kalır: "Fen ve Sosyal Bilimler Programı"
+    .replace(/(?<=\s)(Ve|Veya|İle)(?=\s)/gu, (k) => k.toLocaleLowerCase("tr"));
