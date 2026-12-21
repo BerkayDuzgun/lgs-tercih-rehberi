@@ -56,6 +56,8 @@ noktalar = y["noktalar"] if isinstance(y, dict) and "noktalar" in y else y
 ciftler = [(a["puan"], a["yuzdelik"]) if isinstance(a, dict) else tuple(a) for a in noktalar]
 ciftler.sort()
 kontrol(len(ciftler) >= 20 and all(b[1] < a[1] for a, b in zip(ciftler, ciftler[1:])), f"yüzdelik eğrisi {len(ciftler)} nokta, puan arttıkça yüzdelik azalıyor")
+kontrol(isinstance(y, dict) and len(y.get("hata", [])) == len(ciftler) - 1 and all(0 < h <= 5 for _, _, h in y["hata"]),
+        "yüzdelik eğrisi: her aralık için ölçülmüş hata payı var (scripts/yuzdelik_hata.py)")
 r = oku("yerlesim.json")  # MEB 2026 ilk yerleştirme raporu (scripts/rapor_build.py)
 ts = r["tercihSirasi"]["2026"]
 kontrol(len(ts) == 10 and sum(x["ogrenci"] for x in ts) == r["merkezi"]["2026"]["yerlesen"] == 190_473

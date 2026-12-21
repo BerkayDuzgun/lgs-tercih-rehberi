@@ -1,6 +1,6 @@
 """MEB ÖDSGM "2026 LGS Kapsamında İlk Yerleştirme Sonuç Raporu" tablolarını public/data/yerlesim.json'a çevirir.
 
-Kaynak: data/raw/meb/lgs2026_ilk_yerlestirme_raporu.pdf
+Kaynak: data/raw/lgs2026_meb_yerlestirme_raporu.pdf
   https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_08/6a72dd74c263a920303943_lgs_2026_yerlestirme_raporu_kamuoyu_0508.pdf
 Tablo 1-3 (kontenjan, tercih yapan, yerleşen, doluluk), Tablo 4 (%5'lik dilim, tercih sırası × okul türü),
 Tablo 5 (merkezî puanla yerleşenlerin tercih sırası dağılımı). Hiçbir değer elle yazılmaz.
@@ -13,7 +13,7 @@ import sys
 import pymupdf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PDF = ROOT / "data/raw/meb/lgs2026_ilk_yerlestirme_raporu.pdf"
+PDF = ROOT / "data/raw/lgs2026_meb_yerlestirme_raporu.pdf"
 OUT = ROOT / "public/data/yerlesim.json"
 TURLER = ["Anadolu İmam Hatip Lisesi", "Anadolu Lisesi", "Fen Lisesi", "Mesleki ve Teknik Anadolu Lisesi", "Sosyal Bilimler Lisesi"]
 NUM = re.compile(r"^[\d.]+(,\d+)?$")
