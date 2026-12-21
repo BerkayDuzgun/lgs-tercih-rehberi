@@ -14,7 +14,7 @@ export function CerezBandi() {
 
   return (
     <div role="region" aria-label="Çerez bildirimi"
-      className="yazdirma giris-anim fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 border-t border-cizgi-koyu bg-yuzey md:bottom-0">
+      className="yazdirma giris-anim fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 border-t border-cizgi-koyu bg-yuzey pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:bottom-0 md:pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:gap-6 md:py-4">
         <p className="min-w-0 flex-1 text-[15px] leading-snug text-murekkep">
           Tercih listen ve ayarların yalnızca bu cihazda saklanır. Sitedeki reklamlar için Google çerez kullanır; reddedersen reklam yüklenmez, site aynen çalışır.{" "}

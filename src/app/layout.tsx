@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { HizmetCalisani } from "@/components/HizmetCalisani";
 import { Kabuk } from "@/components/Kabuk";
 import { REKLAM, SITE } from "@/lib/site";
 import "./globals.css";
@@ -14,9 +15,12 @@ export const metadata: Metadata = {
   title: { default: SITE.name, template: "%s" },
   icons: {
     icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }],
-    apple: `${SITE.base}/icon-192.svg`,
+    apple: `${SITE.base}/apple-touch-icon.png`,
   },
-  manifest: `${SITE.base}/manifest.json`,
+  // iOS ana ekran uygulaması; durum çubuğu içeriğin üstüne binmesin diye "default"
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  // iOS taban puanlarını ve kurum kodlarını telefon numarası sanıp bağlantıya çevirmesin
+  formatDetection: { telephone: false, address: false, email: false },
   // AdSense site doğrulaması: yalnız yayıncı kimliği tanımlıyken
   ...(REKLAM.istemci ? { other: { "google-adsense-account": REKLAM.istemci } } : {}),
 };
@@ -24,6 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#1B5E4B" },
@@ -33,7 +38,7 @@ export const viewport: Viewport = {
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
     <html lang="tr" className={`${dm.variable} ${mono.variable}`}>
-      <body className="font-sans"><Kabuk>{children}</Kabuk></body>
+      <body className="font-sans"><Kabuk>{children}</Kabuk><HizmetCalisani /></body>
     </html>
   );
 }

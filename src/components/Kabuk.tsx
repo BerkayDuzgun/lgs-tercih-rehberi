@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CerezBandi } from "@/components/CerezBandi";
+import { REKLAM_ACIK } from "@/lib/site";
 import { useKiyas, useListe, yaz } from "@/lib/store";
 
 /** Sondaki eğik çizgiyi atar ("/sss/" → "/sss", "/" → "/") */
 const yol = (p: string | null) => (p && p !== "/" ? p.replace(/\/+$/, "") || "/" : "/");
 
 const YASAL = [
+  { href: "/il/", ad: "İllere göre taban puanları" },
   { href: "/hakkinda/", ad: "Hakkında" },
   { href: "/sss/", ad: "SSS" },
   { href: "/iletisim/", ad: "İletişim" },
@@ -44,7 +46,7 @@ export function SayfaBandi({ etiket, baslik, genislik = "max-w-2xl", yazdirmadaG
   etiket?: string; baslik: string; genislik?: string; yazdirmadaGizle?: boolean; children?: ReactNode;
 }) {
   return (
-    <div className={`bg-marka text-white print:bg-transparent print:text-black ${yazdirmadaGizle ? "yazdirma" : ""}`}>
+    <div className={`bant bg-marka text-white print:bg-transparent print:text-black ${yazdirmadaGizle ? "yazdirma" : ""}`}>
       <div className={`mx-auto flex ${genislik} flex-wrap items-end justify-between gap-x-6 gap-y-4 px-4 pt-6 pb-7 md:pt-9 md:pb-10`}>
         <div className="min-w-0">
           {etiket && <p className="font-mono text-xs font-medium tracking-wider text-white/80 uppercase print:text-black">{etiket}</p>}
@@ -86,7 +88,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
       </a>
 
       {/* Marka bandı: düz çam yüzey. Ana sayfada alt çizgi yok; araç paneli bandın altına yapışır. */}
-      <header className={`yazdirma bg-marka text-white ${anaSayfa ? "" : "border-b border-marka-koyu"}`}>
+      <header className={`yazdirma bant bg-marka pt-[env(safe-area-inset-top)] text-white ${anaSayfa ? "" : "border-b border-marka-koyu"}`}>
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:h-16">
           <Link href="/" aria-label="Lise Yolu, ana sayfa" className={`-ml-1 flex min-h-11 min-w-0 items-center rounded-md px-1 ${BANT_ODAK}`}>
             <BrandLogo zemin="koyu" dekoratif />
@@ -123,7 +125,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
             <span className="hidden shrink-0 dark:inline"><BrandLogo surum="amblem" zemin="koyu" dekoratif className="size-6" /></span>
             <span><b className="font-semibold">Lise Yolu</b> · MEB e-Okul verisiyle bağımsız LGS tercih rehberi</span>
           </p>
-          <nav aria-label="Yasal bağlantılar" className="mt-4 border-t border-cizgi pt-2">
+          <nav aria-label="Alt bilgi bağlantıları" className="mt-4 border-t border-cizgi pt-2">
             <ul className="-ml-2 flex flex-wrap">
               {YASAL.map((y) => (
                 <li key={y.href}>
@@ -131,12 +133,12 @@ export function Kabuk({ children }: { children: ReactNode }) {
                     className="inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-murekkep underline-offset-4 hover:underline aria-[current=page]:text-cam">{y.ad}</Link>
                 </li>
               ))}
-              <li>
+              {REKLAM_ACIK && <li>
                 <button type="button" onClick={() => yaz("cerez", "bekliyor")}
                   className="inline-flex min-h-11 items-center px-2 text-murekkep underline-offset-4 hover:underline">
                   Çerez tercihini değiştir
                 </button>
-              </li>
+              </li>}
             </ul>
           </nav>
           <p className="mt-3 max-w-2xl">
@@ -146,7 +148,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
       </footer>
 
       <nav aria-label="Alt menü"
-        className="yazdirma fixed inset-x-0 bottom-0 z-40 border-t border-cizgi bg-yuzey pb-[env(safe-area-inset-bottom)] md:hidden">
+        className="yazdirma fixed inset-x-0 bottom-0 z-40 border-t border-cizgi bg-yuzey pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] md:hidden">
         <ul className="flex h-[4.25rem] items-stretch">
           {alt.map(({ href, ad, uzun, Ikon, sayi }) => (
             <li key={href} className="flex min-w-0 flex-1">

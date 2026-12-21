@@ -26,14 +26,18 @@ export const REKLAM = {
 /** Sitede reklam gösterilebilir mi (gerçek kimlik ya da önizleme). Çerez bandı ve yasal metinler buna göre değişir. */
 export const REKLAM_ACIK = Boolean(REKLAM.istemci) || REKLAM.onizleme;
 
-/** Site haritasına girecek tüm sayfalar (/okullar/ artık ana sayfaya yönlenir, haritada yok); yeni sayfa eklerken buraya da ekleyin */
+/** Metin ve araç sayfalarının son içerik değişikliği (site haritası lastmod); içerik değişince güncelleyin */
+export const ICERIK_TARIHI = "2026-12-21";
+/** Site haritasına girecek sabit sayfalar; il ve ilçe sayfaları src/lib/yerVerisi.ts'ten eklenir (/okullar/ artık ana sayfaya yönlenir, haritada yok); yeni sayfa eklerken buraya da ekleyin */
 export const PAGES = ["/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
+const OG = { url: `${SITE.url}/og.png`, width: 1200, height: 630, alt: "Lise Yolu: LGS taban puanları ve tercih rehberi" };
 export function pageMeta(title: string, description: string, path: string): Metadata {
   const url = SITE.url + path;
   return {
     title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, siteName: SITE.name, locale: "tr_TR", type: "website" },
+    openGraph: { title, description, url, siteName: SITE.name, locale: "tr_TR", type: "website", images: [OG] },
+    twitter: { card: "summary_large_image", title, description, images: [OG.url] },
   };
 }

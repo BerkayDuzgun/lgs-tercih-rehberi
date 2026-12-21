@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "LGS tercih listesi taslağı (10 okul) – Lise Yolu",
-  "Yüzdelik dilimine göre 10 okulluk tercih taslağını sırala, İddialı / Hedef / Güçlü ihtimal dengesini gör; listeni yazdır, PDF yap veya WhatsApp ile paylaş.",
+  "10 okulluk LGS tercih taslağını hazırla ve sırala, İddialı / Hedef / Güçlü ihtimal dengesini gör; listeni yazdır veya WhatsApp ile paylaş.",
   "/tercihlerim/",
 );
 

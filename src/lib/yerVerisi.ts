@@ -1,0 +1,46 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { baslik } from "./bicim";
+import { sade, type OkulVerisi, type Program } from "./okul";
+
+/** YALNIZ DERLEMEDE (sunucu bileşenleri): il ve ilçe sayfalarının verisi. İstemci bileşeninden içe aktarmayın. */
+export const VERI = JSON.parse(readFileSync(join(process.cwd(), "public", "data", "okullar.json"), "utf8")) as OkulVerisi;
+
+/** Bir sayfada gösterilen en çok satır: HTML 150 KB altında kalsın (yalnız İstanbul'u etkiler) */
+export const SATIR_SINIRI = 130;
+/** İlçe sayfası eşiği: daha az programda sayfa, il sayfasının tekrarı olurdu */
+const ILCE_ESIGI = 5;
+/** Tamamı il sayfasına sığmayan ilde ilçe eşiği daha düşük */
+const BUYUK_IL_ESIGI = 3;
+
+export interface Yer { ad: string; slug: string; ham: string; programlar: Program[] }
+export interface Ilce extends Yer { /** Kendi sayfası var mı */ sayfa: boolean }
+export interface Il extends Yer { ilceler: Ilce[] }
+
+const slug = (s: string) => sade(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const trSira = (a: { ad: string }, b: { ad: string }) => a.ad.localeCompare(b.ad, "tr");
+const grupla = (l: Program[], f: (p: Program) => string) => {
+  const m = new Map<string, Program[]>();
+  for (const p of l) { const k = f(p); const v = m.get(k); if (v) v.push(p); else m.set(k, [p]); }
+  return [...m];
+};
+/** Taban yüksekten düşüğe; tabanı oluşmamışlar sonda */
+const tabanSirasi = (a: Program, b: Program) => (b.taban ?? -1) - (a.taban ?? -1) || a.ad.localeCompare(b.ad, "tr");
+
+export const ILLER: Il[] = grupla(VERI.programlar, (p) => p.il).map(([ham, l]) => {
+  const programlar = [...l].sort(tabanSirasi);
+  const esik = programlar.length > SATIR_SINIRI ? BUYUK_IL_ESIGI : ILCE_ESIGI;
+  const ilceler = grupla(programlar, (p) => p.ilce).map(([h, pl]): Ilce => ({
+    ad: baslik(h), ham: h, slug: slug(h), programlar: pl,
+    // İlin neredeyse tamamı tek ilçedeyse ayrı sayfa aynı içeriği tekrar ederdi
+    sayfa: pl.length >= esik && pl.length <= programlar.length * 0.7,
+  })).sort(trSira);
+  return { ad: baslik(ham), ham, slug: slug(ham), programlar, ilceler };
+}).sort(trSira);
+
+export const ilYolu = (il: Yer) => `/il/${il.slug}/`;
+export const ilceYolu = (il: Yer, ilce: Yer) => `/il/${il.slug}/${ilce.slug}/`;
+/** "Çankaya (Ankara)", merkez ilçede "Adıyaman Merkez" */
+export const ilceAdi = (il: Yer, ilce: Yer) => (ilce.ad === "Merkez" ? `${il.ad} Merkez` : `${ilce.ad} (${il.ad})`);
+/** Site haritasına giren il ve ilçe adresleri */
+export const YER_SAYFALARI = ["/il/", ...ILLER.flatMap((il) => [ilYolu(il), ...il.ilceler.filter((x) => x.sayfa).map((x) => ilceYolu(il, x))])];

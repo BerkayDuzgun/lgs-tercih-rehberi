@@ -26,8 +26,12 @@
   }
 }
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
-  body { background: var(--color-krem); color: var(--color-murekkep); font-size: 17px; line-height: 1.6; font-feature-settings: "ss01"; }
+  /* Sekmeyle gelen odak yapışkan aramanın ve mobil alt menünün altında kalmasın */
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding: 4.5rem 0 calc(5rem + env(safe-area-inset-bottom)); }
+  body { background: var(--color-krem); color: var(--color-murekkep); font-size: 17px; line-height: 1.6; font-feature-settings: "ss01"; overflow-wrap: break-word; }
+  /* Yatayda çentik: bantların zemini kenara dek uzar, içerik çentikten uzak durur */
+  body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+  .bant { box-shadow: calc(-1 * env(safe-area-inset-left)) 0 0 var(--color-marka), env(safe-area-inset-right) 0 0 var(--color-marka); }
   h1, h2, h3 { text-wrap: balance; line-height: 1.2; letter-spacing: -0.01em; }
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -60,7 +64,8 @@
   .dugme-sade { @apply border border-cizgi-koyu bg-yuzey text-murekkep hover:border-cam; }
   /* Yüzey: beyaz, 1 px kum çizgi, gölge yok */
   .kutu { @apply rounded-lg border border-cizgi bg-yuzey p-4 md:p-6; }
-  .giris { @apply min-h-12 w-full rounded-md border border-cizgi-koyu bg-yuzey px-3 text-murekkep placeholder:text-soluk/70 focus:border-cam; }
+  /* text-base: 15 px etiket içindeyken bile ≥16 px (iOS, daha küçük girişe odaklanınca yakınlaştırır) */
+  .giris { @apply min-h-12 w-full rounded-md border border-cizgi-koyu bg-yuzey px-3 text-base text-murekkep placeholder:text-soluk/70 focus:border-cam; }
   /* Seçim çipi: ince çizgi, seçilince çam dolgu */
   .secim { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-cizgi-koyu bg-yuzey px-3 text-[15px] font-medium text-murekkep hover:border-cam; }
   .secim[aria-pressed="true"] { @apply border-marka bg-marka text-white; }
@@ -70,6 +75,15 @@
   .sayi { @apply font-mono tabular-nums; }
   .rozet { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#A3461F] px-1.5 font-mono text-xs leading-none font-semibold text-white tabular-nums; }
   .rozet-ust { @apply absolute -top-1.5 -right-2.5; }
+  /* İl/ilçe sayfalarının tablosu: satırlar sınıfsız kalsın diye biçim burada (HTML boyutu) */
+  .yer-tablo { @apply w-full border-collapse text-[15px]; }
+  .yer-tablo thead th { @apply border-b-2 border-murekkep py-2 text-right align-bottom font-mono text-xs font-medium tracking-wider text-soluk uppercase; }
+  .yer-tablo td { @apply py-1.5 pl-2 text-right align-baseline font-mono whitespace-nowrap tabular-nums sm:pl-4; }
+  .yer-tablo tbody tr { @apply border-b border-cizgi; }
+  .yer-tablo tbody th { @apply py-2 text-left align-baseline leading-snug font-medium; overflow-wrap: anywhere; }
+  .yer-tablo th:first-child { @apply text-left; }
+  .yer-tablo a { @apply flex min-h-11 flex-col justify-center text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam; }
+  .yer-tablo small { @apply mt-0.5 inline-block text-sm font-normal text-soluk; }
   /* Uzun metin sayfaları */
   .metin { @apply mx-auto max-w-2xl px-4 py-8 md:py-12; }
   .metin h1 { @apply mb-6 border-b border-cizgi pb-4 text-3xl font-bold md:text-4xl; }
@@ -82,7 +96,7 @@
 }
 
 /* Pencere: mobilde alttan açılan sayfa, masaüstünde ortada. Arka plan karartılır; gövde kaydırması Pencere.tsx'te kilitlenir. */
-dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 0.75rem 0.75rem 0 0; border: 1px solid var(--color-cizgi); background: var(--color-yuzey); color: var(--color-murekkep); padding: 0; }
+dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 0.75rem 0.75rem 0 0; border: 1px solid var(--color-cizgi); background: var(--color-yuzey); color: var(--color-murekkep); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 dialog::backdrop { background: rgb(31 36 34 / 0.55); }
 @media (min-width: 768px) { dialog { margin: auto; max-width: 40rem; border-radius: 0.75rem; } }
 

@@ -76,7 +76,7 @@ export function Pencere({ baslik, kapat, children, alt, genis, ust }: {
             {ust}
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-5">{children}</div>
         {alt && (
           <div className="sticky bottom-0 flex shrink-0 gap-3 border-t border-cizgi bg-yuzey p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{alt}</div>
         )}

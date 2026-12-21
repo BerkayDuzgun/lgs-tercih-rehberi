@@ -57,7 +57,7 @@ export function DenemeTakibi({ c, muaf, yukle }: { c: Cevaplar; muaf: Muaf; yukl
 
       <form className="yazdirma mt-4 grid gap-3 sm:grid-cols-[1fr_11rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); kaydet(); }}>
         <label className="block text-[15px] font-medium">Deneme adı
-          <input className="giris mt-1" data-testid="deneme-ad" maxLength={60} value={ad ?? varsayilanAd} onChange={(e) => setAd(e.target.value)} />
+          <input className="giris mt-1" data-testid="deneme-ad" enterKeyHint="done" maxLength={60} value={ad ?? varsayilanAd} onChange={(e) => setAd(e.target.value)} />
         </label>
         <label className="block text-[15px] font-medium">Tarih
           <input type="date" className="giris sayi mt-1" data-testid="deneme-tarih" value={gun} onChange={(e) => setGun(e.target.value)} />

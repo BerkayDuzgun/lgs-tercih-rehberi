@@ -10,6 +10,8 @@ Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil önc
 - **Yön göstergesi**: okulun tabanına karşılık gelen yaklaşık dilim adayınkiyle kıyaslanır, “İddialı / Hedef / Güçlü ihtimal” diye ayrılır. Sınırlar yalnızca `src/lib/yon.ts` içindedir (`YON_SINIRLARI`). Tahmin değil, e-Okul'daki güncel tabana (emsal puan) göre yön göstergesidir.
 - **Tercih taslağı** (`/tercihlerim/`): merkezî yerleştirme için en fazla 10 okul; sıralama, risk ve çeşitlilik uyarıları, yazdırma (yalnızca logo, tarih, dilim ve numaralı tablo), WhatsApp, kopyalama
 - **Karşılaştırma** (`/karsilastir/`): en fazla 3 okulu yan yana görme
+- **İl ve ilçe sayfaları** (`/il/`, `/il/ankara/`, `/il/ankara/cankaya/`): 81 il ve yeterince programı olan ilçeler için e-Okul'daki güncel taban, yaklaşık dilim ve boş yer tabloları. HTML'de hazır gelir, arama motorları okuyabilir
+- **Çevrimdışı ve ana ekran uygulaması**: site telefona eklenebilir; arama, hesap ve kayıtlı liste bağlantı olmadan açılır
 - Sık sorulan sorular (FAQPage yapısal verisi), site haritası, robots.txt, web uygulaması bildirimi
 - Liste ve ayarlar yalnızca tarayıcıda, `lgs:` önekli `localStorage` anahtarlarında tutulur; sunucuya gönderilmez
 - İsteğe bağlı Google AdSense ve çerez onayı (ayrıntı aşağıda “Reklam alanları”)
@@ -63,7 +65,7 @@ Akış:
 
 | Değişken | Açıklama |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Yayın adresi. Canonical, Open Graph, site haritası ve robots.txt bundan üretilir; yayından önce mutlaka tanımlayın |
+| `NEXT_PUBLIC_SITE_URL` | Yayın adresi (`https://…`). Cloudflare Pages ve CI derlemesinde zorunludur; yoksa derleme durur. Canonical, Open Graph, site haritası ve robots.txt bundan üretilir; yayından önce mutlaka tanımlayın |
 | `NEXT_PUBLIC_BASE_PATH` | Yalnızca alt klasörde yayın için (ör. `/lgs-tercih-rehberi`) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | `/iletisim/` sayfasındaki adres; boşsa “henüz tanımlanmadı” yazar |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense yayıncı kimliği (`ca-pub-…`). Boşken reklam DOM'u, çerez bandı ve reklam betiği yoktur; `ads.txt` üretilmez. Eski ad `_CLIENT_ID` arayüzde okunur ama `ads.txt` yalnız bu adla üretilir |
@@ -86,6 +88,14 @@ Konmayan yerler: üst bant, arama ve puan/net giriş panelleri, süzgeçler, pen
 - Betik yalnız çerez bandında **Kabul et** seçildiyse ve ilk reklam yeri ekrana yaklaşınca yüklenir. **Reddet** seçilirse betik yüklenmez ve reklam yeri hiç çizilmez. Kullanıcı tercihini /cerez-politikasi/ sayfasından değiştirebilir.
 - Gizlilik ve çerez politikası metinleri reklamın açık olup olmamasına göre değişir.
 - **AdSense panelinde Otomatik reklamlar kapalı tutulmalı.** Özellikle sabit (anchor) ve tam ekran (vignette) reklamlar mobilde kullanımı engeller; yalnız yukarıdaki yerlerdeki reklam birimleri kullanılır.
+
+## Arama motorları ve uygulama
+
+- İl/ilçe sayfaları derlemede `src/lib/yerVerisi.ts` ile `okullar.json`dan üretilir. İlçe sayfası eşiği 5 program (tamamı il sayfasına sığmayan ilde 3) ve ilin en çok %70'idir; daha küçük ilçeler yalnız il tablosunda görünür, böylece aynı içerik iki sayfada tekrarlanmaz.
+- Site haritasında `lastmod`: il/ilçe sayfalarında verinin okunduğu gün, diğerlerinde `src/lib/site.ts` içindeki `ICERIK_TARIHI`. Metin değişince bu tarihi güncelleyin.
+- Hizmet çalışanının kaynağı `src/pwa/sw.js`. `src/app/sw.js/route.ts` her derlemede sürüm damgası ekleyip `/sw.js` olarak yazar. Sayfalar önce ağdan, veri önce önbellekten gelir; başka kökenler (reklam) hiç önbelleğe alınmaz. Yeni sürüm, açık sekmeler kapanınca devreye girer.
+- `public/og.png`, `icon-*.png`, `apple-touch-icon.png` ve `ekran/*.png` hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir.
+- Google Play (TWA) için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanırsa derleme `/.well-known/assetlinks.json` üretir.
 
 ## Yayınlama
 

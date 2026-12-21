@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "LGS tercihi: sık sorulan sorular – Lise Yolu",
-  "Kaç lise tercihi yapılır, yerel ve merkezî yerleştirme farkı, boş kontenjan, taban puan, nakil dönemleri ve yetenek sınavlı okullar hakkında kısa yanıtlar.",
+  "Kaç lise tercihi yapılır, yerel ve merkezî yerleştirme farkı, taban puan, boş kontenjan, nakil dönemleri ve yetenek sınavlı okullar: kısa yanıtlar.",
   "/sss/",
 );
 
@@ -37,6 +37,8 @@ const SORULAR: [string, string, string?][] = [
     "Yetenek sınavıyla öğrenci alan okullar (güzel sanatlar, spor gibi) kendi süreçlerini tercih ve yerleştirmeden önce tamamlar. Bu okullardan birine kesin kaydın yapılırsa diğer okul türlerini tercih edemezsin. Bu yüzden karar vermeden önce okulun sınav duyurusunu ve takvimini takip et.", "Altınordu İlçe MEM LGS Planlama Defteri, s. 11"],
   ["Pansiyon bilgisi neden yok?",
     "Sitedeki okul verisini aldığımız e-Okul sayfasında pansiyon ve toplam kontenjan bilgisi bulunmuyor. Tahmin yürütmek yerine bu bilgileri boş bırakıyoruz. Pansiyonlu bir okul arıyorsan okulun kendi sayfasına veya MEB'in tercih dönemindeki duyurularına bak.", EOKUL],
+  ["Lise Yolu'nu telefonuma uygulama gibi ekleyebilir miyim?",
+    "Evet. iPhone'da siteyi Safari'de aç, Paylaş düğmesine dokun ve “Ana Ekrana Ekle”yi seç. Android'de Chrome menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç. Site bir kez açıldıktan sonra kayıtlı tercih listen, denemelerin ve son okunan okul verisi bağlantı olmadan da açılır."],
 ];
 
 export default function Sayfa() {

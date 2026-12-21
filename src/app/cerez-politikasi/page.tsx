@@ -5,7 +5,7 @@ import { REKLAM_ACIK, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Çerez politikası – Lise Yolu",
-  "Lise Yolu'nun kullandığı yerel depolama kayıtları, isteğe bağlı reklam çerezleri ve çerez tercihini nasıl değiştirebileceğin.",
+  "Lise Yolu'nun tarayıcında tuttuğu yerel kayıtlar, reklam çerezlerinin durumu ve bu kayıtları nasıl silebileceğin.",
   "/cerez-politikasi/",
 );
 
@@ -27,8 +27,13 @@ export default function Sayfa() {
           <li><strong>lgs:liste</strong>: tercih taslağına eklediğin okullar ve sıraları,</li>
           <li><strong>lgs:kiyas</strong>: karşılaştırmak için seçtiğin okullar,</li>
           <li><strong>lgs:puan</strong>, <strong>lgs:yuzdelik</strong>, <strong>lgs:il</strong>: girdiğin puan, yüzdelik dilim ve seçtiğin il,</li>
+          <li><strong>lgs:denemeler</strong>: kaydettiğin deneme sonuçları,</li>
           <li><strong>lgs:cerez</strong>: çerez bildirimindeki tercihin.</li>
         </ul>
+        <p>
+          Site bağlantı olmadan da açılsın diye sayfalarının ve okul verisinin bir kopyası tarayıcının önbelleğinde (Cache Storage) tutulur.
+          Bu kopyada seninle ilgili bilgi yoktur.
+        </p>
         <p>
           Bu kayıtlar yalnızca senin cihazında kalır, sunucuya gönderilmez ve seni tanımak için kullanılmaz. Silindiklerinde listen ve
           ayarların sıfırlanır.

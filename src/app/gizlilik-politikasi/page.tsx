@@ -4,7 +4,7 @@ import { REKLAM_ACIK, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Gizlilik politikası – Lise Yolu",
-  "Lise Yolu hangi bilgileri tarayıcında saklar, neleri saklamaz, reklam hizmetleri nasıl işler ve KVKK kapsamındaki hakların nelerdir.",
+  "Lise Yolu'nun tarayıcında sakladığı bilgiler, toplamadığı veriler, reklam hizmetlerinin durumu ve KVKK kapsamındaki hakların.",
   "/gizlilik-politikasi/",
 );
 
@@ -20,7 +20,7 @@ export default function Sayfa() {
 
         <h2>Tarayıcında saklanan bilgiler</h2>
         <p>
-          Tercih taslağın, karşılaştırma listen, girdiğin puan ya da yüzdelik dilim, seçtiğin il ve çerez tercihin yalnızca kendi
+          Tercih taslağın, karşılaştırma listen, girdiğin puan ya da yüzdelik dilim, kaydettiğin denemeler, seçtiğin il ve çerez tercihin yalnızca kendi
           tarayıcının yerel depolama alanında (localStorage), “lgs:” önekiyle saklanır. Bu bilgiler hiçbir sunucuya iletilmez;
           biz de göremeyiz. Başka bir cihaza ya da tarayıcıya geçtiğinde listen oraya taşınmaz.
         </p>

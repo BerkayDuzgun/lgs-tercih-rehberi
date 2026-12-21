@@ -44,7 +44,7 @@ export function HedefNet({ c, muaf, hedef, setHedef, programlar, harita, hata, y
       {!hedef && (
         <div className="yazdirma mt-4">
           <label className="block text-[15px] font-medium">Okul ara
-            <input type="search" className="giris mt-1" data-testid="hedef-ara" placeholder="Okul adı, ilçe veya il" autoComplete="off"
+            <input type="search" enterKeyHint="search" className="giris mt-1" data-testid="hedef-ara" placeholder="Okul adı, ilçe veya il" autoComplete="off"
               value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           {hata ? (

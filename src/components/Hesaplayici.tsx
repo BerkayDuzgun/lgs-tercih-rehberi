@@ -39,8 +39,8 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
           {DERSLER.map((d) => (
             <div key={d.id} className="grid grid-cols-[1fr_3.75rem_3.75rem_3.5rem] items-center gap-2 border-b border-cizgi py-1.5 last:border-0">
               <span className="leading-tight font-medium">{d.ad}<small className="block text-sm font-normal text-soluk">{d.soru} soru</small></span>
-              <input aria-label={`${d.ad} doğru`} inputMode="numeric" className={giris} placeholder="0" value={c[d.id].d || ""} onChange={(e) => degis(d.id, "d", e.target.value, d.soru)} />
-              <input aria-label={`${d.ad} yanlış`} inputMode="numeric" className={giris} placeholder="0" value={c[d.id].y || ""} onChange={(e) => degis(d.id, "y", e.target.value, d.soru)} />
+              <input aria-label={`${d.ad} doğru`} inputMode="numeric" enterKeyHint="next" autoComplete="off" className={giris} placeholder="0" value={c[d.id].d || ""} onChange={(e) => degis(d.id, "d", e.target.value, d.soru)} />
+              <input aria-label={`${d.ad} yanlış`} inputMode="numeric" enterKeyHint="next" autoComplete="off" className={giris} placeholder="0" value={c[d.id].y || ""} onChange={(e) => degis(d.id, "y", e.target.value, d.soru)} />
               <b className="sayi text-center">{netYaz(net(c[d.id]))}</b>
             </div>
           ))}
@@ -48,7 +48,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
         </>
       ) : (
         <label className="block font-medium">LGS puanı (100–500)
-          <input className={`${giris} mt-2 min-h-14 text-2xl`} inputMode="decimal" placeholder="432,50" value={metin} onChange={(e) => setMetin(e.target.value)} />
+          <input className={`${giris} mt-2 min-h-14 text-2xl`} inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="432,50" value={metin} onChange={(e) => setMetin(e.target.value)} />
           {metin && !gecerli && <span role="alert" className="mt-1 block text-[15px] text-terra-koyu">100 ile 500 arasında bir puan yaz.</span>}
         </label>
       )}

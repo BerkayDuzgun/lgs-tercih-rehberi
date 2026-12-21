@@ -3,7 +3,7 @@ import { HesapPaneli } from "@/components/HesapPaneli";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
-  "LGS puan hesaplama: netten puan ve yüzdelik dilim – Lise Yolu",
+  "LGS puan hesaplama: netten puan ve yüzdelik – Lise Yolu",
   "Doğru ve yanlışlarından yaklaşık LGS puanını ve yüzdelik dilimini hesapla, hedef okul için kaç net gerektiğini gör, denemelerini kaydet.",
   "/hesapla/",
 );

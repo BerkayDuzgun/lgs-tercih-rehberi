@@ -105,9 +105,9 @@ export function HesapPaneli() {
                       <Fragment key={k.id}>
                       <div role="group" aria-label={k.ad} data-testid={`ders-${k.id}`} className={`${SATIR} border-t border-cizgi py-1.5 ${m ? "opacity-60" : ""}`}>
                         <span className="text-[15px] leading-tight font-medium sm:text-base">{k.ad}<small className="block text-sm font-normal text-soluk">{k.soru} soru</small></span>
-                        <input aria-label={`${k.ad} doğru`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
+                        <input aria-label={`${k.ad} doğru`} inputMode="numeric" enterKeyHint="next" autoComplete="off" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
                           value={x.d || ""} onChange={(e) => degis(k.id, "d", e.target.value)} />
-                        <input aria-label={`${k.ad} yanlış`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
+                        <input aria-label={`${k.ad} yanlış`} inputMode="numeric" enterKeyHint="next" autoComplete="off" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
                           value={x.y || ""} onChange={(e) => degis(k.id, "y", e.target.value)} />
                         <span className="sayi text-center text-soluk" data-testid={`bos-${k.id}`}><span className="sr-only">Boş </span>{m ? "—" : k.soru - x.d - x.y}</span>
                         <b className="sayi text-center text-[15px] sm:text-base" data-testid={`net-${k.id}`} data-deger={m ? undefined : net(x)}>

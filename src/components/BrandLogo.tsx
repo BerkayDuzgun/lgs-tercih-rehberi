@@ -1,7 +1,7 @@
 /**
  * Lise Yolu amblemi: iki eğik sayfa/çatı biçimi alttan birbirine yaklaşır, aralarındaki boşluk yukarı doğru
  * açılan bir yol çizer. İki biçimin üst kenarları aynı yükselen doğru üzerindedir (yüzdelik eğrisi gibi);
- * sağdaki daha uzundur. Favicon ve uygulama ikonları (public/*.svg) bu geometrinin aynısını kullanır:
+ * sağdaki daha uzundur. Favicon ve uygulama ikonları (public/favicon.svg, icon-*.png, apple-touch-icon.png, og.png) bu geometrinin aynısını kullanır:
  * burayı değiştirirsen o dosyaları da güncelle.
  */
 export const AMBLEM_VIEWBOX = "0 0 32 32";
@@ -47,7 +47,7 @@ export function BrandLogo({ surum = "tam", zemin = "acik", className, dekoratif 
       <span className={`text-[19px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap ${koyu ? "text-[#FBF9F4]" : "text-murekkep"}`}>
         Lise Yolu
       </span>
-      <span className={`rounded-sm border px-1 py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] ${koyu ? "border-white/45 text-white/85" : "border-cizgi-koyu text-soluk"}`}>
+      <span className={`rounded-sm border px-1 max-[359px]:hidden py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] ${koyu ? "border-white/45 text-white/85" : "border-cizgi-koyu text-soluk"}`}>
         LGS
       </span>
     </span>

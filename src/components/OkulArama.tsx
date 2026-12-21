@@ -51,7 +51,7 @@ function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void })
         <span className="flex items-baseline gap-1">
           <span aria-hidden className="font-mono text-2xl text-[#5b605d] md:text-3xl">%</span>
           <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-[#8a8f8b] md:text-5xl"
-            inputMode="decimal" placeholder="3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
+            inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
             aria-invalid={hata || undefined} aria-describedby={hata ? "dilim-hata" : undefined} />
         </span>
       </label>
@@ -198,7 +198,7 @@ export function OkulArama() {
   return (
     <>
       {/* Araç paneli: marka bandının devamı */}
-      <div className="bg-marka text-white">
+      <div className="bant bg-marka text-white">
         <div className="mx-auto max-w-6xl px-4 pt-3 pb-3 md:pt-7 md:pb-5">
           <h1 className="text-xl font-bold md:text-3xl">Yüzdelik dilimine göre liseler</h1>
           <p className="mt-1 font-mono text-[11px] tracking-wider text-white/80 uppercase md:text-xs">
@@ -224,13 +224,13 @@ export function OkulArama() {
       </div>
 
       {/* Yapışkan arama ve etkin süzgeç çipleri */}
-      <div className="sticky top-0 z-20 bg-marka text-white">
+      <div className="bant sticky top-0 z-20 bg-marka pt-[env(safe-area-inset-top)] text-white">
         <div className="mx-auto max-w-6xl px-4 pb-3">
           <div className="flex gap-2">
             <label className="acik-kontrol relative min-w-0 flex-1">
               <span className="sr-only">Okul, ilçe veya kurum kodu ara (Türkçe harfsiz de yazabilirsin)</span>
               <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5b605d]" />
-              <input ref={aramaRef} type="search" className={`min-h-12 w-full rounded-md bg-white ${d.q ? "pr-12" : "pr-3 md:pr-10"} pl-9 text-[#1f2422] outline-none placeholder:text-[#646a66] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-marka`}
+              <input ref={aramaRef} type="search" enterKeyHint="search" autoComplete="off" className={`min-h-12 w-full rounded-md bg-white ${d.q ? "pr-12" : "pr-3 md:pr-10"} pl-9 text-[#1f2422] outline-none placeholder:text-[#646a66] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-marka`}
                 placeholder="Okul veya ilçe ara" value={d.q} onChange={(e) => set({ q: e.target.value })} />
               {d.q ? <button className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center text-[#1f2422]" aria-label="Aramayı temizle" onClick={() => set({ q: "" })}><X size={18} /></button>
                 : <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-[#cfc8b9] px-1.5 font-mono text-xs text-[#5b605d] md:block">/</kbd>}
@@ -278,7 +278,7 @@ export function OkulArama() {
             </div>
             <label className="min-w-0">
               <span className="sr-only">Sıralama</span>
-              <select className="min-h-11 w-full max-w-full bg-transparent text-right text-[15px] font-medium sm:w-auto" value={d.sira} onChange={(e) => set({ sira: e.target.value as Siralama })}>
+              <select className="min-h-11 w-full max-w-full bg-transparent text-right text-base font-medium sm:w-auto" value={d.sira} onChange={(e) => set({ sira: e.target.value as Siralama })}>
                 {SIRALAR.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
               </select>
             </label>

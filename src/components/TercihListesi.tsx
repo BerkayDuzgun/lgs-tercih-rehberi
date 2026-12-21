@@ -60,7 +60,7 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
       <form onSubmit={dilimKaydet} className="mt-3 flex max-w-sm gap-2">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Yüzdelik dilim (yüzde)</span>
-          <input className="giris sayi text-lg" inputMode="decimal" placeholder="ör. 3,45" value={dGiris}
+          <input className="giris sayi text-lg" inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="ör. 3,45" value={dGiris}
             onChange={(e) => setDGiris(e.target.value)} aria-describedby="dilim-not" />
         </label>
         <button type="submit" className="dugme-ana">Kaydet</button>
@@ -70,7 +70,7 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
         <form onSubmit={puanKaydet} className="mt-2 flex gap-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">LGS puanı</span>
-            <input className="giris sayi" inputMode="decimal" placeholder="ör. 432,50" value={pGiris} onChange={(e) => setPGiris(e.target.value)} />
+            <input className="giris sayi" inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="ör. 432,50" value={pGiris} onChange={(e) => setPGiris(e.target.value)} />
           </label>
           <button type="submit" className="dugme-sade">Dilime çevir</button>
         </form>
