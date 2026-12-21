@@ -38,6 +38,11 @@ export default function Sayfa() {
           Bu kayıtlar yalnızca senin cihazında kalır, sunucuya gönderilmez ve seni tanımak için kullanılmaz. Silindiklerinde listen ve
           ayarların sıfırlanır.
         </p>
+        <p data-testid="analitik">
+          Ziyaret sayılarını toplu görmek için kullandığımız Cloudflare Web Analytics çerez kullanmaz ve tarayıcına bir şey kaydetmez;
+          bu yüzden çerez bildirimindeki seçime bağlı değildir. Ayrıntılar{" "}
+          <Link href="/gizlilik-politikasi/">gizlilik politikasında</Link>.
+        </p>
 
         {REKLAM_ACIK ? (
           <>

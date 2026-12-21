@@ -4,7 +4,7 @@ import { REKLAM_ACIK, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Gizlilik politikası – Lise Yolu",
-  "Lise Yolu'nun tarayıcında sakladığı bilgiler, toplamadığı veriler, reklam hizmetlerinin durumu ve KVKK kapsamındaki hakların.",
+  "Lise Yolu'nun tarayıcında sakladığı bilgiler, toplamadığı veriler, çerezsiz ziyaret istatistiği, reklam hizmetlerinin durumu ve KVKK kapsamındaki hakların.",
   "/gizlilik-politikasi/",
 );
 
@@ -35,6 +35,16 @@ export default function Sayfa() {
           cihazında yapılır. Bize e-postayla yazarsan, gönderdiğin bilgiler yalnızca mesajını yanıtlamak için kullanılır.
         </p>
 
+        <h2>Ziyaret istatistikleri</h2>
+        <p data-testid="analitik">
+          Kaç kişinin hangi sayfaları açtığını toplu olarak görmek için Cloudflare Web Analytics kullanıyoruz. Bunun için sayfalara
+          Cloudflare&apos;in küçük bir ölçüm betiği eklenir. Bu betik çerez kullanmaz, tarayıcına bir şey kaydetmez ve seni
+          ziyaretten ziyarete tanıyacak bir kimlik oluşturmaz. Biz yalnızca sayfa görüntüleme sayısı, ziyaretçinin geldiği ülke,
+          tarayıcı türü ve sayfaların açılma hızı gibi toplu sayıları görürüz. Bu bilgilerle kişisel profil çıkarılmaz, reklam için
+          kullanılmaz. Ayrıntılar{" "}
+          <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare&apos;in gizlilik politikasında</a>.
+        </p>
+
         <h2>Reklam ve üçüncü taraf hizmetler</h2>
         {REKLAM_ACIK ? (
           <p>
@@ -49,7 +59,7 @@ export default function Sayfa() {
           </p>
         ) : (
           <p data-testid="reklam-yok">
-            Sitede şu anda reklam gösterilmiyor; reklam çerezi ya da üçüncü taraf izleme betiği yok. Reklam ileride açılırsa bu
+            Sitede şu anda reklam gösterilmiyor; reklam çerezi ya da seni siteden siteye izleyen bir betik yok. Reklam ileride açılırsa bu
             bölüm güncellenir ve çerez bildirimiyle senden onay istenir.
           </p>
         )}
