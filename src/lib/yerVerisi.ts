@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { baslik } from "./bicim";
-import { sade, type OkulVerisi, type Program } from "./okul";
+import type { OkulVerisi, Program } from "./okul";
+import { okulSluglari, okulYolu, slugla as slug } from "./okulSlug";
 
 /** YALNIZ DERLEMEDE (sunucu bileşenleri): il ve ilçe sayfalarının verisi. İstemci bileşeninden içe aktarmayın. */
 export const VERI = JSON.parse(readFileSync(join(process.cwd(), "public", "data", "okullar.json"), "utf8")) as OkulVerisi;
 
 /** Bir sayfada gösterilen en çok satır: HTML 150 KB altında kalsın (yalnız İstanbul'u etkiler) */
-export const SATIR_SINIRI = 130;
+export const SATIR_SINIRI = 120;
 /** İlçe sayfası eşiği: daha az programda sayfa, il sayfasının tekrarı olurdu */
 const ILCE_ESIGI = 5;
 /** Tamamı il sayfasına sığmayan ilde ilçe eşiği daha düşük */
@@ -17,7 +18,6 @@ export interface Yer { ad: string; slug: string; ham: string; programlar: Progra
 export interface Ilce extends Yer { /** Kendi sayfası var mı */ sayfa: boolean }
 export interface Il extends Yer { ilceler: Ilce[] }
 
-const slug = (s: string) => sade(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const trSira = (a: { ad: string }, b: { ad: string }) => a.ad.localeCompare(b.ad, "tr");
 const grupla = (l: Program[], f: (p: Program) => string) => {
   const m = new Map<string, Program[]>();
@@ -44,3 +44,14 @@ export const ilceYolu = (il: Yer, ilce: Yer) => `/il/${il.slug}/${ilce.slug}/`;
 export const ilceAdi = (il: Yer, ilce: Yer) => (ilce.ad === "Merkez" ? `${il.ad} Merkez` : `${ilce.ad} (${il.ad})`);
 /** Site haritasına giren il ve ilçe adresleri */
 export const YER_SAYFALARI = ["/il/", ...ILLER.flatMap((il) => [ilYolu(il), ...il.ilceler.filter((x) => x.sayfa).map((x) => ilceYolu(il, x))])];
+
+/** Okul sayfası: aynı kurum kodlu programlar tek okuldur (programlar taban sırasında) */
+export interface Okul { kod: string; slug: string; ad: string; il: Il; ilce: Ilce; programlar: Program[]; /** en yüksek dolu taban */ taban: number | null }
+const SLUG = okulSluglari(VERI.programlar);
+export const OKULLAR: Okul[] = ILLER.flatMap((il) => il.ilceler.flatMap((ilce) => grupla(ilce.programlar, (p) => p.kod).map(([kod, pl]): Okul => ({
+  kod, slug: SLUG.get(kod)!, ad: pl[0]!.ad, il, ilce, programlar: pl, taban: pl[0]!.taban,
+}))));
+export const okulBul = (slug: string) => OKULLAR.find((o) => o.slug === slug);
+/** Program kimliğinden okul sayfası adresi (il ve ilçe tablolarındaki bağlantılar) */
+export const programOkulYolu = (p: Program) => okulYolu(SLUG.get(p.kod)!);
+export const OKUL_SAYFALARI = OKULLAR.map((o) => okulYolu(o.slug));

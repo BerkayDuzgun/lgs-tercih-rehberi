@@ -42,6 +42,9 @@ const sayili = (ad: string, n: number) => (n > 0 ? `${ad}, ${n} okul` : ad);
  * Sayfa başlık bandı: marka bandının hemen altında, aynı çam yüzeyde beyaz h1 (sayfanın tek h1'i).
  * Kâğıtta arka plan basılmadığı için siyah metne döner; gizlenmesi istenirse yazdirmadaGizle.
  */
+/** Kardeş siteler: sabit https alan adları */
+const KARDES: [string, string, string][] = [["Üniversite Yolu", "https://universiteyolu.com", "YKS"], ["Kadro Yolu", "https://kadroyolu.com.tr", "KPSS"]];
+
 export function SayfaBandi({ etiket, baslik, genislik = "max-w-2xl", yazdirmadaGizle, children }: {
   etiket?: string; baslik: string; genislik?: string; yazdirmadaGizle?: boolean; children?: ReactNode;
 }) {
@@ -76,7 +79,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
   const alt: { href: string; ad: string; uzun: string; Ikon: LucideIcon; sayi: number }[] = [
     { href: "/", ad: "Ara", uzun: "Lise ara", Ikon: Search, sayi: 0 },
     { href: "/hesapla/", ad: "Hesapla", uzun: "Puan hesapla", Ikon: Calculator, sayi: 0 },
-    { href: "/tercihlerim/", ad: "Liste", uzun: "Tercihlerim", Ikon: ListOrdered, sayi: liste },
+    { href: "/tercihlerim/", ad: "Tercihler", uzun: "Tercihlerim", Ikon: ListOrdered, sayi: liste },
     { href: "/karsilastir/", ad: "Kıyas", uzun: "Karşılaştır", Ikon: Columns3, sayi: kiyas },
     { href: "/sss/", ad: "Rehber", uzun: "Sık sorulan sorular", Ikon: BookOpen, sayi: 0 },
   ];
@@ -139,6 +142,18 @@ export function Kabuk({ children }: { children: ReactNode }) {
                   Çerez tercihini değiştir
                 </button>
               </li>}
+            </ul>
+          </nav>
+          <nav aria-labelledby="kardes-baslik" className="mt-2" data-testid="kardes">
+            <p id="kardes-baslik" className="pt-2">Diğer rehberler</p>
+            <ul className="-ml-2 flex flex-wrap">
+              {KARDES.map(([ad, url, not]) => (
+                <li key={url}>
+                  <a href={url} className="inline-flex min-h-11 items-center px-2 text-murekkep underline-offset-4 hover:underline">
+                    {ad}<span className="ml-1 text-soluk">· {not} tercih rehberi</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
           <p className="mt-3 max-w-2xl">

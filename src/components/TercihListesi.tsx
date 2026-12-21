@@ -196,12 +196,12 @@ export function TercihListesi() {
 
   if (!liste.length) return (
     <>
-      <DilimAlani dilim={dilim} puan={puan} />
-      <div className="mt-6 border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
+      <div className="border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
         <h2 className="text-xl font-semibold">Taslağın henüz boş</h2>
         <p className="mt-2 text-soluk">Lise ararken beğendiğin okulları “Listeye ekle” ile buraya taşı. En fazla {TERCIH_SINIRI} okul ekleyebilirsin; liste yalnızca bu cihazda saklanır.</p>
         <Link className="dugme-ana mt-4" href="/">Lise ara</Link>
       </div>
+      <div className="mt-8"><DilimAlani dilim={dilim} puan={puan} /></div>
     </>
   );
 

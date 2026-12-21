@@ -11,6 +11,7 @@ Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil önc
 - **Tercih taslağı** (`/tercihlerim/`): merkezî yerleştirme için en fazla 10 okul; sıralama, risk ve çeşitlilik uyarıları, yazdırma (yalnızca logo, tarih, dilim ve numaralı tablo), WhatsApp, kopyalama
 - **Karşılaştırma** (`/karsilastir/`): en fazla 3 okulu yan yana görme
 - **İl ve ilçe sayfaları** (`/il/`, `/il/ankara/`, `/il/ankara/cankaya/`): 81 il ve yeterince programı olan ilçeler için e-Okul'daki güncel taban, yaklaşık dilim ve boş yer tabloları. HTML'de hazır gelir, arama motorları okuyabilir
+- **Okul sayfaları** (`/okul/<okul-adi>-<ilce>/`): kurum koduna göre her okul için ayrı sayfa; programların güncel tabanı, yaklaşık dilimi, güncel boş yeri, tür, hazırlık ve dil bilgisi, aynı ilçede tabanı yakın ve ilde benzer okullar. Adres yalnız okul adı, ilçe (merkezde il) ve gerekirse kurum koduyla kurulur (`src/lib/okulSlug.ts`); taban değişse de adres değişmez, okul adı değişirse değişir.
 - **Çevrimdışı ve ana ekran uygulaması**: site telefona eklenebilir; arama, hesap ve kayıtlı liste bağlantı olmadan açılır
 - Sık sorulan sorular (FAQPage yapısal verisi), site haritası, robots.txt, web uygulaması bildirimi
 - Liste ve ayarlar yalnızca tarayıcıda, `lgs:` önekli `localStorage` anahtarlarında tutulur; sunucuya gönderilmez

@@ -3,6 +3,8 @@ import { Check, Link2 } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type OkulVerisi, type Program } from "@/lib/okul";
+import { okulSluglari, okulYolu } from "@/lib/okulSlug";
+import { SITE } from "@/lib/site";
 import { YONLER, okulDilimi, yon } from "@/lib/yon";
 import { OkulDugmeleri, TurNoktasi, YonEtiketi } from "./OkulKarti";
 import { alanYaz, hazirlikYaz } from "./okulYardim";
@@ -76,6 +78,7 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
 
   const kardes = useMemo(() => veri.programlar.filter((x) => x.kod === p.kod && x.id !== p.id), [veri, p]);
   const y = yon(p, dilim), od = okulDilimi(p);
+  const slug = useMemo(() => okulSluglari(veri.programlar).get(p.kod), [veri, p.kod]);
 
   const benzer = useMemo(() => {
     const ilcede = veri.programlar.filter((x) => x.id !== p.id && x.il === p.il && x.ilce === p.ilce);
@@ -116,6 +119,11 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
           <span><span className="text-murekkep">{baslik(p.ilce)}</span> / {baslik(p.il)}</span>
           <span>Kurum kodu <span className="sayi text-murekkep">{p.kod}</span></span>
         </p>
+        {slug && (
+          <a href={SITE.base + okulYolu(slug)} className="-mx-1 inline-flex min-h-11 items-center px-1 text-[15px] font-medium text-cam underline decoration-cizgi-koyu underline-offset-4" data-testid="okul-sayfasi">
+            Okul sayfası: bütün programlar ve yakın okullar
+          </a>
+        )}
 
         {/* Büyük istatistik kutuları */}
         <dl className="mt-4 grid grid-cols-3 divide-x divide-cizgi rounded-lg border border-cizgi">

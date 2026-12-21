@@ -22,7 +22,7 @@ export interface Arama {
 }
 export const ARAMA_ILK: Arama = { dilim: null, il: null, ilce: [], tur: [], dil: [], hazirlik: "hepsi", yon: [], q: "", sira: "taban", gorunum: "kart", ayrinti: null };
 
-export const SIRALAR: [Siralama, string][] = [["taban", "Taban (yüksek önce)"], ["taban-artan", "Taban (düşük önce)"], ["kontenjan", "Boş yer (çok önce)"], ["kontenjan-artan", "Boş yer (az önce)"], ["ad", "Okul adı (A–Z)"], ["ad-ters", "Okul adı (Z–A)"], ["yer", "İlçe / il (A–Z)"]];
+export const SIRALAR: [Siralama, string][] = [["taban", "Yüksek taban"], ["taban-artan", "Düşük taban"], ["kontenjan", "Çok boş yer"], ["kontenjan-artan", "Az boş yer"], ["ad", "Okul adı A–Z"], ["ad-ters", "Okul adı Z–A"], ["yer", "İlçe / il A–Z"]];
 const TUR_KODLARI: OkulTuru[] = ["fen", "sosyal", "anadolu", "imam-hatip", "mesleki", "diger"];
 const buyuk = (s: string) => s.toLocaleUpperCase("tr");
 

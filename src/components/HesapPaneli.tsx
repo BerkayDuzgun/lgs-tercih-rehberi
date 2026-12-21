@@ -94,7 +94,7 @@ export function HesapPaneli() {
                   <p className="etiket">{o.sira}. oturum · {oz.soru} soru{oz.sure ? ` · ${oz.sure} dk` : ""}</p>
                 </div>
                 <div className="mt-2">
-                  <div className={`etiket ${SATIR} pb-1 text-center`} aria-hidden>
+                  <div className={`etiket ${SATIR} pb-1 text-center max-sm:tracking-normal`} aria-hidden>
                     <span className="text-left">Ders</span><span>Doğru</span><span>Yanlış</span><span>Boş</span><span>Net</span>
                   </div>
                   {o.dersler.map((id) => {

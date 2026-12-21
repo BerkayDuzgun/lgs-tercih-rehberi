@@ -7,7 +7,7 @@ import { puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { KAYNAK, yuzdelik } from "@/lib/hesap";
 import { TURLER, type OkulTuru, type Program } from "@/lib/okul";
 import { SITE } from "@/lib/site";
-import { ILLER, SATIR_SINIRI, VERI, ilYolu, ilceAdi, ilceYolu, type Il, type Ilce } from "@/lib/yerVerisi";
+import { ILLER, SATIR_SINIRI, VERI, ilYolu, ilceAdi, ilceYolu, programOkulYolu, type Il, type Ilce } from "@/lib/yerVerisi";
 
 const okulSayisi = (l: Program[]) => new Set(l.map((p) => p.kod)).size;
 /** Program listesi taban sırasındadır: ilk ve son dolu taban */
@@ -32,19 +32,9 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
   return (
     <main>
       <Ld veri={kirinti(yol)} />
-      <SayfaBandi genislik="max-w-4xl" etiket={`e-Okul verisi · ${tarihYaz(VERI.okundu)}`} baslik={`${ad} LGS taban puanları 2026`} />
+      <SayfaBandi genislik="max-w-4xl" etiket={`e-Okul verisi · ${tarihYaz(VERI.okundu)}`} baslik={`${ad} liseleri taban puanları 2026`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
-        <nav aria-label="Sayfa yolu" className="text-[15px]">
-          <ol className="flex flex-wrap items-center gap-x-2">
-            {yol.map(([a, y], i) => (
-              <li key={y} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden className="text-soluk">/</span>}
-                {i < yol.length - 1 ? <Link prefetch={false} href={y} className="-mx-3 inline-flex min-h-11 items-center px-3 text-cam underline decoration-cizgi-koyu underline-offset-4">{a}</Link>
-                  : <span aria-current="page" className="inline-flex min-h-11 items-center">{a}</span>}
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <SayfaYolu yol={yol} />
 
         <p className="mt-3 max-w-2xl" data-testid="yer-ozet">
           {ilce ? `${il.ad} ilinin ${ilce.ad} ilçesinde` : `${il.ad} ilinde`} merkezî sınavla (LGS) öğrenci alan {sayiYaz(o.okul)} okulda {sayiYaz(o.program)} program var.{" "}
@@ -72,7 +62,7 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
           <tbody>{l.slice(0, SATIR_SINIRI).map((p) => (
             <tr key={p.id}>
               {/* Düz bağlantı: yüzlerce satırda önden yükleme olmasın */}
-              <th scope="row"><a rel="nofollow" href={`${SITE.base}/?ayrinti=${p.id}`}>{p.ad}<small>{[TURLER[p.tur].kisa, ilce ? null : p.ilce && il.ilceler.find((x) => x.ham === p.ilce)?.ad, p.hazirlik ? "hazırlıklı" : null, p.dil, alanYaz(p.alan)].filter(Boolean).join(" · ")}</small></a></th>
+              <th scope="row"><a href={SITE.base + programOkulYolu(p)}>{p.ad}<small>{[TURLER[p.tur].kisa, ilce ? null : p.ilce && il.ilceler.find((x) => x.ham === p.ilce)?.ad, p.hazirlik ? "hazırlıklı" : null, p.dil, alanYaz(p.alan)].filter(Boolean).join(" · ")}</small></a></th>
               <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td><td>{sayiYaz(p.bosKontenjan)}</td>
             </tr>
           ))}</tbody>
@@ -115,5 +105,22 @@ export function Baglantilar({ baslik, liste }: { baslik: string; liste: [string,
         {liste.map(([a, y]) => <li key={y}><a className="secim" href={SITE.base + y}>{a}</a></li>)}
       </ul>
     </section>
+  );
+}
+
+/** Görünür sayfa yolu; JSON-LD BreadcrumbList ile aynı liste */
+export function SayfaYolu({ yol }: { yol: [string, string][] }) {
+  return (
+    <nav aria-label="Sayfa yolu" className="text-[15px]">
+      <ol className="flex flex-wrap items-center gap-x-2">
+        {yol.map(([a, y], i) => (
+          <li key={y} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden className="text-soluk">/</span>}
+            {i < yol.length - 1 ? <Link prefetch={false} href={y} className="-mx-3 inline-flex min-h-11 items-center px-3 text-cam underline decoration-cizgi-koyu underline-offset-4">{a}</Link>
+              : <span aria-current="page" className="inline-flex min-h-11 items-center">{a}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
