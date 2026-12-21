@@ -7,7 +7,7 @@ import { YONLER, YON_SIRASI, yon } from "@/lib/yon";
 import { TurNoktasi } from "./OkulKarti";
 
 const TUR_SIRASI: OkulTuru[] = ["fen", "sosyal", "anadolu", "imam-hatip", "mesleki", "diger"];
-const HAZIRLIK: [Hazirlik, string][] = [["hepsi", "Fark etmez"], ["var", "Var (5 yıl)"], ["yok", "Yok"]];
+const HAZIRLIK: [Hazirlik, string][] = [["hepsi", "Fark etmez"], ["var", "Var"], ["yok", "Yok"]];
 
 const ac = <T,>(l: T[], x: T) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
 function say<T>(l: Program[], f: (p: Program) => T) {

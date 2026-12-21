@@ -18,7 +18,7 @@ const SATIRLAR: Satir[] = [
   { ad: "Taban (emsal) puan", deger: (p) => puanYaz(p.taban), sayi: true, not: "Nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir.", enIyi: (p) => p.taban },
   { ad: "Yaklaşık dilim", deger: (p) => (p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`), sayi: true, not: "Tabandan 2026 dağılımıyla hesaplanır; resmî değildir." },
   { ad: "Güncel boş yer", deger: (p) => sayiYaz(p.bosKontenjan), sayi: true, not: "e-Okul'daki şu anki boş yer; toplam kontenjan değildir.", enIyi: (p) => p.bosKontenjan },
-  { ad: "Hazırlık sınıfı", deger: (p) => (p.hazirlik ? "Var (5 yıl)" : "Yok") },
+  { ad: "Hazırlık sınıfı", deger: (p) => (p.hazirlik ? "Var" : "Yok") },
   { ad: "Yabancı dil", deger: (p) => p.dil ?? "—" },
   { ad: "Alan", deger: (p) => alanYaz(p.alan) ?? "—" },
   { ad: "Pansiyon", deger: () => "Bu kaynakta yok", not: "Pansiyon durumunu okulun kendisinden veya MEB duyurularından öğren." },

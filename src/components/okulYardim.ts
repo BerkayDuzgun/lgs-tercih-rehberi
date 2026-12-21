@@ -23,8 +23,8 @@ export const alanYaz = (a: string | null) => (!a || a === "ALANI YOK" ? null : b
 export const okulAlt = (p: Program) =>
   [TURLER[p.tur].kisa, p.hazirlik ? "hazırlıklı" : null, p.dil, alanYaz(p.alan)].filter(Boolean).join(" · ");
 
-/** Hazırlık sınıfı olan programlarda öğrenim 5 yıldır */
-export const hazirlikYaz = (p: Program) => (p.hazirlik ? "Var (5 yıl)" : "Yok");
+/** Hazırlık sınıfı bilgisi e-Okul kaydından (hazırlık kontenjanı/puanı olan program); süre iddiası eklenmez */
+export const hazirlikYaz = (p: Program) => (p.hazirlik ? "Var" : "Yok");
 
 export const yer = (p: Program) => `${baslik(p.ilce)} / ${baslik(p.il)}`;
 
