@@ -133,7 +133,7 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
               <>
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-soluk">Yön:</span><YonEtiketi y={y} buyuk /></p>
                 <p className="mt-1">{YONLER[y].aciklama}.</p>
-                <p className="text-sm text-soluk">Tahmin değil, geçmiş tabana göre yön göstergesidir.</p>
+                <p className="text-sm text-soluk">Tahmin değil, okulun e-Okul&apos;daki güncel tabanına göre yön göstergesidir.</p>
               </>
             ) : (
               <p className="text-soluk">Taban oluşmadığı için yön hesaplanamıyor.</p>

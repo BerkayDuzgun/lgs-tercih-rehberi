@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { girdiOku, puanYaz, yuzdeYaz } from "@/lib/bicim";
-import { DERSLER, bosMu, cevapKodla, net, puanHesapla, yuzdelik, type Cevap, type DersId } from "@/lib/hesap";
+import { DERSLER, KAYNAK, bosMu, cevapKodla, net, puanHesapla, yuzdelik, yuzdelikHatasi, type Cevap, type DersId } from "@/lib/hesap";
 
 const BOS = Object.fromEntries(DERSLER.map((d) => [d.id, { d: 0, y: 0 }])) as Record<DersId, Cevap>;
 const netYaz = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -24,6 +24,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
   const gecerli = mod === "net" ? Object.values(c).some((x) => x.d + x.y > 0) : deger !== null && deger >= 100 && deger <= 500;
   const puan = !gecerli ? null : mod === "net" ? puanHesapla(c) : deger!;
   const dilim = puan === null ? null : yuzdelik(puan);
+  const hata = puan === null ? null : yuzdelikHatasi(puan);
 
   return (
     <div>
@@ -57,6 +58,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
             <div>
               <p className="etiket">≈ Yüzdelik dilim</p>
               <p data-testid="dilim" className="sayi text-4xl font-semibold text-cam">{yuzdeYaz(dilim)}</p>
+              {hata && <p className="sayi text-sm text-soluk" data-testid="dilim-araligi">yaklaşık {yuzdeYaz(hata.alt)} – {yuzdeYaz(hata.ust)}</p>}
               <p className="text-[15px] text-soluk">≈ <span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puan · {mod === "net" ? "tahmindir, resmî puan farklı olabilir" : "2026 dağılımına göre"}</p>
             </div>
             <button className="dugme-ana" onClick={() => kullan(Math.round(dilim * 100) / 100, Math.round(puan * 100) / 100)}>Bu dilimle okulları göster</button>
@@ -69,7 +71,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
             href={bosMu(c) ? "/hesapla/" : `/hesapla/?n=${cevapKodla(c)}`}>Ayrıntılı hesap, hedef okul ve deneme takibi →</Link>
         </p>
       )}
-      <p className="mt-4 text-sm text-soluk">Üç yanlış bir doğruyu götürür; Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır. MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir; dilim, Altınordu İlçe MEM&apos;in 2026 puan–yüzdelik tablosundan hesaplanır.</p>
+      <p className="mt-4 text-sm text-soluk">Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir; dilim, Altınordu İlçe MEM&apos;in 2026 puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Check, Columns3, Copy, MessageCircle, Printer, Tras
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
-import { yuzdelik } from "@/lib/hesap";
+import { KAYNAK, yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
 import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
@@ -74,7 +74,7 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
           </label>
           <button type="submit" className="dugme-sade">Dilime çevir</button>
         </form>
-        <p className="mt-1 text-sm text-soluk">Puan, 2026 dağılımıyla yaklaşık dilime çevrilir.</p>
+        <p className="mt-1 text-sm text-soluk">Puan, 2026 dağılımıyla yaklaşık dilime çevrilir (kaynak: {KAYNAK.yuzdelik}).</p>
       </details>
       <p aria-live="polite" className="mt-2 min-h-6 text-[15px] text-terra-koyu">{hata}</p>
       <p id="dilim-not" className="text-[15px] text-soluk">
@@ -290,7 +290,7 @@ export function TercihListesi() {
         <section aria-labelledby="not-baslik" className="mt-8 border-t border-cizgi pt-4 text-[15px] text-soluk">
           <h2 id="not-baslik" className="etiket">Bilmen gerekenler</h2>
           <p className="mt-2">MEB 2026 yerleştirme raporuna göre merkezî sınavla öğrenci alan okullardan en fazla {TERCIH_SINIRI} tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. “Boş yer”, e-Okul’daki güncel boş kontenjandır; toplam kontenjan değildir.</p>
-          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun geçmiş tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır.</p>
+          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır.</p>
           <dl className="mt-3 grid gap-2">
             {YON_SIRASI.map((y) => (
               <div key={y} className="flex flex-wrap items-baseline gap-x-2">

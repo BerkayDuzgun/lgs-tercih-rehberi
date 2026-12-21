@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { Kabuk } from "@/components/Kabuk";
-import { SITE } from "@/lib/site";
+import { REKLAM, SITE } from "@/lib/site";
 import "./globals.css";
 
 const dm = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-dm" });
@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     apple: `${SITE.base}/icon-192.svg`,
   },
   manifest: `${SITE.base}/manifest.json`,
+  // AdSense site doğrulaması: yalnız yayıncı kimliği tanımlıyken
+  ...(REKLAM.istemci ? { other: { "google-adsense-account": REKLAM.istemci } } : {}),
 };
 /** Tarayıcı çubuğu marka bandıyla aynı renk: bant her iki temada aynı koyu çam */
 export const viewport: Viewport = {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
 
@@ -24,7 +25,7 @@ export default function Sayfa() {
 
         <h2>Neler yapabilirsin?</h2>
         <ul>
-          <li><Link href="/">Puan ve yüzdelik hesaplayıcı</Link>: Doğru ve yanlış sayılarından yaklaşık LGS puanını ve yüzdelik dilimini gör.</li>
+          <li><Link href="/hesapla/">Puan ve yüzdelik hesaplayıcı</Link>: Doğru ve yanlış sayılarından yaklaşık LGS puanını ve yüzdelik dilimini gör.</li>
           <li><Link href="/">Lise arama</Link>: Sınavla öğrenci alan liseleri ara, taban puanlarına ve güncel boş kontenjanlarına bak.</li>
           <li><Link href="/tercihlerim/">Tercih taslağı</Link>: Merkezî yerleştirme için en fazla 10 okulluk listeni oluştur ve sırala.</li>
           <li><Link href="/karsilastir/">Karşılaştırma</Link>: Aklındaki okulları yan yana koyup farklarını gör.</li>
@@ -40,6 +41,8 @@ export default function Sayfa() {
           <li>Puan hesabı için MEB 2026 Merkezî Sınav Raporu&apos;ndaki soru güçlüğü ve güvenirlik değerleri kullanılır.</li>
           <li>Tercih sayısı kuralları MEB&apos;in 2026 İlk Yerleştirme Sonuç Raporu&apos;ndan, tercih ve nakil tarihleri 2026 başvuru kılavuzundan alınmıştır.</li>
         </ul>
+
+        <AdSlot yer="icerik" />
 
         <h2>Bilmen gereken sınırlar</h2>
         <ul>

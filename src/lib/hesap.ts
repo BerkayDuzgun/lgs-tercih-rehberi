@@ -145,6 +145,18 @@ export function yuzdelikAraligi(puan: number): { alt: [number, number]; ust: [nu
   return { alt: N[i]!, ust: N[i + 1]! };
 }
 
+/** Eğrinin ölçülmüş hata payı (yuzdelik-2026.json "hata": [altPuan, ustPuan, ±dilim]; birini dışarıda bırak, scripts/yuzdelik_hata.py).
+ *  Aralık eğrinin resmî noktalardan sapmasıdır; yıllar arası dağılım kaymasını içermez. */
+const HATA = (egri as { hata?: number[][] }).hata ?? [];
+export const HATA_YONTEMI: string = (egri as { hataYontemi?: string }).hataYontemi ?? "";
+export function yuzdelikHatasi(puan: number): { h: number; alt: number; ust: number } | null {
+  const x = Math.min(500, Math.max(100, puan));
+  const s = HATA.find(([a, b]) => x >= a! && x <= b!);
+  if (!s) return null;
+  const v = yuzdelik(puan), h = s[2]!;
+  return { h, alt: Math.max(0.01, v - h), ust: Math.min(100, v + h) };
+}
+
 export function yuzdeliktenPuan(hedef: number): number {
   let a = 100, b = 500;
   for (let i = 0; i < 40; i++) { const o = (a + b) / 2; if (yuzdelik(o) > hedef) a = o; else b = o; }

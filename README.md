@@ -7,12 +7,12 @@ Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil önc
 ## Özellikler
 
 - **Lise arama** (`/`): yüzdelik dilim girişi (netlerden veya puandan hesaplama penceresiyle), il + çoklu ilçe, okul türü, yabancı dil, hazırlık süzgeçleri; taban (emsal) puan, yaklaşık okul dilimi, güncel boş kontenjan. Süzgeçler adres çubuğuna yazılır (`/?dilim=3,5&il=Konya&ilce=Selçuklu,Meram`); `/` tuşu aramayı odaklar, `Esc` pencereyi kapatır. Eski `/okullar/` bağlantıları ana sayfaya yönlenir.
-- **Yön göstergesi**: okulun tabanına karşılık gelen yaklaşık dilim adayınkiyle kıyaslanır, “İddialı / Hedef / Güçlü ihtimal” diye ayrılır. Sınırlar yalnızca `src/lib/yon.ts` içindedir (`YON_SINIRLARI`). Tahmin değil, geçmiş tabana göre yön göstergesidir.
+- **Yön göstergesi**: okulun tabanına karşılık gelen yaklaşık dilim adayınkiyle kıyaslanır, “İddialı / Hedef / Güçlü ihtimal” diye ayrılır. Sınırlar yalnızca `src/lib/yon.ts` içindedir (`YON_SINIRLARI`). Tahmin değil, e-Okul'daki güncel tabana (emsal puan) göre yön göstergesidir.
 - **Tercih taslağı** (`/tercihlerim/`): merkezî yerleştirme için en fazla 10 okul; sıralama, risk ve çeşitlilik uyarıları, yazdırma (yalnızca logo, tarih, dilim ve numaralı tablo), WhatsApp, kopyalama
 - **Karşılaştırma** (`/karsilastir/`): en fazla 3 okulu yan yana görme
 - Sık sorulan sorular (FAQPage yapısal verisi), site haritası, robots.txt, web uygulaması bildirimi
 - Liste ve ayarlar yalnızca tarayıcıda, `lgs:` önekli `localStorage` anahtarlarında tutulur; sunucuya gönderilmez
-- Çerez onayı ve isteğe bağlı Google AdSense (ortam değişkenleri tanımlı değilse reklam alanı oluşmaz)
+- İsteğe bağlı Google AdSense ve çerez onayı (ayrıntı aşağıda “Reklam alanları”)
 
 ## Görünüm
 
@@ -66,7 +66,26 @@ Akış:
 | `NEXT_PUBLIC_SITE_URL` | Yayın adresi. Canonical, Open Graph, site haritası ve robots.txt bundan üretilir; yayından önce mutlaka tanımlayın |
 | `NEXT_PUBLIC_BASE_PATH` | Yalnızca alt klasörde yayın için (ör. `/lgs-tercih-rehberi`) |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | `/iletisim/` sayfasındaki adres; boşsa “henüz tanımlanmadı” yazar |
-| `NEXT_PUBLIC_ADSENSE_CLIENT_ID`, `NEXT_PUBLIC_ADSENSE_SLOT_ID` | İsteğe bağlı Google AdSense; boşken reklam alanı oluşmaz |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense yayıncı kimliği (`ca-pub-…`). Boşken reklam DOM'u, çerez bandı ve reklam betiği yoktur; `ads.txt` üretilmez. Eski ad `_CLIENT_ID` arayüzde okunur ama `ads.txt` yalnız bu adla üretilir |
+| `NEXT_PUBLIC_ADSENSE_SLOT_LISTE`, `_SONUC`, `_YAN`, `_ICERIK` | Yer başına reklam birimi; tanımsız olan yer genel `NEXT_PUBLIC_ADSENSE_SLOT` değerini kullanır |
+| `NEXT_PUBLIC_REKLAM_ONIZLEME` | `1` iken kimlik olmadan kesikli “Reklam alanı” kutuları çizilir (yerleşimi görmek için); betik yüklenmez |
+
+## Reklam alanları
+
+Tek bileşen: `src/components/AdSlot.tsx` (`<AdSlot yer="liste" | "sonuc" | "yan" | "icerik" />`). Her yerin yüksekliği önceden ayrılır (düzen kaymaz), üstünde “Reklam” etiketi bulunur, baskıda gizlenir.
+
+| Yer | Nerede | Yükseklik |
+|---|---|---|
+| `liste` | Ana sayfadaki kart listesinde 6. karttan sonra, sonra her 12 kartta bir, en çok 3 (tablo görünümünde yok) | mobil 250 px, masaüstü 280 px |
+| `sonuc` | Okul listesinin “Daha fazla göster”inden sonra; /hesapla'da uygun okulların altında | 280 px |
+| `yan` | Yalnız ≥1280 px: süzgeç panelinin altında, panelle birlikte yapışkan | 300 × 600 |
+| `icerik` | /sss (iki yer) ve /hakkinda (bir yer), bölümler arasında | 280 px |
+
+Konmayan yerler: üst bant, arama ve puan/net giriş panelleri, süzgeçler, pencereler, tercih listesi, ilk ekranın üst yarısı.
+
+- Betik yalnız çerez bandında **Kabul et** seçildiyse ve ilk reklam yeri ekrana yaklaşınca yüklenir. **Reddet** seçilirse betik yüklenmez ve reklam yeri hiç çizilmez. Kullanıcı tercihini /cerez-politikasi/ sayfasından değiştirebilir.
+- Gizlilik ve çerez politikası metinleri reklamın açık olup olmamasına göre değişir.
+- **AdSense panelinde Otomatik reklamlar kapalı tutulmalı.** Özellikle sabit (anchor) ve tam ekran (vignette) reklamlar mobilde kullanımı engeller; yalnız yukarıdaki yerlerdeki reklam birimleri kullanılır.
 
 ## Yayınlama
 

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link2, Printer } from "lucide-react";
 import { baslik, girdiYaz, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import {
-  BOS_CEVAP, DERSLER, KAYNAK, adimlar, bosMu, cevapCoz, cevapKodla, duzelt, hedefeKacNet, net, netler, OTURUMLAR, oturumOzeti, puanHesapla, yuzdelik, yuzdelikAraligi,
+  BOS_CEVAP, DERSLER, KAYNAK, adimlar, bosMu, cevapCoz, cevapKodla, duzelt, hedefeKacNet, net, netler, OTURUMLAR, oturumOzeti, puanHesapla, yuzdelik, yuzdelikAraligi, yuzdelikHatasi,
   type Cevaplar, type DersId, type Muaf,
 } from "@/lib/hesap";
 import type { Program } from "@/lib/okul";
@@ -15,6 +15,7 @@ import { DenemeTakibi, muafOku, muafYaz, uzunTarih, bugun } from "./DenemeTakibi
 import { HedefNet, artisYaz, netYaz } from "./HedefNet";
 import { TurNoktasi, YonEtiketi } from "./OkulKarti";
 import { useOkulVerisi, yer } from "./okulYardim";
+import { AdSlot } from "./AdSlot";
 import { YerlesimGercekleri } from "./YerlesimGercekleri";
 
 /** Sayfanın tüm durumu; adres çubuğuna yazılır: ?n=15-3.12-2.…&muaf=din,dil&il=Konya&hedef=750641-1 */
@@ -146,6 +147,7 @@ export function HesapPaneli() {
       <div className="mt-6 grid gap-6">
         <UygunOkullar dilim={dilim} il={il} iller={iller} setIl={(v) => setD((x) => ({ ...x, il: v }))} hedef={d.hedef} setHedef={setHedef}
           programlar={veri?.d.programlar ?? null} tamam={veri?.d.tamam ?? true} hata={hata} yeniden={yeniden} />
+        <AdSlot yer="sonuc" className="mt-2" />
         <div className="yazdirma"><YerlesimGercekleri dilim={dilim} /></div>
         <div className="yazdirma">
           <HedefNet c={c} muaf={muaf} hedef={d.hedef} setHedef={setHedef} programlar={veri?.d.programlar ?? null} harita={veri?.harita ?? null} hata={hata} yeniden={yeniden} />
@@ -165,6 +167,7 @@ export function HesapPaneli() {
 function Sonuc({ c, muaf, puan, dilim, il }: { c: Cevaplar; muaf: Muaf; puan: number | null; dilim: number | null; il: string | null }) {
   const [kayit, setKayit] = useState("");
   const aralik = puan == null ? null : yuzdelikAraligi(puan);
+  const hata = puan == null ? null : yuzdelikHatasi(puan);
   return (
     <section aria-labelledby="sonuc-baslik" className="kutu yazdirma min-w-0 border-t-2 border-t-murekkep md:sticky md:top-4">
       <h2 id="sonuc-baslik" className="text-xl font-semibold">Sonuç</h2>
@@ -180,12 +183,12 @@ function Sonuc({ c, muaf, puan, dilim, il }: { c: Cevaplar; muaf: Muaf; puan: nu
             <div>
               <dt className="etiket">Yaklaşık yüzdelik dilim</dt>
               <dd className="sayi whitespace-nowrap text-3xl font-semibold text-cam md:text-4xl" data-testid="dilim" data-deger={yuvarla(dilim)}><span className="mr-1 text-xl font-normal text-soluk md:text-2xl">≈</span>{yuzdeYaz(dilim)}</dd>
-              <dd className="sayi mt-1 text-sm text-soluk">tablo aralığı: {yuzdeYaz(Math.min(aralik.alt[1], aralik.ust[1]))} – {yuzdeYaz(Math.max(aralik.alt[1], aralik.ust[1]))}</dd>
+              {hata && <dd className="sayi mt-1 text-sm text-soluk" data-testid="dilim-araligi" data-alt={yuvarla(hata.alt)} data-ust={yuvarla(hata.ust)}>yaklaşık {yuzdeYaz(hata.alt)} – {yuzdeYaz(hata.ust)}</dd>}
             </div>
           </dl>
         )}
       </div>
-      <p className="mt-3 text-[15px]">MEB standart sapmaları yayımlamadığı için puan birkaç puan sapabilir; dilim, iki tablo noktası arasında tahmin edilir.</p>
+      <p className="mt-3 text-[15px]">MEB standart sapmaları yayımlamadığı için puan birkaç puan sapabilir. Dilim aralığı, eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
       <p className="mt-2 text-xs text-soluk">Kaynaklar: katsayılar {KAYNAK.katsayi}; standart sapma kestirimi {KAYNAK.sapma}; yüzdelik {KAYNAK.yuzdelik}</p>
 
       {puan != null && dilim != null && (

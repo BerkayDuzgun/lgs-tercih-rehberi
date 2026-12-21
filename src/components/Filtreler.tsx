@@ -47,7 +47,7 @@ export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Pa
         <Grup baslik="İlçe"><p className="text-[15px] text-soluk">İlçeleri görmek için önce il seç.</p></Grup>
       )}
       {d.dilim != null && (
-        <Grup baslik="Yön (dilimine göre)" not="Tahmin değil; okulun geçmiş tabanına göre yön göstergesi.">
+        <Grup baslik="Yön (dilimine göre)" not="Tahmin değil; okulun e-Okul'daki güncel tabanına göre yön göstergesi.">
           {YON_SIRASI.map((y) => (
             <button key={y} className="secim" aria-pressed={d.yon.includes(y)} onClick={() => set({ yon: ac(d.yon, y) })}>
               {YONLER[y].ad}<Sayi n={yonSay.get(y)} />

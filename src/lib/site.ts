@@ -5,9 +5,26 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: process.env.NEXT_PUBLIC_BASE_PATH || "",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
-  adClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
-  adSlot: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "",
 };
+
+/** Reklam yerleri (_ortak/REKLAM.md). Kimlikler yalnızca ortam değişkeninden gelir; koda yazılmaz.
+ *  NEXT_PUBLIC_* adları Next derlemede yerine koyabilsin diye tek tek, açıkça yazılır. */
+export type ReklamYeri = "liste" | "sonuc" | "yan" | "icerik";
+const GENEL_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT || process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "";
+export const REKLAM = {
+  /** ca-pub-…; eski ad (_ID) de kabul edilir */
+  istemci: process.env.NEXT_PUBLIC_ADSENSE_CLIENT || process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
+  slot: {
+    liste: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTE || GENEL_SLOT,
+    sonuc: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SONUC || GENEL_SLOT,
+    yan: process.env.NEXT_PUBLIC_ADSENSE_SLOT_YAN || GENEL_SLOT,
+    icerik: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ICERIK || GENEL_SLOT,
+  } satisfies Record<ReklamYeri, string>,
+  /** Kimliksiz önizleme: kesikli “Reklam alanı” kutuları çizer, betik yüklemez */
+  onizleme: process.env.NEXT_PUBLIC_REKLAM_ONIZLEME === "1",
+};
+/** Sitede reklam gösterilebilir mi (gerçek kimlik ya da önizleme). Çerez bandı ve yasal metinler buna göre değişir. */
+export const REKLAM_ACIK = Boolean(REKLAM.istemci) || REKLAM.onizleme;
 
 /** Site haritasına girecek tüm sayfalar (/okullar/ artık ana sayfaya yönlenir, haritada yok); yeni sayfa eklerken buraya da ekleyin */
 export const PAGES = ["/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",

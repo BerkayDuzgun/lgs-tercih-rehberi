@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SayfaBandi } from "@/components/Kabuk";
-import { pageMeta } from "@/lib/site";
+import { REKLAM_ACIK, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Gizlilik politikası – Lise Yolu",
@@ -36,14 +36,23 @@ export default function Sayfa() {
         </p>
 
         <h2>Reklam ve üçüncü taraf hizmetler</h2>
-        <p>
-          Site, giderlerini karşılamak için Google AdSense reklamları gösterebilir. Reklam hizmeti etkinleştirildiğinde Google ve
-          iş ortakları çerez ya da benzeri teknolojilerle cihaz bilgisi toplayabilir. Bu konudaki tercihini ilk ziyaretinde çıkan
-          çerez bildiriminden belirlersin. Ayrıntılar <Link href="/cerez-politikasi/">çerez politikasında</Link>. Google&apos;ın
-          verileri nasıl kullandığını{" "}
-          <a href="https://policies.google.com/technologies/partner-sites?hl=tr" target="_blank" rel="noopener noreferrer">Google&apos;ın kendi sayfasında</a>{" "}
-          okuyabilirsin.
-        </p>
+        {REKLAM_ACIK ? (
+          <p>
+            Site, giderlerini karşılamak için Google AdSense reklamları gösterir. Çerez bildiriminde kabul edersen Google ve iş
+            ortakları, üçüncü taraf satıcı olarak çerez ya da benzeri teknolojilerle cihaz bilgisi toplayabilir ve bu siteye ve başka
+            sitelere yaptığın ziyaretlere göre reklam sunabilir. Reddedersen reklam betiği hiç yüklenmez. Kişiselleştirilmiş reklamları{" "}
+            <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Reklam Ayarları</a>&apos;ndan
+            kapatabilirsin. Ayrıntılar <Link href="/cerez-politikasi/">çerez politikasında</Link>. Google&apos;ın verileri nasıl
+            kullandığını{" "}
+            <a href="https://policies.google.com/technologies/partner-sites?hl=tr" target="_blank" rel="noopener noreferrer">Google&apos;ın kendi sayfasında</a>{" "}
+            okuyabilirsin.
+          </p>
+        ) : (
+          <p data-testid="reklam-yok">
+            Sitede şu anda reklam gösterilmiyor; reklam çerezi ya da üçüncü taraf izleme betiği yok. Reklam ileride açılırsa bu
+            bölüm güncellenir ve çerez bildirimiyle senden onay istenir.
+          </p>
+        )}
         <p>
           Site, statik dosyalar olarak bir barındırma hizmeti üzerinden sunulur. Barındırma sağlayıcısı, her web sitesinde olduğu gibi
           teknik zorunluluk nedeniyle IP adresi ve tarayıcı bilgisi gibi erişim kayıtlarını tutabilir.

@@ -141,3 +141,28 @@ test("hedefe kaç net: yanlışlı (kesirli) netlerde ulaşılabilir her taban i
     }
   }
 });
+test("kılavuz md. 11 Tablo-2: ağırlık katsayıları ve soru sayıları resmî tabloyla aynı", () => {
+  const resmi: Record<string, [number, number]> = { tur: [4, 20], mat: [4, 20], fen: [4, 20], ink: [1, 10], din: [1, 10], dil: [1, 10] };
+  for (const d of DERSLER) assert.deepEqual([d.katsayi, d.soru], resmi[d.id], d.id);
+});
+test("kılavuz md. 11.2: MSP, TASP'ın 100–500 aralığına doğrusal dönüşümüdür", () => {
+  // Doğrusal dönüşümde eşit net artışları eşit puan artışı verir (tek derste)
+  const p = (n: number) => puanHesapla({ ...hep(() => ({ d: 0, y: 0 })), tur: { d: n, y: 0 } });
+  const a = p(0), b = p(5), c = p(10);
+  assert.ok(Math.abs((b - a) - (c - b)) < 1e-9);
+  assert.ok(a >= 100 && c <= 500);
+});
+test("yüzdelik hata payı: json'daki aralıklar 100–500'ü boşluksuz kaplar, sonuç aralığın içindedir", async () => {
+  const { yuzdelikHatasi } = await import("../src/lib/hesap.ts");
+  const h = (egri as { hata: number[][] }).hata;
+  assert.equal(h[0]![0], 100); assert.equal(h.at(-1)![1], 500);
+  for (let i = 1; i < h.length; i++) assert.equal(h[i]![0], h[i - 1]![1], `boşluk ${i}`);
+  for (let s = 100; s <= 500; s += 0.5) {
+    const r = yuzdelikHatasi(s); assert.ok(r, `${s}`);
+    const v = yuzdelik(s);
+    assert.ok(r.alt <= v && v <= r.ust && r.alt >= 0.01 && r.ust <= 100, `${s}`);
+  }
+  // Koordinatörün ölçümü: 205–432 arası dar (≤0,9), uçlar geniş
+  assert.ok(yuzdelikHatasi(350)!.h <= 0.21);
+  assert.ok(yuzdelikHatasi(150)!.h >= 1.4);
+});

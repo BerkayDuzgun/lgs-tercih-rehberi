@@ -35,7 +35,22 @@
   /* Çam bant üzerinde terracotta halka 1,8:1 kalıyordu; bantta beyaz halka */
   .bg-marka :focus-visible { outline-color: #fff; }
   ::selection { background: var(--color-cam-acik); }
+  /* Yerel kontroller: açılan liste ve seçenekler her temada okunur. Açık zeminde: color-scheme light (aşağıdaki .acik-kontrol). */
+  :root { color-scheme: light; }
+  select option, select optgroup { background-color: var(--color-yuzey); color: var(--color-murekkep); }
+  input::placeholder, textarea::placeholder { opacity: 1; }
+  input[type="checkbox"], input[type="radio"], progress { accent-color: var(--color-cam); }
+  /* Otomatik doldurma sarısı yerine kendi yüzeyimiz */
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-murekkep); box-shadow: 0 0 0 1000px var(--color-yuzey) inset; caret-color: var(--color-murekkep);
+  }
+  /* Koyu bantta bile hep beyaz kalan giriş kutuları (dilim, il, arama): yerel liste ve takvim açık temada açılır */
+  .acik-kontrol { color-scheme: light; }
+  .acik-kontrol select option, .acik-kontrol select optgroup { background-color: #fff; color: #1f2422; }
+  .acik-kontrol input:-webkit-autofill { -webkit-text-fill-color: #1f2422; box-shadow: 0 0 0 1000px #fff inset; }
 }
+/* Doldurulamayan reklam yeri boş kutu bırakmaz */
+.reklam:has(ins[data-ad-status="unfilled"]), li:has(> .reklam ins[data-ad-status="unfilled"]) { display: none; }
 
 /* Ortak sınıflar: tüm LGS sayfaları bunları kullanır */
 @layer components {

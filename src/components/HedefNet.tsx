@@ -106,7 +106,7 @@ function HedefSonuc({ p, c, muaf, temizle }: { p: Program; c: Cevaplar; muaf: Mu
       ) : (
         <>
           <p className="mt-3 text-[15px]">
-            Gerekli puan <span className="sayi font-semibold" data-testid="hedef-taban" data-deger={p.taban}>≈ {puanYaz(p.taban)}</span> (okulun 2026 tabanı) · <span className="sayi">≈ {yuzdeYaz(od)}</span>
+            Gerekli puan <span className="sayi font-semibold" data-testid="hedef-taban" data-deger={p.taban}>≈ {puanYaz(p.taban)}</span> (okulun e-Okul&apos;daki güncel tabanı) · <span className="sayi">≈ {yuzdeYaz(od)}</span>
           </p>
           <div aria-live="polite" className="mt-3" data-testid="hedef-durum" data-durum={s.durum}>
             {s.durum === "zaten" && <p className="text-[15px] font-medium">Şu anki netlerin bu tabanı geçiyor (≈ <span className="sayi">{puanYaz(s.puan)}</span> puan).</p>}

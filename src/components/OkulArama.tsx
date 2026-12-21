@@ -1,6 +1,6 @@
 "use client";
 import { LayoutGrid, Search, SlidersHorizontal, Table2, X } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, type Siralama } from "@/lib/arama";
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
@@ -20,6 +20,8 @@ import { Pencere } from "./Pencere";
 import { Sayac } from "./Sayac";
 
 const SAYFA = 30;
+/** Araya giren reklam: 6. karttan sonra, sonra her 12 kartta bir, en çok 3 (_ortak/REKLAM.md) */
+const listeReklami = (i: number) => i + 1 >= 6 && (i + 1 - 6) % 12 === 0 && (i + 1 - 6) / 12 < 3;
 type Cip = [string, () => void];
 
 /** Seçili konum: "Konya · Selçuklu, Meram" (3'ten çok ilçede yalnızca sayı) */
@@ -44,7 +46,7 @@ function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void })
   };
   return (
     <div className="min-w-0">
-      <label htmlFor="dilim" className="block rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-white ring-offset-2 ring-offset-marka focus-within:ring-2">
+      <label htmlFor="dilim" className="acik-kontrol block rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-white ring-offset-2 ring-offset-marka focus-within:ring-2">
         <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">Yüzdelik dilimin</span>
         <span className="flex items-baseline gap-1">
           <span aria-hidden className="font-mono text-2xl text-[#5b605d] md:text-3xl">%</span>
@@ -95,7 +97,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
               <ul className="mt-1 grid gap-1 sm:grid-cols-3">
                 {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {YONLER[y].aciklama}.</li>)}
               </ul>
-              <p className="mt-1">Yerleşme tahmini değildir: okulun geçmiş tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir.</p>
+              <p className="mt-1">Yerleşme tahmini değildir: okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir.</p>
             </details>
           </>
         )}
@@ -204,7 +206,7 @@ export function OkulArama() {
           </p>
           <div className="mt-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-2 md:mt-5 md:grid-cols-[20rem_16rem_1fr] md:gap-3">
             <DilimGirisi d={d} set={set} />
-            <label className="block min-w-0 rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-terra focus-within:ring-2">
+            <label className="acik-kontrol block min-w-0 rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-white ring-offset-2 ring-offset-marka focus-within:ring-2">
               <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">İl</span>
               <select className="min-h-12 w-full min-w-0 bg-transparent text-lg font-semibold outline-none md:text-xl" value={d.il ?? ""} onChange={(e) => ilSec(e.target.value)}>
                 <option value="">Tüm Türkiye</option>
@@ -225,7 +227,7 @@ export function OkulArama() {
       <div className="sticky top-0 z-20 bg-marka text-white">
         <div className="mx-auto max-w-6xl px-4 pb-3">
           <div className="flex gap-2">
-            <label className="relative min-w-0 flex-1">
+            <label className="acik-kontrol relative min-w-0 flex-1">
               <span className="sr-only">Okul, ilçe veya kurum kodu ara (Türkçe harfsiz de yazabilirsin)</span>
               <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5b605d]" />
               <input ref={aramaRef} type="search" className={`min-h-12 w-full rounded-md bg-white ${d.q ? "pr-12" : "pr-3 md:pr-10"} pl-9 text-[#1f2422] outline-none placeholder:text-[#646a66] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-marka`}
@@ -254,10 +256,14 @@ export function OkulArama() {
 
       <OzetSeridi d={d} set={set} kume={yonsuz} toplam={sonuc.length} />
 
-      <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 pt-4 pb-10 md:grid-cols-[15rem_1fr] lg:grid-cols-[17rem_1fr]">
-        <aside aria-label="Süzgeçler" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto pr-1 md:block">
-          <Filtreler d={d} set={set} ildeki={ildeki} yonKumesi={yonsuz} />
-        </aside>
+      <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 pt-4 pb-10 md:grid-cols-[15rem_1fr] lg:grid-cols-[17rem_1fr] xl:grid-cols-[20rem_1fr]">
+        {/* Yan reklam yalnız ≥1280 px'te, süzgeçlerin altında; süzgeç paneliyle birlikte kayar, kontrolleri örtmez */}
+        <div className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto pr-1 md:block">
+          <aside aria-label="Süzgeçler">
+            <Filtreler d={d} set={set} ildeki={ildeki} yonKumesi={yonsuz} />
+          </aside>
+          <AdSlot yer="yan" className="hidden xl:block" />
+        </div>
 
         <section aria-labelledby="sonuc-baslik" className="min-w-0">
           <div className="flex items-center justify-between gap-2 border-b-2 border-murekkep pb-2">
@@ -292,7 +298,12 @@ export function OkulArama() {
                 <OkulTablosu liste={sayfa} sira={d.sira} sirala={(s) => set({ sira: s })} ac={ayrintiAc} dilim={d.dilim} />
               ) : (
                 <ul id="sonuclar" className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">
-                  {sayfa.map((p) => <OkulKarti key={p.id} p={p} y={yon(p, d.dilim)} aday={d.dilim} ac={() => ayrintiAc(p)} bildir={setMesaj} />)}
+                  {sayfa.map((p, i) => (
+                    <Fragment key={p.id}>
+                      <OkulKarti p={p} y={yon(p, d.dilim)} aday={d.dilim} ac={() => ayrintiAc(p)} bildir={setMesaj} />
+                      {listeReklami(i) && <AdSlot yer="liste" />}
+                    </Fragment>
+                  ))}
                 </ul>
               )}
               {goster < sonuc.length && (
@@ -300,7 +311,7 @@ export function OkulArama() {
                   Daha fazla göster <span className="sayi text-soluk">({sayiYaz(sonuc.length - goster)} kaldı)</span>
                 </button>
               )}
-              <AdSlot className="mt-8" />
+              <AdSlot yer="sonuc" />
             </>
           )}
           {veri && <p className="mt-6 text-sm text-soluk">Kaynak: {veri.d.kaynak}. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır, toplam kontenjan değildir. Dilimler tabandan yaklaşık hesaplanır. Pansiyon bilgisi bu kaynakta yok.{!veri.d.tamam && " Veri okuması sürüyor; bazı okullar eksik olabilir."}</p>}

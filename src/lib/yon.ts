@@ -2,7 +2,7 @@ import { yuzdelik } from "./hesap";
 import type { Program } from "./okul";
 
 /**
- * Yön göstergesi: okulun geçmiş tabanına karşılık gelen yaklaşık yüzdelik dilim ile adayın dilimi kıyaslanır.
+ * Yön göstergesi: okulun e-Okul'daki güncel tabanına karşılık gelen yaklaşık yüzdelik dilim ile adayın dilimi kıyaslanır.
  * Bu bir yerleşme tahmini DEĞİLDİR; tabanlar nakillerle ve yıldan yıla değişir. Sınırlar yalnızca burada tanımlanır.
  * oran = okulun dilimi / adayın dilimi (dilimde küçük daha iyidir)
  */

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SayfaBandi } from "@/components/Kabuk";
-import { pageMeta } from "@/lib/site";
+import { CerezTercihi } from "@/components/CerezTercihi";
+import { REKLAM_ACIK, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "Çerez politikası – Lise Yolu",
@@ -33,26 +34,45 @@ export default function Sayfa() {
           ayarların sıfırlanır.
         </p>
 
-        <h2>İsteğe bağlı reklam çerezleri</h2>
-        <p>
-          Site sahibi reklam hizmetini etkinleştirdiyse sayfalarda Google AdSense reklamları görünebilir. Google ve iş ortakları,
-          reklamları göstermek ve ölçmek için çerez kullanabilir. Bu çerezleri Google yerleştirir; içerikleri ve saklama süreleri
-          Google&apos;ın politikalarına tabidir.
-        </p>
-        <p>
-          İlk ziyaretinde çıkan bildirimde iki seçeneğin var:
-        </p>
-        <ul>
-          <li><strong>Kabul et</strong>: zorunlu kayıtlara ek olarak reklam çerezlerine de izin verirsin.</li>
-          <li><strong>Yalnızca gerekli</strong>: site yalnızca yukarıdaki zorunlu kayıtları kullanır, reklam çerezlerine onay vermemiş olursun.</li>
-        </ul>
+        {REKLAM_ACIK ? (
+          <>
+            <h2>Reklam çerezleri (isteğe bağlı)</h2>
+            <p>
+              Sitenin giderleri Google AdSense reklamlarıyla karşılanır. Üçüncü taraf bir satıcı olarak Google, reklam göstermek ve
+              ölçmek için çerez kullanır. Google&apos;ın reklam çerezleri, Google&apos;ın ve iş ortaklarının bu siteye ve internetteki
+              başka sitelere yaptığın ziyaretlere göre reklam sunmasını sağlar. Bu çerezleri Google yerleştirir; içerikleri ve saklama
+              süreleri Google&apos;ın politikalarına tabidir.
+            </p>
+            <p>
+              Üçüncü taraf satıcılar ve reklam ağları da reklam sunarken çerez kullanabilir. Kişiselleştirilmiş reklamları{" "}
+              <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Reklam Ayarları</a> sayfasından
+              kapatabilirsin. Üçüncü taraf satıcıların çerezlerini{" "}
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a> adresinden
+              devre dışı bırakabilirsin.
+            </p>
+            <p>İlk ziyaretinde çıkan bildirimde iki seçeneğin var:</p>
+            <ul>
+              <li><strong>Kabul et</strong>: zorunlu kayıtlara ek olarak reklam çerezlerine izin verirsin.</li>
+              <li><strong>Reddet</strong>: reklam betiği hiç yüklenmez, reklam alanı çizilmez; site yalnızca yukarıdaki zorunlu kayıtları kullanır.</li>
+            </ul>
 
-        <h2>Tercihini nasıl değiştirirsin?</h2>
-        <p>
-          Tarayıcının ayarlarından bu sitenin verilerini sildiğinde çerez bildirimi yeniden çıkar ve seçimini baştan yapabilirsin.
-          Tarayıcın üçüncü taraf çerezlerini tamamen engellemene de izin verir. Google&apos;ın kişiselleştirilmiş reklam ayarlarını{" "}
-          <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Reklam Ayarları</a> sayfasından yönetebilirsin.
-        </p>
+            <h2>Tercihini nasıl değiştirirsin?</h2>
+            <CerezTercihi />
+            <p>
+              Tarayıcının ayarlarından bu sitenin verilerini silersen de bildirim yeniden çıkar. Tarayıcın üçüncü taraf çerezlerini
+              tamamen engellemene de izin verir.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>Reklam çerezi yok</h2>
+            <p data-testid="reklam-yok">
+              Bu sitede şu anda reklam gösterilmiyor; reklam ya da izleme çerezi kullanılmıyor. Yukarıdaki zorunlu kayıtlar dışında
+              tarayıcına bir şey yazılmaz. Reklam ileride açılırsa bu sayfa güncellenir ve ilk ziyaretinde senden onay istenir.
+            </p>
+          </>
+        )}
+
         <p>
           Kişisel verilerle ilgili ayrıntılar için <Link href="/gizlilik-politikasi/">gizlilik politikasına</Link> bakabilirsin.
         </p>

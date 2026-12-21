@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
+import { KAYNAK } from "@/lib/hesap";
 import { okulDilimi, yon } from "@/lib/yon";
 import { alanYaz, useOkulVerisi } from "./okulYardim";
 import { YonEtiketi } from "./OkulKarti";
@@ -119,6 +120,7 @@ export function Karsilastirma() {
         </section>
       )}
       <p className="mt-6 text-[15px] text-soluk">Çam renkli kalın değer, o satırdaki en yüksek taban ya da en çok boş kontenjandır; yüksek taban daha iyi okul demek değildir. Ulaşım, okulun programı ve çocuğunun ilgisi de en az puan kadar önemlidir.</p>
+      {veri && <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {veri.d.kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Yaklaşık dilim: {KAYNAK.yuzdelik}.</p>}
     </>
   );
 }
