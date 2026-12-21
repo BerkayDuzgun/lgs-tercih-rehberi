@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link2, Printer } from "lucide-react";
 import { baslik, girdiYaz, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import {
@@ -54,13 +54,19 @@ export function HesapPaneli() {
   const iller = useMemo(() => veri ? [...new Set(veri.d.programlar.map((p) => p.il))].sort((a, b) => a.localeCompare(b, "tr")) : [], [veri]);
   const il = d.il && (!veri || iller.includes(d.il)) ? d.il : null;
 
-  const degis = (id: DersId, alan: "d" | "y", s: string) =>
-    setD((x) => {
-      const soru = DERSLER.find((k) => k.id === id)!.soru;
-      const diger = x.c[id][alan === "d" ? "y" : "d"];
-      const v = Math.min(soru - diger, Number(s.replace(/\D/g, "").slice(0, 2)) || 0);
-      return { ...x, c: duzelt({ ...x.c, [id]: { ...x.c[id], [alan]: v } }) };
-    });
+  // Soru sayısını aşan ya da sayı olmayan girdi düzeltilir ve dersin altında görünür bir uyarı çıkar
+  const [uyari, setUyari] = useState<{ id: DersId; metin: string } | null>(null);
+  const degis = (id: DersId, alan: "d" | "y", s: string) => {
+    const k = DERSLER.find((z) => z.id === id)!;
+    const diger = c[id][alan === "d" ? "y" : "d"];
+    const istenen = Number(s.replace(/\D/g, "").slice(0, 2)) || 0;
+    const v = Math.min(k.soru - diger, istenen);
+    const ad = alan === "d" ? "doğru" : "yanlış";
+    if (istenen > v) setUyari({ id, metin: `${k.ad} ${k.soru} soru: ${diger} ${alan === "d" ? "yanlış" : "doğru"} varken en çok ${v} ${ad} girilebilir; ${v} yazıldı.` });
+    else if (/[^\d\s]/.test(s)) setUyari({ id, metin: `${k.ad}: yalnız 0 ya da pozitif tam sayı girilebilir; ${v} yazıldı.` });
+    else if (uyari?.id === id) setUyari(null);
+    setD((x) => ({ ...x, c: duzelt({ ...x.c, [id]: { ...x.c[id], [alan]: Math.min(k.soru - x.c[id][alan === "d" ? "y" : "d"], istenen) } }) }));
+  };
   const muafDegis = (k: "din" | "dil") => setD((x) => ({ ...x, muaf: { ...x.muaf, [k]: !x.muaf[k] } }));
   const setHedef = (hedef: string | null) => setD((x) => ({ ...x, hedef }));
 
@@ -95,7 +101,8 @@ export function HesapPaneli() {
                     const m = muafMi(k.id, muaf);
                     const x = c[k.id];
                     return (
-                      <div key={k.id} role="group" aria-label={k.ad} data-testid={`ders-${k.id}`} className={`${SATIR} border-t border-cizgi py-1.5 ${m ? "opacity-60" : ""}`}>
+                      <Fragment key={k.id}>
+                      <div role="group" aria-label={k.ad} data-testid={`ders-${k.id}`} className={`${SATIR} border-t border-cizgi py-1.5 ${m ? "opacity-60" : ""}`}>
                         <span className="text-[15px] leading-tight font-medium sm:text-base">{k.ad}<small className="block text-sm font-normal text-soluk">{k.soru} soru</small></span>
                         <input aria-label={`${k.ad} doğru`} inputMode="numeric" pattern="[0-9]*" min={0} max={k.soru} className={giris} placeholder="0" disabled={m}
                           value={x.d || ""} onChange={(e) => degis(k.id, "d", e.target.value)} />
@@ -106,6 +113,10 @@ export function HesapPaneli() {
                           <span className="sr-only">Net </span>{m ? <span className="font-normal text-soluk">muaf</span> : iki(net(x))}
                         </b>
                       </div>
+                      {uyari?.id === k.id && (
+                        <p role="status" data-testid={`uyari-${k.id}`} className="mb-1.5 border-l-4 border-terra bg-terra-acik px-2 py-1 text-sm text-murekkep">{uyari.metin}</p>
+                      )}
+                      </Fragment>
                     );
                   })}
                   <div className={`${SATIR} border-t-2 border-murekkep/70 pt-2`} data-testid={`ara-${o.id}`}>
@@ -124,7 +135,7 @@ export function HesapPaneli() {
           <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
             <p className="max-w-[26rem] flex-1 text-sm text-soluk">3 yanlış 1 doğruyu götürür (net = doğru − yanlış ÷ 3). Kaynak: {KAYNAK.net}. Oturum düzeni: {KAYNAK.oturum}.</p>
             <button type="button" className="dugme px-3 text-[15px] text-cam underline underline-offset-4" data-testid="temizle"
-              disabled={bos} onClick={() => setD((x) => ({ ...x, c: BOS_CEVAP }))}>Temizle</button>
+              disabled={bos} onClick={() => { setUyari(null); setD((x) => ({ ...x, c: BOS_CEVAP })); }}>Temizle</button>
           </div>
         </section>
 

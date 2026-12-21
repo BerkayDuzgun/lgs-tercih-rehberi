@@ -5,7 +5,7 @@ import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, 
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { useYuzdelik, yaz } from "@/lib/store";
-import { useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
+import { bekleyenleriYaz, useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
 import { YONLER, YON_RENK, YON_SIRASI, yon, type Yon } from "@/lib/yon";
 import { AdSlot } from "./AdSlot";
 import { filtreAc, useFiltreAcik } from "./aramaDurumu";
@@ -136,18 +136,42 @@ export function OkulArama() {
   const dSabit = JSON.stringify({ ...d, q, ayrinti: null, gorunum: null });
   useEffect(() => setGoster(SAYFA), [dSabit]);
 
-  // Ayrıntı: ?ayrinti=<id> ile paylaşılır; açarken geçmişe kayıt eklenir, geri tuşu kapatır
+  // Ayrıntı: ?ayrinti=<id> ile paylaşılır. Her açılış (Benzerleri'nden geçiş dahil) geçmişe kayıt ekler:
+  // geri tuşu bir önceki okula, en sonda listeye döner; "Listeye dön" / Kapat bütün ayrıntı kayıtlarını birden geri alır.
   const secili = d.ayrinti && veri ? veri.harita.get(d.ayrinti) ?? null : null;
+  const derinlik = () => {
+    const v = (history.state as { lgsAyrinti?: number | boolean } | null)?.lgsAyrinti;
+    return typeof v === "number" ? v : v ? 1 : 0;
+  };
   const ayrintiAc = (p: Program) => {
+    bekleyenleriYaz();
     const u = new URLSearchParams(location.search);
     u.set("ayrinti", p.id);
-    history.pushState({ lgsAyrinti: true }, "", `${location.pathname}?${u.toString().replaceAll("%2C", ",")}`);
+    history.pushState({ lgsAyrinti: derinlik() + 1 }, "", `${location.pathname}?${u.toString().replaceAll("%2C", ",")}`);
     set({ ayrinti: p.id });
   };
   const ayrintiKapat = () => {
-    if ((history.state as { lgsAyrinti?: boolean } | null)?.lgsAyrinti) history.back();
+    const n = derinlik();
+    if (n > 0) history.go(-n);
     else set({ ayrinti: null });
   };
+
+  // Adresteki bilinmeyen değerler: il/ilçe yok sayılır, okul bulunamazsa kısa bildirim
+  useEffect(() => {
+    if (!veri || !hazir) return;
+    if (d.il && !iller.includes(d.il)) {
+      setMesaj(`“${baslik(d.il)}” adında bir il bulunamadı; bütün Türkiye gösteriliyor.`);
+      set({ il: null, ilce: [] });
+    } else if (d.ilce.length) {
+      const olan = new Set(ildeki.map((p) => p.ilce));
+      if (d.ilce.some((x) => !olan.has(x))) set({ ilce: d.ilce.filter((x) => olan.has(x)) });
+    }
+    if (d.ayrinti && !veri.harita.has(d.ayrinti)) {
+      setMesaj(`Bağlantıdaki okul (${d.ayrinti}) bulunamadı; kodu değişmiş ya da program kapanmış olabilir.`);
+      set({ ayrinti: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [veri, hazir, d.il, d.ilce, d.ayrinti]);
 
   const fs = suzgecSayisi(d);
   const temizle = () => set({ ilce: [], tur: [], dil: [], hazirlik: "hepsi", yon: [] });
@@ -303,7 +327,7 @@ export function OkulArama() {
           <Hesaplayici ilkMod={hesap} kullan={(dilim, puan) => { set({ dilim }); yaz<number | null>("puan", puan); setHesap(null); }} />
         </Pencere>
       )}
-      {secili && veri && <OkulAyrinti p={secili} veri={veri.d} dilim={d.dilim} kapat={ayrintiKapat} sec={(k) => set({ ayrinti: k.id })} bildir={setMesaj} />}
+      {secili && veri && <OkulAyrinti p={secili} veri={veri.d} dilim={d.dilim} kapat={ayrintiKapat} sec={ayrintiAc} bildir={setMesaj} />}
     </>
   );
 }
