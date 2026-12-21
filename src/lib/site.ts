@@ -32,12 +32,14 @@ export const ICERIK_TARIHI = "2026-12-21";
 export const PAGES = ["/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
-const OG = { url: `${SITE.url}/og.png`, width: 1200, height: 630, alt: "Lise Yolu: LGS taban puanları ve tercih rehberi" };
+// Kimlik ortadaki 630×630 karede: WhatsApp küçük önizlemesi görselin ortasını kare kırpar.
+// Görsel değişirse dosya adını değiştir (og-v3.png…): paylaşım önbellekleri eski adı uzun süre tutar.
+const OG = { url: `${SITE.url}/og-v2.png`, width: 1200, height: 630, type: "image/png", alt: "Lise Yolu: LGS taban puanları ve tercih rehberi" };
 export function pageMeta(title: string, description: string, path: string): Metadata {
   const url = SITE.url + path;
   return {
     title, description, alternates: { canonical: url },
     openGraph: { title, description, url, siteName: SITE.name, locale: "tr_TR", type: "website", images: [OG] },
-    twitter: { card: "summary_large_image", title, description, images: [OG.url] },
+    twitter: { card: "summary_large_image", title, description, images: [{ url: OG.url, alt: OG.alt }] },
   };
 }

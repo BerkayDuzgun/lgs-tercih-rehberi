@@ -94,7 +94,7 @@ Konmayan yerler: üst bant, arama ve puan/net giriş panelleri, süzgeçler, pen
 - İl/ilçe sayfaları derlemede `src/lib/yerVerisi.ts` ile `okullar.json`dan üretilir. İlçe sayfası eşiği 5 program (tamamı il sayfasına sığmayan ilde 3) ve ilin en çok %70'idir; daha küçük ilçeler yalnız il tablosunda görünür, böylece aynı içerik iki sayfada tekrarlanmaz.
 - Site haritasında `lastmod`: il/ilçe sayfalarında verinin okunduğu gün, diğerlerinde `src/lib/site.ts` içindeki `ICERIK_TARIHI`. Metin değişince bu tarihi güncelleyin.
 - Hizmet çalışanının kaynağı `src/pwa/sw.js`. `src/app/sw.js/route.ts` her derlemede sürüm damgası ekleyip `/sw.js` olarak yazar. Sayfalar önce ağdan, veri önce önbellekten gelir; başka kökenler (reklam) hiç önbelleğe alınmaz. Yeni sürüm, açık sekmeler kapanınca devreye girer.
-- `public/og.png`, `icon-*.png`, `apple-touch-icon.png` ve `ekran/*.png` hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir.
+- `public/og-v2.png` (paylaşım görseli; ad ve amblem ortadaki 630×630 karede, WhatsApp kare kırpar), `icon-*.png`, `apple-touch-icon.png` ve `ekran/*.png` hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir.
 - Google Play (TWA) için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanırsa derleme `/.well-known/assetlinks.json` üretir.
 
 ## Yayınlama

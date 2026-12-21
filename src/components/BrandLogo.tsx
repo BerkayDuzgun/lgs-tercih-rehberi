@@ -1,7 +1,7 @@
 /**
  * Lise Yolu amblemi: iki eğik sayfa/çatı biçimi alttan birbirine yaklaşır, aralarındaki boşluk yukarı doğru
  * açılan bir yol çizer. İki biçimin üst kenarları aynı yükselen doğru üzerindedir (yüzdelik eğrisi gibi);
- * sağdaki daha uzundur. Favicon ve uygulama ikonları (public/favicon.svg, icon-*.png, apple-touch-icon.png, og.png) bu geometrinin aynısını kullanır:
+ * sağdaki daha uzundur. Favicon ve uygulama ikonları (public/favicon.svg, icon-*.png, apple-touch-icon.png, og-v2.png) bu geometrinin aynısını kullanır:
  * burayı değiştirirsen o dosyaları da güncelle.
  */
 export const AMBLEM_VIEWBOX = "0 0 32 32";
