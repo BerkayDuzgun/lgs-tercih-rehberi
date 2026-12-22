@@ -77,7 +77,7 @@ export const REHBER: RehberSayfasi[] = [
       },
       {
         baslik: "Önce yerel tercih: zorunlu",
-        metin: [["Merkezî sınava girenler dahil bütün öğrenciler yerel yerleştirme tercihi yapmak zorundadır. Yerel yerleştirme ekranından tercih yapılmazsa merkezî sınavla öğrenci alan okulların ve pansiyonlu okulların tercih ekranı açılmaz."]],
+        metin: [["Merkezî sınava girenler dahil bütün öğrenciler yerel yerleştirme tercihi yapmak zorundadır. Yerel yerleştirme ekranından tercih yapılmazsa merkezî sınavla öğrenci alan okulların ve pansiyonlu okulların tercih ekranı açılmaz. Yerel yerleştirmenin ölçütleri ve okul başarı puanı: ", ["yerel yerleştirme rehberi", "/rehber/yerel-yerlestirme-nasil-yapilir/"], "."]],
         kaynak: `${BELGE.kocaeli}, s. 4`,
       },
       {
@@ -108,6 +108,57 @@ export const REHBER: RehberSayfasi[] = [
       },
     ],
     ilgili: [["Liseleri dilimine göre ara", "/"], ["Tercih taslağını hazırla", "/tercihlerim/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"], ["Sık sorulan sorular", "/sss/"]],
+  },
+  {
+    slug: "yerel-yerlestirme-nasil-yapilir",
+    baslik: "Yerel yerleştirme nedir, nasıl yapılır?",
+    title: "LGS yerel yerleştirme nedir, nasıl yapılır? – Lise Yolu",
+    description: "Yerel yerleştirme (adrese göre) nedir, kaç tercih yapılır, kayıt alanı, OBP ve devamsızlığa göre nasıl sıralanır? 2026 MEB raporu ve rehberlere göre.",
+    ozet: "Sınava girsen de girmesen de ilk adım yerel yerleştirmedir: öğrenciler kayıt alanı, okul başarı puanı ve devamsızlığa göre sıralanarak okullara yerleştirilir.",
+    bolumler: [
+      {
+        baslik: "Yerel yerleştirme nedir?",
+        metin: [["Liselere geçişte üç yöntem vardır: merkezî sınav puanına dayalı yerleştirme, yerel yerleştirme ve yetenek sınavına dayalı yerleştirme. Yerel yerleştirmede öğrenciler, il ve ilçe millî eğitim müdürlüklerinin okulların türü, kontenjanı ve konumuna göre oluşturduğu ortaöğretim kayıt alanlarındaki okullara yerleştirilir. Bunda öğrencinin ikamet adresi, okul başarı puanı ve okula özürsüz devamsızlık yaptığı gün sayısının azlığı esas alınır."]],
+        kaynak: `${BELGE.yerlestirme}, s. 6 ve Şekil 2, s. 8`,
+      },
+      {
+        baslik: "Yerel tercih zorunlu mu?",
+        metin: [["Evet. Merkezî sınava girenler dahil bütün öğrenciler yerel yerleştirmeyle öğrenci alan okulları tercih etmek zorundadır. Tercihlerde ilk adım yerel yerleştirme ekranıdır; bu ekrandan tercih yapılmazsa merkezî sınavla öğrenci alan okulların ve pansiyonlu okulların tercih ekranı açılmaz."], ["Bir istisna var: yetenek sınavıyla (güzel sanatlar, spor vb.) bir okula kesin kaydı yapılan öğrenciler, kaydını iptal ettirmedikçe diğer okul türlerini tercih edemez."]],
+        kaynak: `${BELGE.kocaeli}, s. 4; ${BELGE.yerlestirme}, Şekil 2, s. 8; ${BELGE.altinordu}, s. 11`,
+      },
+      {
+        baslik: "Kaç okul tercih edilir?",
+        metin: [["Yerel yerleştirmede en fazla 5 okul tercih edilebilir; ilk 3 tercih öğrencinin kendi kayıt alanındaki okullardan olmalıdır. Aynı okul türünden (Anadolu lisesi, mesleki ve teknik Anadolu lisesi, Anadolu imam hatip lisesi) en fazla 3 okul seçilebilir."]],
+        kaynak: `${BELGE.yerlestirme}, Şekil 2, s. 8; ${BELGE.kocaeli}, s. 4`,
+      },
+      {
+        baslik: "Yerleştirme neye göre yapılır?",
+        metin: [["Kayıt alanlarındaki okullara yerel yerleştirme şu sırayla yapılır:"]],
+        liste: [["1. Kayıt alanı"], ["2. Okul başarı puanı (OBP) üstünlüğü"], ["3. Okula özürsüz devamsızlık yapılan gün sayısının azlığı"], ["Eşitlik olursa sırasıyla 8., 7. ve 6. sınıftaki yıl sonu başarı puanı (YBP) üstünlüğüne bakılır."]],
+        kaynak: `${BELGE.yerlestirme}, Şekil 2, s. 8 ve s. 6`,
+      },
+      {
+        baslik: "Okul başarı puanı (OBP) nasıl hesaplanır?",
+        metin: [["OBP, öğrencinin ortaokul boyunca gösterdiği genel akademik başarının puan karşılığıdır. 6., 7. ve 8. sınıftaki yıl sonu başarı puanlarının (YBP) aritmetik ortalamasıdır: OBP = (6. sınıf YBP + 7. sınıf YBP + 8. sınıf YBP) ÷ 3."]],
+        kaynak: `${BELGE.altinordu}, s. 10`,
+      },
+      {
+        baslik: "Kayıt alanı ve ekrandaki renkler",
+        metin: [["Yerel yerleştirme ekranında okullar üç renkle ayrılır: yeşil, ikamet adresinin bulunduğu kayıt alanındaki okullar; mavi, ikamet adresine göre komşu kayıt alanındaki okullar; kırmızı, kayıt alanı ve komşu kayıt alanı dışındaki il içi ya da il dışı okullar. Yerleştirmede öncelik kayıt alanındaki öğrencilere verilir; kırmızı okullar en son önceliğe sahiptir. Renklerin ayrıntısı sitemizdeki ", ["LGS tercih rehberinde", "/rehber/lgs-tercih-nasil-yapilir/#yerel-ekrandaki-renkler-ne-demek"], "."]],
+        kaynak: `${BELGE.kocaeli}, s. 4; ${BELGE.altinordu}, s. 10-11`,
+      },
+      {
+        baslik: "2026'da yerel yerleştirme sayılarla",
+        metin: [["2026 ilk yerleştirmesinde yerel yerleştirmede kontenjan 1.060.709, tercih yapan öğrenci 839.112, yerleşen öğrenci 772.849 oldu; ilk yerleştirmede doluluk oranı %72,86'ya yükseldi (2025'te %70,37). Aynı yıl merkezî sınav puanıyla 190.473 öğrenci yerleşti ve bu okullarda doluluk %95,76 oldu."]],
+        kaynak: `${BELGE.yerlestirme}, Tablo 2 ve Tablo 3, s. 10-11`,
+      },
+      {
+        baslik: "Bu sitede yerel okullar neden yok?",
+        metin: [["Sitedeki okul listesi, e-Okul'un “Ortaöğretim Kurumları Taban Puan Bilgileri” sayfasındaki, merkezî sınavla öğrenci alan programlardan oluşur. Yalnızca yerel yerleştirmeyle (adrese göre) öğrenci alan okul ve programlar bu listede yoktur; onları tercih döneminde e-Okul'daki yerel yerleştirme ekranında renkleriyle görürsün. MEB'in Rota Maarif aramasında okullar sınavlı/sınavsız olarak süzülebilir; orada hazırlanan örnek liste resmî başvuru değildir, resmî tercih e-Okul'dan yapılır. Merkezî tercihlerin için ", ["liseleri dilimine göre ara", "/"], "."]],
+        kaynak: `${BELGE.eokul}; ${BELGE.kocaeli}, s. 4 ve s. 5`,
+      },
+    ],
+    ilgili: [["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Lise türleri ve farkları", "/rehber/lise-turleri/"], ["Tercih taslağını hazırla", "/tercihlerim/"]],
   },
   {
     slug: "lgs-puani-nasil-hesaplanir",
@@ -262,7 +313,7 @@ export const REHBER: RehberSayfasi[] = [
       {
         baslik: "Hangi okullar LGS puanıyla öğrenci alır?",
         metin: [["Fen liseleri, sosyal bilimler liseleri, proje okulları ve Anadolu Teknik Programı uygulayan mesleki ve teknik Anadolu liseleri merkezî sınav puanıyla öğrenci alır. Proje okulu olmayan Anadolu, Anadolu İmam Hatip ve mesleki liseler ise yerel yerleştirmeyle, adrese göre öğrenci alır; onlar bu sitede yer almaz."],
-          ["Yerel yerleştirmenin nasıl işlediğini ", ["tercih rehberinde", "/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var"], " anlattık."]],
+          ["Yerel yerleştirmenin nasıl işlediğini ", ["yerel yerleştirme rehberinde", "/rehber/yerel-yerlestirme-nasil-yapilir/"], " anlattık."]],
         kaynak: `${BELGE.altinordu}, s. 11 ve s. 15; ${BELGE.kilavuz}, s. 3`,
       },
       {

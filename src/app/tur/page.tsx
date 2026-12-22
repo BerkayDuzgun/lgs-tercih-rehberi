@@ -4,7 +4,7 @@ import { SayfaYolu } from "@/components/YerSayfasi";
 import { KaynakNotu } from "@/components/TurSayfasi";
 import { puanYaz, sayiYaz } from "@/lib/bicim";
 import { SITE, pageMeta } from "@/lib/site";
-import { EN_YUKSEK_YOLU, IL_TUR_ESIGI, IL_TUR_PAY, IL_TUR_TABAN_ESIGI, TUR_GRUPLARI, cumleBasi, ilTurYolu, turYolu } from "@/lib/turVerisi";
+import { EN_YUKSEK_YOLU, IL_TUR_ESIGI, IL_TUR_ILCE_PAY, IL_TUR_OKUL_ESIGI, IL_TUR_PAY, IL_TUR_TABAN_ESIGI, TUR_GRUPLARI, cumleBasi, ilTurYolu, turYolu } from "@/lib/turVerisi";
 import { VERI, VERI_ETIKETI } from "@/lib/yerVerisi";
 
 export const metadata = pageMeta("Okul türlerine göre LGS taban puanları 2026 – Lise Yolu",
@@ -42,7 +42,7 @@ export default function Sayfa() {
             </section>
           );
         })}
-        <p className="mt-6 text-sm text-soluk" data-testid="olcut">İl listesinde, bu türden en az {IL_TUR_ESIGI} programı olan, bunların en az {IL_TUR_TABAN_ESIGI} tanesinde taban oluşmuş ve tür ilin programlarının %{IL_TUR_PAY * 100}&apos;inden fazlasını oluşturmayan iller var (fazlasını oluşturuyorsa il sayfası aynı listeyi gösterir). Diğer iller için <a className="text-cam underline underline-offset-4" href={`${SITE.base}/il/`}>il sayfalarına</a> bak.</p>
+        <p className="mt-6 text-sm text-soluk" data-testid="olcut">İl listesinde, bu türden en az {IL_TUR_OKUL_ESIGI} okulda en az {IL_TUR_ESIGI} programı olan, bunların en az {IL_TUR_TABAN_ESIGI} tanesinde taban oluşmuş, tür ilin programlarının %{IL_TUR_PAY * 100}&apos;inden fazlasını oluşturmayan ve bu programların %{IL_TUR_ILCE_PAY * 100}&apos;inden fazlası tek bir ilçede toplanmayan iller var (öyle olsaydı il ya da ilçe sayfası aynı listeyi gösterirdi). Diğer iller için <a className="text-cam underline underline-offset-4" href={`${SITE.base}/il/`}>il sayfalarına</a> bak.</p>
       </div>
     </main>
   );

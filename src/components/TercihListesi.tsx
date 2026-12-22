@@ -247,7 +247,7 @@ export function TercihListesi() {
         </div>
 
         <p className="mt-2 text-[15px]" data-testid="yerel-hatirlatma"><b>Unutma:</b> e-Okul&apos;da önce yerel yerleştirme (adrese göre) tercihini yapman gerekir; bu taslak LGS puanıyla yapılan merkezî tercihler içindir.{" "}
-          <Link className="text-cam underline underline-offset-4" href="/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var">Nasıl yapılır?</Link></p>
+          <Link className="text-cam underline underline-offset-4" href="/rehber/yerel-yerlestirme-nasil-yapilir/">Nasıl yapılır?</Link></p>
 
         {bilinen.length >= 3 && (riskli || tekTur || dilim == null) && (
           <div role="status" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">

@@ -8,8 +8,8 @@ import { puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { yuzdelik } from "@/lib/hesap";
 import type { Program } from "@/lib/okul";
 import { SITE } from "@/lib/site";
-import { EN_YUKSEK_YOLU, IL_TUR_SATIR, TUR_GRUPLARI, TUR_SATIR, cumleBasi, ilTurYolu, turYolu, type TurGrubu } from "@/lib/turVerisi";
-import { ILLER, VERI, VERI_ETIKETI, ilYolu, programOkulYolu, type Il } from "@/lib/yerVerisi";
+import { DILIM_BANTLARI, EN_YUKSEK_YOLU, IL_TUR_SATIR, TUR_GRUPLARI, TUR_SATIR, bantSay, cumleBasi, ilTurYolu, turYolu, type TurGrubu } from "@/lib/turVerisi";
+import { ILLER, VERI, VERI_ETIKETI, ilYolu, ilceYolu, programOkulYolu, type Il } from "@/lib/yerVerisi";
 
 const dilim = (p: Program) => (p.taban == null ? "—" : yuzdeYaz(yuzdelik(p.taban)));
 const okulSayisi = (l: Program[]) => new Set(l.map((p) => p.kod)).size;
@@ -41,6 +41,11 @@ export function TurSayfasi({ g, il }: { g: TurGrubu; il?: Il }) {
   const ayniIl = il ? TUR_GRUPLARI.filter((x) => x !== g && x.iller.some((y) => y.il === il && y.sayfa)) : [];
   const sayfaliIller = g.iller.filter((x) => x.sayfa && x.il !== il);
   const ilSira = il ? sayfaliIller.findIndex((x) => x.il.ad.localeCompare(il.ad, "tr") > 0) : 0;
+  // Türkiye içindeki sıra (bu türün tabanlı programları arasında): kendisinden yüksek taban sayısı + 1
+  const tabanlilar = g.programlar.filter((p) => p.taban != null);
+  const ulkeSira = (p: Program) => (p.taban == null ? null : tabanlilar.filter((x) => x.taban! > p.taban!).length + 1);
+  const bant = bantSay(l);
+  const ilceler = il ? il.ilceler.map((c) => ({ c, pl: l.filter((p) => p.ilce === c.ham) })).filter((x) => x.pl.length) : [];
   const komsu = il ? [...sayfaliIller.slice(Math.max(0, ilSira - 4), ilSira), ...sayfaliIller.slice(ilSira, ilSira + 4)] : [];
   return (
     <main>
@@ -56,20 +61,41 @@ export function TurSayfasi({ g, il }: { g: TurGrubu; il?: Il }) {
         </p>
         <Link prefetch={false} href={araAdresi} className="dugme-ana mt-4">Dilimine göre süz ve listele</Link>
 
-        <h2 className="mt-10 text-xl font-semibold">{cumleBasi(ad)}: taban puan ve yüzdelik dilim</h2>
-        {l.length > satir && <p className="mt-2 text-[15px] text-soluk" data-testid="tur-kesik">Tabanı en yüksek {satir} program. Tamamı ({sayiYaz(l.length)}) için <a className="text-cam underline underline-offset-4" href={SITE.base + araAdresi}>lise aramayı</a> kullan.</p>}
+        <h2 className="mt-10 text-xl font-semibold">{il ? `${cumleBasi(ad)}: taban puan ve yüzdelik dilim` : `Türkiye'de tabanı en yüksek ${Math.min(satir, l.length)} ${g.tekil} programı`}</h2>
+        {l.length > satir && <p className="mt-2 text-[15px] text-soluk" data-testid="tur-kesik">Tabanı en yüksek {satir} program{il ? "" : "; illere göre en yüksek tabanlı okullar aşağıdaki il tablosunda"}. Tamamı ({sayiYaz(l.length)}) için <a className="text-cam underline underline-offset-4" href={SITE.base + araAdresi}>lise aramayı</a> kullan.</p>}
         <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid="tur-okullar">
           <thead><tr><th scope="col">Okul</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th><th scope="col">Boş yer</th></tr></thead>
           <tbody>{l.slice(0, satir).map((p) => (
             <tr key={p.id}>
-              <th scope="row"><a href={SITE.base + programOkulYolu(p)}>{p.ad}<small>{[yerAdi(p), p.hazirlik ? "hazırlıklı" : null, p.dil, alanYaz(p.alan)].filter(Boolean).join(" · ")}</small></a></th>
+              <th scope="row"><a href={SITE.base + programOkulYolu(p)}>{p.ad}<small>{[yerAdi(p), p.hazirlik ? "hazırlıklı" : null, p.dil, alanYaz(p.alan), il && ulkeSira(p) ? `Türkiye'de ${ulkeSira(p)}./${sayiYaz(tabanlilar.length)}` : null].filter(Boolean).join(" · ")}</small></a></th>
               <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td><td>{sayiYaz(p.bosKontenjan)}</td>
             </tr>
           ))}</tbody>
         </table></div>
         <KaynakNotu />
+        {il && <p className="mt-2 text-sm text-soluk">“Türkiye'de k./n”: programın, tabanı oluşmuş {sayiYaz(tabanlilar.length)} {g.tekil} programı arasındaki taban sırası.</p>}
+
+        <h2 className="mt-10 text-xl font-semibold">Yaklaşık dilime göre {il ? `${il.ad} ` : ""}{g.cogul}</h2>
+        <p className="mt-2 text-[15px] text-soluk">Tabanı oluşmuş programların, tabana karşılık gelen yaklaşık yüzdelik dilime göre dağılımı. Dilimin bu aralıktaysa bu satırdaki okullar sana yakın.</p>
+        <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid="tur-bant">
+          <thead><tr><th scope="col">Yaklaşık dilim</th><th scope="col">Program</th></tr></thead>
+          <tbody>{DILIM_BANTLARI.map(([a, b], i) => <tr key={a}><th scope="row">%{a}–{b}</th><td>{sayiYaz(bant[i])}</td></tr>)}</tbody>
+        </table></div>
 
         <AdSlot yer="sonuc" />
+
+        {il && ilceler.length > 1 && (
+          <>
+            <h2 className="mt-10 text-xl font-semibold">{il.ad} ilçelerine göre {g.cogul}</h2>
+            <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid="tur-ilceler">
+              <thead><tr><th scope="col">İlçe</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
+              <tbody>{ilceler.map(({ c, pl }) => {
+                const t = pl.filter((p) => p.taban != null);
+                return <tr key={c.slug}><th scope="row">{c.sayfa ? <a href={SITE.base + ilceYolu(il, c)}>{c.ad}</a> : c.ad}</th><td>{pl.length}</td><td>{puanYaz(t[0]?.taban)}</td><td>{puanYaz(t.at(-1)?.taban)}</td></tr>;
+              })}</tbody>
+            </table></div>
+          </>
+        )}
 
         {!il && (
           <>
@@ -78,7 +104,7 @@ export function TurSayfasi({ g, il }: { g: TurGrubu; il?: Il }) {
               <thead><tr><th scope="col">İl</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
               <tbody>{g.iller.map((x) => {
                 const t = x.programlar.filter((p) => p.taban != null);
-                return <tr key={x.il.slug}><th scope="row"><a href={SITE.base + (x.sayfa ? ilTurYolu(g, x.il) : ilYolu(x.il))}>{x.il.ad}</a></th><td>{x.programlar.length}</td><td>{puanYaz(t[0]?.taban)}</td><td>{puanYaz(t.at(-1)?.taban)}</td></tr>;
+                return <tr key={x.il.slug}><th scope="row"><a href={SITE.base + (x.sayfa ? ilTurYolu(g, x.il) : ilYolu(x.il))}>{x.il.ad}{t[0] && <small>En yüksek: {t[0].ad}</small>}</a></th><td>{x.programlar.length}</td><td>{puanYaz(t[0]?.taban)}</td><td>{puanYaz(t.at(-1)?.taban)}</td></tr>;
               })}</tbody>
             </table></div>
             <p className="mt-2 text-sm text-soluk">Bağlantı, ilin {g.cogul} sayfasına ya da (sayfası yoksa) il sayfasına gider.</p>

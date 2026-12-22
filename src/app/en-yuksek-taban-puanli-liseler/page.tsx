@@ -17,7 +17,7 @@ const say = <K,>(f: (o: (typeof l)[number]) => K) => { const m = new Map<K, numb
 const turDag = say((x) => x.okul.programlar[0]!.tur as OkulTuru), ilDag = say((x) => x.okul.il);
 
 export const metadata = pageMeta(`En yüksek taban puanlı ${EN_YUKSEK_N} lise – LGS 2026 – Lise Yolu`,
-  `e-Okul'daki güncel LGS taban puanı en yüksek ${sayiYaz(l.length)} lise: tabanlar ${puanYaz(alt.taban)}–${puanYaz(ust.taban)}. Sıralama ölçütü sayfada açıkça yazılı.`, EN_YUKSEK_YOLU);
+  `e-Okul'daki güncel LGS taban puanı en yüksek ${sayiYaz(l.length)} lise: tabanlar ${puanYaz(alt.taban)}–${puanYaz(ust.taban)}. ${turDag[0]![1]} tanesi ${TURLER[turDag[0]![0]].ad.toLocaleLowerCase("tr")}, ${ilDag[0]![1]} tanesi ${ilDag[0]![0].ad} ilinde.`, EN_YUKSEK_YOLU);
 
 const yol: [string, string][] = [["Lise ara", "/"], ["Okul türleri", "/tur/"], [`En yüksek tabanlı ${EN_YUKSEK_N} lise`, EN_YUKSEK_YOLU]];
 

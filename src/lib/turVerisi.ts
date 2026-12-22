@@ -1,4 +1,5 @@
 import { puanYaz, sayiYaz } from "./bicim";
+import { yuzdelik } from "./hesap";
 import type { OkulTuru, Program } from "./okul";
 import { pageMeta } from "./site";
 import { sigdir } from "./yerMeta";
@@ -26,11 +27,19 @@ export const IL_TUR_ESIGI = 5;
 export const IL_TUR_TABAN_ESIGI = 3;
 /** …ve tür, ilin programlarının en çok bu payı (üstündeyse sayfa il sayfasının tekrarı olurdu) */
 export const IL_TUR_PAY = 0.7;
+/** …ve programlarının bu paydan fazlası kendi sayfası olan tek bir ilçede değil (öyleyse ilçe sayfası aynı listeyi verir) */
+export const IL_TUR_ILCE_PAY = 0.8;
+/** …ve en az bu kadar ayrı okul (1–2 okulluk liste, okul sayfasının tekrarı olurdu) */
+export const IL_TUR_OKUL_ESIGI = 3;
 /** Bir listede gösterilen en çok satır (HTML 150 KB altında kalsın); tamamı süzgeçli aramada. Ülke geneli sayfada il tablosu da olduğu için daha az. */
-export const TUR_SATIR = 50;
+export const TUR_SATIR = 20;
 export const IL_TUR_SATIR = 100;
 /** "En yüksek tabanlı" listesindeki okul sayısı (sınırdaki eşit tabanlılar da girer) */
 export const EN_YUKSEK_N = 100;
+
+/** Dilim bantları (yaklaşık dilim, üst sınır dahil): tür sayfalarında "bu dilime kadar kaç program" tablosu */
+export const DILIM_BANTLARI: [number, number][] = [[0, 1], [1, 5], [5, 10], [10, 25], [25, 50], [50, 100]];
+export const bantSay = (l: Program[]) => DILIM_BANTLARI.map(([a, b]) => l.filter((p) => { if (p.taban == null) return false; const d = yuzdelik(p.taban); return d > a && d <= b; }).length);
 
 export const cumleBasi = (s: string) => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
 const tabanSirasi = (a: Program, b: Program) => (b.taban ?? -1) - (a.taban ?? -1) || a.ad.localeCompare(b.ad, "tr");
@@ -44,7 +53,9 @@ export const TUR_GRUPLARI: TurGrubu[] = TUR_SIRASI.map((tur) => ({
   iller: ILLER.map((il) => {
     const programlar = il.programlar.filter((p) => p.tur === tur);
     const tabanli = programlar.filter((p) => p.taban != null).length;
-    return { il, programlar, sayfa: programlar.length >= IL_TUR_ESIGI && tabanli >= IL_TUR_TABAN_ESIGI && programlar.length <= il.programlar.length * IL_TUR_PAY };
+    const okulSay = new Set(programlar.map((p) => p.kod)).size;
+    const ilceTek = Math.max(0, ...il.ilceler.filter((c) => c.sayfa).map((c) => programlar.filter((p) => p.ilce === c.ham).length));
+    return { il, programlar, sayfa: programlar.length >= IL_TUR_ESIGI && tabanli >= IL_TUR_TABAN_ESIGI && programlar.length <= il.programlar.length * IL_TUR_PAY && ilceTek <= programlar.length * IL_TUR_ILCE_PAY && okulSay >= IL_TUR_OKUL_ESIGI };
   }).filter((x) => x.programlar.length > 0),
 })).filter((g) => g.programlar.length > 0);
 

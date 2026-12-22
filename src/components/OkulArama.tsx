@@ -23,7 +23,7 @@ import { Sayac } from "./Sayac";
 
 const SAYFA = 30;
 /** Yerel/merkezî yerleştirme farkını anlatan rehber bölümü */
-const YEREL_REHBER = "/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var";
+const YEREL_REHBER = "/rehber/yerel-yerlestirme-nasil-yapilir/";
 /** Araya giren reklam: 6. karttan sonra, sonra her 12 kartta bir, en çok 3 (_ortak/REKLAM.md) */
 const listeReklami = (i: number) => i + 1 >= 6 && (i + 1 - 6) % 12 === 0 && (i + 1 - 6) / 12 < 3;
 type Cip = [string, () => void];
