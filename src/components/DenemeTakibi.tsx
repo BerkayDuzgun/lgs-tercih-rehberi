@@ -60,7 +60,7 @@ export function DenemeTakibi({ c, muaf, yukle }: { c: Cevaplar; muaf: Muaf; yukl
           <input className="giris mt-1" data-testid="deneme-ad" enterKeyHint="done" maxLength={60} value={ad ?? varsayilanAd} onChange={(e) => setAd(e.target.value)} />
         </label>
         <label className="block text-[15px] font-medium">Tarih
-          <input type="date" className="giris sayi mt-1" data-testid="deneme-tarih" value={gun} onChange={(e) => setGun(e.target.value)} />
+          <input type="date" className="giris sayi mt-1 focus:outline-2 focus:outline-offset-2 focus:outline-terra focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-terra" data-testid="deneme-tarih" value={gun} onChange={(e) => setGun(e.target.value)} />
         </label>
         <button type="submit" className="dugme-ana" data-testid="deneme-kaydet" disabled={bos || dolu || !gun}>Bu netleri kaydet</button>
       </form>

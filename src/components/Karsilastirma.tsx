@@ -71,9 +71,9 @@ export function Karsilastirma() {
                 <div className="mt-auto flex flex-col gap-1 pt-3 sm:flex-row">
                   {p && <button type="button" className="dugme-sade w-full px-2 text-sm sm:w-auto sm:flex-1" aria-pressed={liste.includes(id)}
                     disabled={!liste.includes(id) && liste.length >= TERCIH_SINIRI} onClick={() => listeDegistir(id)}
-                    aria-label={liste.includes(id) ? `${p.ad}: listeden çıkar` : `${p.ad}: listeye ekle`}>
+                    >
                     {liste.includes(id) ? <Check size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
-                    <span>{liste.includes(id) ? "Listede" : "Listeye"}</span></button>}
+                    <span>{liste.includes(id) ? "Listede" : "Listeye"}</span><span className="sr-only">{liste.includes(id) ? `: ${p.ad} (çıkarmak için bas)` : ` ekle: ${p.ad}`}</span></button>}
                   <button type="button" className="dugme w-full px-0 sm:w-11" onClick={() => kiyasDegistir(id)} aria-label={`${p?.ad ?? id} okulunu karşılaştırmadan çıkar`}><X size={20} /></button>
                 </div>
               </div>
@@ -86,18 +86,16 @@ export function Karsilastirma() {
               const dolu = sayilar.filter((x): x is number => x != null);
               const enb = kiyas.length > 1 && s.enIyi && dolu.length > 1 ? Math.max(...dolu) : null;
               return (
-                <div key={s.ad} className="border-t border-cizgi">
-                  <dt className="bg-krem px-2.5 py-2 sm:px-3 md:px-4">
+                <div key={s.ad} className={`grid ${sutun} gap-px border-t border-cizgi bg-cizgi`}>
+                  <dt className="col-span-full bg-krem px-2.5 py-2 sm:px-3 md:px-4">
                     <span className="etiket">{s.ad}</span>
                     {s.not && <span className="mt-0.5 block text-sm text-soluk">{s.not}</span>}
                   </dt>
-                  <div className={`grid ${sutun} gap-px bg-cizgi`}>
                     {okullar.map(({ id, p }, i) => (
                       <dd key={id} className={`min-w-0 bg-yuzey px-2.5 py-2 text-[15px] break-words hyphens-auto sm:px-3 md:px-4 ${s.sayi ? "sayi" : ""} ${enb != null && sayilar[i] === enb ? "font-bold text-cam" : ""}`}>
                         {p ? s.deger(p) : "—"}
                       </dd>
                     ))}
-                  </div>
                 </div>
               );
             })}

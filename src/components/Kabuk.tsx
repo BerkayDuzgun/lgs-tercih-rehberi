@@ -25,18 +25,19 @@ const YASAL = [
 const BANT_ODAK = "focus-visible:outline-white";
 
 const Rozet = ({ sayi, ust }: { sayi: number; ust?: boolean }) =>
-  sayi > 0 ? <span aria-hidden="true" className={`rozet${ust ? " rozet-ust" : ""}`}>{sayi}</span> : null;
+  sayi > 0 ? <span aria-hidden="true" data-n={sayi} className={`rozet after:content-[attr(data-n)]${ust ? " rozet-ust" : ""}`} /> : null;
 
 /** Bant üzerindeki rozet: sabit çam zemin üzerinde beyaz kapsül, çam rakam (her iki temada aynı) */
 const BantRozet = ({ sayi }: { sayi: number }) =>
   sayi > 0 ? (
-    <span aria-hidden="true" className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FBF9F4] px-1.5 font-mono text-xs leading-none font-semibold text-marka tabular-nums">
-      {sayi}
-    </span>
+    <span aria-hidden="true" data-n={sayi} className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FBF9F4] px-1.5 font-mono text-xs leading-none font-semibold text-marka tabular-nums after:content-[attr(data-n)]" />
   ) : null;
 
-/** Ekran okuyucu için sayılı ad: "Tercihlerim, 3 okul" */
-const sayili = (ad: string, n: number) => (n > 0 ? `${ad}, ${n} okul` : ad);
+/**
+ * Ekran okuyucu için sayı eki: görünen ad + ", 3 okul". aria-label kullanılmaz; erişilebilir ad görünen yazıyla başlar (WCAG 2.5.3).
+ * Rozetteki rakam CSS ile çizilir, metin düğümü değildir.
+ */
+const SayiEki = ({ n }: { n: number }) => (n > 0 ? <span className="sr-only">, {n} okul</span> : null);
 
 /**
  * Sayfa başlık bandı: marka bandının hemen altında, aynı çam yüzeyde beyaz h1 (sayfanın tek h1'i).
@@ -98,18 +99,18 @@ export function Kabuk({ children }: { children: ReactNode }) {
           </Link>
 
           {/* Mobil: tek kontrol */}
-          <Link href="/tercihlerim/" aria-current={etkin("/tercihlerim/")} aria-label={sayili("Tercihlerim", liste)}
+          <Link href="/tercihlerim/" aria-current={etkin("/tercihlerim/")}
             className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-white/45 px-3 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-marka-koyu aria-[current=page]:border-white aria-[current=page]:bg-marka-koyu md:hidden ${BANT_ODAK}`}>
-            Tercihlerim<BantRozet sayi={liste} />
+            Tercihlerim<BantRozet sayi={liste} /><SayiEki n={liste} />
           </Link>
 
           <nav aria-label="Ana menü" className="hidden self-stretch md:block">
             <ul className="flex h-full items-stretch">
               {menu.map((m) => (
                 <li key={m.href} className="flex">
-                  <Link href={m.href} aria-current={etkin(m.href)} aria-label={m.sayi > 0 ? sayili(m.ad, m.sayi) : undefined}
+                  <Link href={m.href} aria-current={etkin(m.href)}
                     className={`relative inline-flex min-h-11 items-center gap-2 px-3 text-[15px] font-medium text-white/85 transition-colors duration-200 hover:text-white aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-terra ${BANT_ODAK}`}>
-                    {m.ad}<BantRozet sayi={m.sayi} />
+                    {m.ad}<BantRozet sayi={m.sayi} /><SayiEki n={m.sayi} />
                   </Link>
                 </li>
               ))}
@@ -167,13 +168,13 @@ export function Kabuk({ children }: { children: ReactNode }) {
         <ul className="flex h-[4.25rem] items-stretch overflow-x-clip">
           {alt.map(({ href, ad, uzun, Ikon, sayi }) => (
             <li key={href} className="flex min-w-0 flex-1">
-              <Link href={href} aria-current={etkin(href)} aria-label={sayili(uzun, sayi)}
+              <Link href={href} aria-current={etkin(href)} title={uzun}
                 className="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[13px] leading-none font-medium text-soluk transition-colors duration-200 aria-[current=page]:text-cam aria-[current=page]:before:absolute aria-[current=page]:before:inset-x-4 aria-[current=page]:before:top-0 aria-[current=page]:before:h-0.5 aria-[current=page]:before:bg-cam">
                 <span className="relative">
                   <Ikon size={22} strokeWidth={1.75} aria-hidden="true" />
                   <Rozet sayi={sayi} ust />
                 </span>
-                {ad}
+                {ad}<SayiEki n={sayi} />
               </Link>
             </li>
           ))}

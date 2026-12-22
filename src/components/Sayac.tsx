@@ -23,5 +23,6 @@ export function Sayac({ n, className }: { n: number; className?: string }) {
     iz = requestAnimationFrame(adim);
     return () => cancelAnimationFrame(iz);
   }, [n]);
-  return <span className={`sayi ${className ?? ""}`} data-deger={n}>{sayiYaz(g)}</span>;
+  // Canlandırılan rakam ekran okuyucudan gizli; aria-live bölgesi yalnız son değeri bir kez duyurur
+  return <span className={`sayi ${className ?? ""}`} data-deger={n}><span aria-hidden="true">{sayiYaz(g)}</span><span className="sr-only">{sayiYaz(n)}</span></span>;
 }

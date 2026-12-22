@@ -47,9 +47,8 @@ export function BrandLogo({ surum = "tam", zemin = "acik", className, dekoratif 
       <span className={`text-[19px] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap ${koyu ? "text-[#FBF9F4]" : "text-murekkep"}`}>
         Lise Yolu
       </span>
-      <span className={`rounded-sm border px-1 max-[359px]:hidden py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] ${koyu ? "border-white/45 text-white/85" : "border-cizgi-koyu text-soluk"}`}>
-        LGS
-      </span>
+      {/* "LGS" CSS ile çizilir: bağlantının görünen yazısı "Lise Yolu" kalır, erişilebilir adla örtüşür (WCAG 2.5.3) */}
+      <span data-t="LGS" className={`rounded-sm border px-1 max-[359px]:hidden py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] after:content-[attr(data-t)] ${koyu ? "border-white/45 text-white/85" : "border-cizgi-koyu text-soluk"}`} />
     </span>
   );
 }
