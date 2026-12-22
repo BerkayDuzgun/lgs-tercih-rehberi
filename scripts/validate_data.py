@@ -48,6 +48,28 @@ fen = sorted(x["taban"] for x in p if x["tur"] == "fen" and x["taban"])
 ana = sorted(x["taban"] for x in p if x["tur"] == "anadolu" and x["taban"])
 if fen and ana:
     kontrol(fen[len(fen) // 2] > ana[len(ana) // 2], f"makullük: fen lisesi medyanı ({fen[len(fen) // 2]:.1f}) > Anadolu medyanı ({ana[len(ana) // 2]:.1f})")
+kotu = [x["id"] for x in p if "bulunmayan" in x["turAdi"].lower() and x["hazirlik"]]
+kontrol(not kotu, f"'Hazırlık Sınıfı Bulunmayan' programlar hazırlıklı işaretlenmemiş {kotu[:5]}")
+# Ham e-Okul satırıyla çapraz denetim: e-Okul hazırlık sütunlarını okulun bütün satırlarına koyar (Y9 örnekleminde bulundu).
+ham_yol = ROOT / "data/raw/eokul_okullar.jsonl"
+if ham_yol.exists():
+    ham = {}
+    for satir in ham_yol.read_text("utf-8").splitlines():
+        o = json.loads(satir)
+        for s in o["satir"]:
+            k = (o["kod"], s["Okul Türü"].strip(), (s.get("Yabancı Dil") or "").strip() or None, (s.get("Alan") or "").strip() or None)
+            ham.setdefault(k, s)
+    eksik, kayip = [], []
+    for x in p:
+        s = ham.get((x["kod"], x["turAdi"], x["dil"], x["alan"]))
+        if s is None:
+            eksik.append(x["id"])
+            continue
+        p9, hp = (s.get("9.Sınıf Puan(Emsal Puan-1)") or "").strip(), (s.get("Hazırlık Puan") or "").strip()
+        if p9 and not hp and "bulunan" not in x["turAdi"].lower() and x["taban"] is None:
+            kayip.append(x["id"])
+    kontrol(not eksik, f"her program ham e-Okul satırıyla eşleşiyor {eksik[:5]}")
+    kontrol(not kayip, f"hamda 9. sınıf tabanı olan hazırlıksız programların tabanı kaybolmamış {kayip[:5]}")
 metin = json.dumps(p, ensure_ascii=False)
 kontrol(not re.search("\ufffd|Ã.|Ä.|Å.", metin) and all(c in metin for c in "ğüşıİöç"), "Türkçe karakterler sağlam")
 

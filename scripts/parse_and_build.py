@@ -53,10 +53,16 @@ def main() -> int:
                 continue
             gorulen.add(anahtar)
             sira[o["kod"]] = sira.get(o["kod"], 0) + 1
-            hazirlik = "Hazırlık Kontenjan" in s or "hazırlık sınıfı bulunan" in okul_turu.replace("İ", "i").replace("I", "ı").lower()
-            # Hazırlık sınıfı olan programlarda öğrenci hazırlığa yerleşir; taban o sütundadır.
-            taban = sayi(s.get("Hazırlık Puan")) if "Hazırlık Puan" in s else sayi(s.get("9.Sınıf Puan(Emsal Puan-1)"))
-            bos = sayi(s.get("Hazırlık Kontenjan")) if "Hazırlık Kontenjan" in s else sayi(s.get("9.Sınıf Kontenjan"))
+            # e-Okul, okulun herhangi bir programında hazırlık varsa hazırlık sütunlarını o okulun BÜTÜN satırlarına koyar;
+            # sütunun varlığı programın hazırlıklı olduğunu göstermez. Karar: tür adı, yoksa dolu hazırlık hücresi.
+            hk = (s.get("Hazırlık Kontenjan") or "").strip()
+            hp = (s.get("Hazırlık Puan") or "").strip()
+            tl = okul_turu.replace("İ", "i").replace("I", "ı").lower()
+            hazirlik = "hazırlık sınıfı bulunmayan" not in tl and (
+                "hazırlık sınıfı bulunan" in tl or hp != "" or hk not in ("", "0"))
+            # Hazırlıklı programda öğrenci hazırlığa yerleşir; taban ve boş yer o sütunlardadır.
+            taban = sayi(hp) if hazirlik else sayi(s.get("9.Sınıf Puan(Emsal Puan-1)"))
+            bos = sayi(hk) if hazirlik else sayi(s.get("9.Sınıf Kontenjan"))
             programlar.append({
                 "id": f"{o['kod']}-{sira[o['kod']]}",
                 "kod": o["kod"], "ad": ad, "il": o["il"], "ilce": ilce, "tur": tur(okul_turu), "turAdi": okul_turu,
