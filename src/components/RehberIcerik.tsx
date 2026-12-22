@@ -3,6 +3,7 @@ import { SayfaBandi } from "./Kabuk";
 import { Ld, kirinti } from "./Ld";
 import { Baglantilar, SayfaYolu } from "./YerSayfasi";
 import { tarihYaz } from "@/lib/bicim";
+import { slugla } from "@/lib/okulSlug";
 import { REHBER, REHBER_TARIHI, rehberYolu, type Parca, type RehberSayfasi } from "@/lib/rehber";
 
 function Metin({ p }: { p: Parca[] }) {
@@ -21,7 +22,7 @@ export function RehberIcerik({ s }: { s: RehberSayfasi }) {
         <SayfaYolu yol={yol} />
         <p className="mt-3 text-lg" data-testid="rehber-ozet">{s.ozet}</p>
         {s.bolumler.map((b) => (
-          <section key={b.baslik} className="mt-8">
+          <section key={b.baslik} id={slugla(b.baslik)} className="mt-8 scroll-mt-4">
             <h2 className="text-xl font-semibold">{b.baslik}</h2>
             {b.metin.map((m, i) => <p key={i} className="mt-2"><Metin p={m} /></p>)}
             {b.liste && <ul className="mt-2 list-disc space-y-1.5 pl-5">{b.liste.map((m, i) => <li key={i}><Metin p={m} /></li>)}</ul>}

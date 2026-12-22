@@ -1,5 +1,6 @@
 "use client";
 import { LayoutGrid, Search, SlidersHorizontal, Table2, X } from "lucide-react";
+import Link from "next/link";
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, type Siralama } from "@/lib/arama";
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
@@ -20,6 +21,8 @@ import { Pencere } from "./Pencere";
 import { Sayac } from "./Sayac";
 
 const SAYFA = 30;
+/** Yerel/merkezî yerleştirme farkını anlatan rehber bölümü */
+const YEREL_REHBER = "/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var";
 /** Araya giren reklam: 6. karttan sonra, sonra her 12 kartta bir, en çok 3 (_ortak/REKLAM.md) */
 const listeReklami = (i: number) => i + 1 >= 6 && (i + 1 - 6) % 12 === 0 && (i + 1 - 6) / 12 < 3;
 type Cip = [string, () => void];
@@ -131,6 +134,7 @@ export function OkulArama() {
 
   const anahtarlar = useMemo(() => new Map(veri?.d.programlar.map((p) => [p.id, anahtar(p)]) ?? []), [veri]);
   const iller = useMemo(() => [...new Set(veri?.d.programlar.map((p) => p.il) ?? [])].sort((a, b) => a.localeCompare(b, "tr")), [veri]);
+  const ilceler = useMemo(() => [...new Set((veri?.d.programlar ?? []).filter((p) => p.il === d.il).map((p) => p.ilce))].sort((a, b) => a.localeCompare(b, "tr")), [veri, d.il]);
   const ildeki = useMemo(() => (veri?.d.programlar ?? []).filter((p) => !d.il || p.il === d.il), [veri, d.il]);
   // Yön sayıları yön süzgeci uygulanmadan önceki kümeden: seçili yönün dışındakiler de görünsün
   const yonsuz = useMemo(() => (veri ? suz(veri.d.programlar, { ...d, q, yon: [] }, anahtarlar) : []), [veri, d, q, anahtarlar]);
@@ -204,7 +208,7 @@ export function OkulArama() {
           <p className="mt-1 font-mono text-[11px] tracking-wider text-white/80 uppercase md:text-xs">
             MEB e-Okul taban puanları{veri && <> · <span className="tabular-nums">{sayiYaz(veri.d.programlar.length)}</span> program · {tarihYaz(veri.d.okundu)}</>}
           </p>
-          <div className="mt-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-2 md:mt-5 md:grid-cols-[20rem_16rem_1fr] md:gap-3">
+          <div className={`mt-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-2 md:mt-5 md:grid-cols-[20rem_16rem_1fr] md:gap-3 ${d.il ? "xl:grid-cols-[20rem_16rem_16rem_1fr]" : ""}`}>
             <DilimGirisi d={d} set={set} />
             <label className="acik-kontrol block min-w-0 rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-white ring-offset-2 ring-offset-marka focus-within:ring-2">
               <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">İl</span>
@@ -213,7 +217,18 @@ export function OkulArama() {
                 {iller.map((x) => <option key={x} value={x}>{baslik(x)}</option>)}
               </select>
             </label>
-            <p className="col-span-2 text-sm text-white/85 md:col-span-1 md:self-center">
+            {d.il && (
+              <label className="acik-kontrol col-span-2 block min-w-0 rounded-md bg-white px-3 pt-2 pb-1 text-[#1f2422] ring-white ring-offset-2 ring-offset-marka focus-within:ring-2 md:col-span-1">
+                <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">İlçe</span>
+                <select className="min-h-12 w-full min-w-0 bg-transparent text-lg font-semibold outline-none md:text-xl" value={d.ilce.length === 1 ? d.ilce[0] : d.ilce.length ? "*" : ""}
+                  onChange={(e) => e.target.value !== "*" && set({ ilce: e.target.value ? [e.target.value] : [] })}>
+                  <option value="">Bütün ilçeler</option>
+                  {d.ilce.length > 1 && <option value="*" disabled>{d.ilce.length} ilçe seçili</option>}
+                  {ilceler.map((x) => <option key={x} value={x}>{baslik(x)}</option>)}
+                </select>
+              </label>
+            )}
+            <p className={`col-span-2 text-sm text-white/85 md:self-center ${d.il ? "md:col-span-3 xl:col-span-1" : "md:col-span-1"}`}>
               <span className="hidden sm:inline">Dilimini bilmiyor musun? </span>
               <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("net")}>Netlerden hesapla</button>
               <span aria-hidden> · </span>
@@ -230,7 +245,7 @@ export function OkulArama() {
             <label className="acik-kontrol relative min-w-0 flex-1">
               <span className="sr-only">Okul, ilçe veya kurum kodu ara (Türkçe harfsiz de yazabilirsin)</span>
               <Search aria-hidden size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5b605d]" />
-              <input ref={aramaRef} type="search" enterKeyHint="search" autoComplete="off" className={`min-h-12 w-full rounded-md bg-white ${d.q ? "pr-12" : "pr-3 md:pr-10"} pl-9 text-[#1f2422] outline-none placeholder:text-[#646a66] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-marka`}
+              <input ref={aramaRef} type="search" enterKeyHint="search" autoComplete="off" className={`min-h-12 w-full rounded-md bg-white [&::-webkit-search-cancel-button]:appearance-none ${d.q ? "pr-12" : "pr-3 md:pr-10"} pl-9 text-[#1f2422] outline-none placeholder:text-[#646a66] focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-marka`}
                 placeholder="Okul veya ilçe ara" value={d.q} onChange={(e) => set({ q: e.target.value })} />
               {d.q ? <button className="absolute top-0.5 right-0.5 inline-flex size-11 items-center justify-center text-[#1f2422]" aria-label="Aramayı temizle" onClick={() => set({ q: "" })}><X size={18} /></button>
                 : <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-[#cfc8b9] px-1.5 font-mono text-xs text-[#5b605d] md:block">/</kbd>}
@@ -291,7 +306,9 @@ export function OkulArama() {
             <ul className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <SatirIskeleti key={i} />)}</ul>
           ) : !sonuc.length ? (
             <BosDurum cumle={d.q.trim() ? `“${d.q.trim()}” aramasına${d.il ? ` ${baslik(d.il)} içinde` : ""} uyan okul yok. Yazımı kontrol et ya da daha kısa bir sözcük dene.` : "Bu seçimlere uyan okul yok."} eylem={gevset?.[1]} eylemAd={gevset?.[0]}
-              ek={d.yon.length ? <button className="dugme-sade" onClick={() => set({ yon: [] })}>Yön süzgecini kaldır</button> : undefined} />
+              ek={d.yon.length ? <button className="dugme-sade" onClick={() => set({ yon: [] })}>Yön süzgecini kaldır</button> : undefined}
+              not={d.q.trim() ? <>Burada yalnız LGS puanıyla (merkezî sınavla) öğrenci alan okullar var. Sınavsız, yerel yerleştirmeyle (adrese göre) öğrenci alan okullar bu listede çıkmaz.{" "}
+                <Link prefetch={false} href={YEREL_REHBER} className="inline-flex min-h-11 items-center font-medium text-cam underline underline-offset-4">Yerel ve merkezî yerleştirme farkı</Link></> : undefined} />
           ) : (
             <>
               {d.gorunum === "tablo" ? (
@@ -314,7 +331,7 @@ export function OkulArama() {
               <AdSlot yer="sonuc" />
             </>
           )}
-          {veri && <p className="mt-6 text-sm text-soluk">Kaynak: {veri.d.kaynak}. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır, toplam kontenjan değildir. Dilimler tabandan yaklaşık hesaplanır. Pansiyon bilgisi bu kaynakta yok.{!veri.d.tamam && " Veri okuması sürüyor; bazı okullar eksik olabilir."}</p>}
+          {veri && <p className="mt-6 text-sm text-soluk">Kaynak: {veri.d.kaynak}. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır, toplam kontenjan değildir. Dilimler tabandan yaklaşık hesaplanır. Pansiyon bilgisi bu kaynakta yok. Listede yalnız merkezî sınavla öğrenci alan okullar var; yerel yerleştirmeyle (adrese göre) öğrenci alan okullar burada çıkmaz: <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">farkı nedir?</Link>{!veri.d.tamam && " Veri okuması sürüyor; bazı okullar eksik olabilir."}</p>}
         </section>
       </div>
 

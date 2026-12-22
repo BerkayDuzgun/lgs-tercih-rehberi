@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdSlot } from "./AdSlot";
+import { OkulEylem, SatirEkle } from "./OkulEylem";
 import { SayfaBandi } from "./Kabuk";
 import { Ld, kirinti } from "./Ld";
 import { Baglantilar, SayfaYolu } from "./YerSayfasi";
@@ -37,13 +38,13 @@ function Satir({ ad, children }: { ad: string; children: ReactNode }) {
 function OkulTablosu({ l, testId }: { l: Okul[]; testId: string }) {
   return (
     <table className="yer-tablo mt-3" data-testid={testId}>
-      <thead><tr><th scope="col">Okul</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th></tr></thead>
+      <thead><tr><th scope="col">Okul</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th><th scope="col"><span className="sr-only">Listeye ekle</span></th></tr></thead>
       <tbody>{l.map((x) => {
         const p = x.programlar[0]!;
         return (
           <tr key={x.kod}>
             <th scope="row"><a href={SITE.base + okulYolu(x.slug)}>{x.ad}<small>{[ayni(x.programlar.map((y) => TURLER[y.tur].kisa)).join(", "), x.ilce.ad].join(" · ")}</small></a></th>
-            <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td>
+            <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td><td className="w-12 align-middle"><SatirEkle p={p} /></td>
           </tr>
         );
       })}</tbody>
@@ -103,6 +104,8 @@ export function OkulSayfasi({ o }: { o: Okul }) {
           ))}
         </dl>
 
+        <OkulEylem l={l} />
+
         <p className="mt-3 max-w-2xl" data-testid="okul-ozet">
           {il.ad} ili {ilce.ad} ilçesindeki {o.ad}, merkezî sınavla (LGS) {l.length > 1 ? `${sayiYaz(l.length)} programa` : "bir programa"} öğrenci alıyor.{" "}
           {ana.taban == null
@@ -112,7 +115,6 @@ export function OkulSayfasi({ o }: { o: Okul }) {
           {bos != null && <>Şu an {sayiYaz(bos)} güncel boş yer görünüyor.</>}
         </p>
         {l.map((p) => <Egilim key={p.id} p={p} />)}
-        <a rel="nofollow" href={`${SITE.base}/?ayrinti=${ana.id}`} className="dugme-ana mt-4">Ayrıntı ve tercih listesine ekle</a>
 
         <h2 className="mt-10 text-xl font-semibold">Taban puanı, yüzdelik dilim ve boş yer</h2>
         <table className="yer-tablo mt-3" data-testid="okul-programlar">
