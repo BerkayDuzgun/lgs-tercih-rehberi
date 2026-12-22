@@ -266,6 +266,7 @@ export function TercihListesi() {
           {paylasabilir && <button type="button" className="dugme-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>}
           <button type="button" className="dugme-sade" onClick={() => { if (window.confirm("Taslaktaki bütün okullar silinsin mi?")) { setOnceki(liste); yaz("liste", []); } }}><Trash2 size={18} aria-hidden />Temizle</button>
         </div>
+        <p className="mt-2 text-sm text-soluk" data-testid="coklu-ogrenci">Birden çok öğrenci için: listeyi Kopyala ya da Paylaş ile bağlantı olarak kaydet, sonra Temizle.</p>
         <p aria-live="polite" data-testid="paylas-mesaj" className="text-[15px] text-cam empty:hidden">{paylasMesaj}</p>
         {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 
