@@ -20,13 +20,13 @@ export default function Sayfa() {
       <SayfaBandi genislik="max-w-4xl" etiket={`e-Okul verisi · ${tarihYaz(VERI.okundu)}`} baslik="İllere göre LGS taban puanları 2026" />
       <div className="mx-auto max-w-4xl px-4 pt-6 pb-10">
         <p className="max-w-2xl">Türkiye genelinde {ILLER.length} ilde {sayiYaz(VERI.programlar.length)} sınavlı lise programı var. İlini seç; okulların e-Okul&apos;daki güncel tabanını, yaklaşık yüzdelik dilimini ve boş yerini gör.</p>
-        <table className="yer-tablo mt-6" data-testid="iller">
+        <div className="yer-kaydir"><table className="yer-tablo mt-6" data-testid="iller">
           <thead><tr><th scope="col">İl</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
           <tbody>{ILLER.map((il) => {
             const d = il.programlar.filter((p) => p.taban != null);
             return <tr key={il.slug}><th scope="row"><a href={SITE.base + ilYolu(il)}>{il.ad}</a></th><td>{il.programlar.length}</td><td>{puanYaz(d[0]?.taban)}</td><td>{puanYaz(d.at(-1)?.taban)}</td></tr>;
           })}</tbody>
-        </table>
+        </table></div>
         <p className="mt-3 text-sm text-soluk">Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir.</p>
       </div>
     </main>

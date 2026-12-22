@@ -164,7 +164,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
 
       <nav aria-label="Alt menü"
         className="yazdirma fixed inset-x-0 bottom-0 z-40 border-t border-cizgi bg-yuzey pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] md:hidden">
-        <ul className="flex h-[4.25rem] items-stretch">
+        <ul className="flex h-[4.25rem] items-stretch overflow-x-clip">
           {alt.map(({ href, ad, uzun, Ikon, sayi }) => (
             <li key={href} className="flex min-w-0 flex-1">
               <Link href={href} aria-current={etkin(href)} aria-label={sayili(uzun, sayi)}

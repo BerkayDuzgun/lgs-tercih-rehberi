@@ -5,6 +5,21 @@ import { useSyncExternalStore } from "react";
 const PREFIX = "lgs:";
 const dinleyen = new Set<() => void>();
 const bellek = new Map<string, { ham: string | null; deger: unknown }>();
+/** Okunamayan kayıtlar: arayüz kısa bir açıklama gösterir; ilk yazışta silinir */
+const bozuk = new Set<string>();
+
+/** Eski sürümden kalan ya da elle bozulmuş kayıtlar varsayılana döner: sayfa çökmez */
+const sayiMi = (x: unknown, alt: number, ust: number) => typeof x === "number" && Number.isFinite(x) && x >= alt && x <= ust;
+const kimlikler = (x: unknown) => Array.isArray(x) && x.every((y) => typeof y === "string" && y.length < 40);
+const GECERLI: Record<string, (x: unknown) => boolean> = {
+  liste: kimlikler, kiyas: kimlikler,
+  yuzdelik: (x) => x === null || sayiMi(x, 0.0001, 100),
+  puan: (x) => x === null || sayiMi(x, 100, 500),
+  il: (x) => x === null || typeof x === "string",
+  cerez: (x) => x === "kabul" || x === "gerekli" || x === "bekliyor",
+  denemeler: (x) => Array.isArray(x) && x.every((d) => !!d && typeof d === "object" && typeof d.id === "string" && typeof d.ad === "string"
+    && typeof d.tarih === "string" && typeof d.kod === "string" && sayiMi(d.puan, 0, 1000) && (d.muaf === undefined || typeof d.muaf === "string")),
+};
 
 function oku<T>(ad: string, bos: T): T {
   let ham: string | null = null;
@@ -12,7 +27,10 @@ function oku<T>(ad: string, bos: T): T {
   const b = bellek.get(ad);
   if (b && b.ham === ham) return b.deger as T;
   let deger = bos;
-  try { if (ham !== null) deger = JSON.parse(ham) as T; } catch { /* bozuk kayıt: varsayılan */ }
+  bozuk.delete(ad);
+  try {
+    if (ham !== null) { const x: unknown = JSON.parse(ham); if (GECERLI[ad]?.(x) ?? true) deger = x as T; else bozuk.add(ad); }
+  } catch { bozuk.add(ad); }
   bellek.set(ad, { ham, deger });
   return deger;
 }
@@ -20,6 +38,7 @@ export function yaz<T>(ad: string, deger: T) {
   const ham = JSON.stringify(deger);
   try { localStorage.setItem(PREFIX + ad, ham); } catch { /* gizli mod: yalnızca bellekte */ }
   bellek.set(ad, { ham, deger });
+  bozuk.delete(ad);
   dinleyen.forEach((f) => f());
 }
 function abone(f: () => void) {
@@ -27,6 +46,9 @@ function abone(f: () => void) {
   window.addEventListener("storage", f);
   return () => { dinleyen.delete(f); window.removeEventListener("storage", f); };
 }
+/** Kayıt bozuk ya da eski biçimdeyse true (sunucuda hep false) */
+export const useBozukKayit = (ad: string) => useSyncExternalStore(abone, () => { oku(ad, null); return bozuk.has(ad); }, () => false);
+
 function kalici<T>(ad: string, bos: T) {
   return () => useSyncExternalStore(abone, () => oku(ad, bos), () => bos);
 }

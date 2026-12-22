@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type
 import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { KAYNAK, yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
-import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
 import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
@@ -157,6 +157,7 @@ function YazdirmaBlogu({ okulList, dilim, puan }: { okulList: { id: string; p?: 
 
 export function TercihListesi() {
   const liste = useListe(), kiyas = useKiyas(), puan = usePuan(), dilim = useYuzdelik();
+  const bozuk = useBozukKayit("liste");
   const { veri, hata } = useOkulVerisi();
   const [kopyalandi, setKopyalandi] = useState(false);
   const [kopyaHata, setKopyaHata] = useState(false);
@@ -196,6 +197,7 @@ export function TercihListesi() {
 
   if (!liste.length) return (
     <>
+      {bozuk && <p role="status" data-testid="bozuk-kayit" className="mb-4 border-l border-terra-koyu pl-4">Bu cihazdaki tercih kaydı okunamadı (eski sürümden kalmış ya da bozulmuş). Boş taslakla başlıyoruz; okul ekleyince yeni kayıt oluşur.</p>}
       <div className="border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
         <h2 className="text-xl font-semibold">Taslağın henüz boş</h2>
         <p className="mt-2 text-soluk">Lise ararken beğendiğin okulları “Listeye ekle” ile buraya taşı. En fazla {TERCIH_SINIRI} okul ekleyebilirsin; liste yalnızca bu cihazda saklanır.</p>
@@ -221,7 +223,7 @@ export function TercihListesi() {
         </div>
 
         {bilinen.length >= 3 && (riskli || tekTur || dilim == null) && (
-          <div role="status" className="mt-4 grid gap-3">
+          <div role="status" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
             {riskli && <Uyari>Listendeki okulların hepsi, senin diliminden daha iyi dilimden öğrenci almış. Bu tabanlar değişebilir; ama listenin sonuna diliminin gerisinde kalan, gerçekten gitmek isteyeceğin birkaç okul eklemek açıkta kalma riskini azaltır.</Uyari>}
             {dilim == null && <Uyari>Dilimini girersen listenin dengesini gösteririz: hangi okulların iddialı, hangilerinin güçlü ihtimal olduğunu.</Uyari>}
             {tekTur && <Uyari>Listendeki okulların hepsi {tekTur}. Başka türden birkaç okul eklemek yerleşme şansını artırır.</Uyari>}
@@ -239,12 +241,13 @@ export function TercihListesi() {
         {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 
         {hata && <p role="alert" className="mt-4 border-l border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile. Taslağın silinmedi.</p>}
+        {bozuk && <p role="status" data-testid="bozuk-kayit" className="mt-4 border-l border-terra-koyu pl-4">Bu cihazdaki tercih kaydı okunamadı (eski sürümden kalmış ya da bozulmuş). Boş taslakla başlıyoruz; okul ekleyince yeni kayıt oluşur.</p>}
         {veri && !veri.d.tamam && <p className="mt-4 text-[15px] text-soluk">Okul verisinin okunması sürüyor ({veri.d.okundu}); bazı okulların bilgisi henüz eksik olabilir.</p>}
 
         {kiyas.length >= KIYAS_SINIRI && (
           <p className="mt-3 text-sm text-soluk" data-testid="kiyas-dolu">Kıyas dolu ({KIYAS_SINIRI}/{KIYAS_SINIRI}): başka bir okulu kıyaslamak için önce birini kıyastan çıkar.</p>
         )}
-        <ol className="mt-4 grid gap-2">
+        <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
           {okulList.map(({ id, p }, i) => {
             const y = p ? yon(p, dilim) : null;
             return (
@@ -291,7 +294,7 @@ export function TercihListesi() {
           <h2 id="not-baslik" className="etiket">Bilmen gerekenler</h2>
           <p className="mt-2">MEB 2026 yerleştirme raporuna göre merkezî sınavla öğrenci alan okullardan en fazla {TERCIH_SINIRI} tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. “Boş yer”, e-Okul’daki güncel boş kontenjandır; toplam kontenjan değildir.</p>
           <p className="mt-2">Yön etiketi bir tahmin değildir; okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır.</p>
-          <dl className="mt-3 grid gap-2">
+          <dl className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {YON_SIRASI.map((y) => (
               <div key={y} className="flex flex-wrap items-baseline gap-x-2">
                 <dt><YonEtiketi y={y} /></dt><dd>{YONLER[y].aciklama}.</dd>

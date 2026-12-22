@@ -76,6 +76,8 @@
   .rozet { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#A3461F] px-1.5 font-mono text-xs leading-none font-semibold text-white tabular-nums; }
   .rozet-ust { @apply absolute -top-1.5 -right-2.5; }
   /* İl/ilçe sayfalarının tablosu: satırlar sınıfsız kalsın diye biçim burada (HTML boyutu) */
+  /* Dar ekranda ya da büyük yazıda tablo kendi içinde kayar, sayfa taşmaz */
+  .yer-kaydir { @apply max-w-full overflow-x-auto; }
   .yer-tablo { @apply w-full border-collapse text-[15px]; }
   .yer-tablo thead th { @apply border-b-2 border-murekkep py-2 text-right align-bottom font-mono text-xs font-medium tracking-wider text-soluk uppercase; }
   .yer-tablo td { @apply py-1.5 pl-2 text-right align-baseline font-mono whitespace-nowrap tabular-nums sm:pl-4; }

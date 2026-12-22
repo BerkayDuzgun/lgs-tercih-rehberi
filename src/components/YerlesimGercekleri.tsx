@@ -40,11 +40,11 @@ function TercihSirasi() {
           <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3.5 w-0.5 bg-murekkep" />{ONCEKI}</span>
         </p>
       )}
-      <ol className="mt-2 grid gap-1.5" aria-label={`Tercih sırasına göre yerleşen öğrenci oranı, ${SON}`}>
+      <ol className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5" aria-label={`Tercih sırasına göre yerleşen öğrenci oranı, ${SON}`}>
         {son.map((x) => {
           const o = once?.find((z) => z.sira === x.sira);
           return (
-            <li key={x.sira} className="grid grid-cols-[4.25rem_minmax(0,1fr)_4.25rem] items-center gap-2 text-sm" data-sira={x.sira} data-yuzde={x.yuzde}
+            <li key={x.sira} className="grid grid-cols-[minmax(0,4.25rem)_minmax(0,1fr)_minmax(0,4.25rem)] items-center gap-2 text-sm" data-sira={x.sira} data-yuzde={x.yuzde}
               title={`${x.sira}. tercih: ${SON} ${yuzdeYaz(x.yuzde)} (${sayiYaz(x.ogrenci)} öğrenci)${o ? ` · ${ONCEKI} ${yuzdeYaz(o.yuzde)}` : ""}`}>
               <span className="text-soluk">{x.sira}. tercih</span>
               <span className="relative h-4">
@@ -110,9 +110,9 @@ function Dilim5({ dilim }: { dilim: number }) {
         {SON}&apos;da ilk %5&apos;teki <span className="sayi">{sayiYaz(t.toplam)}</span> öğrencinin <span className="sayi">{yuzde(ilk3)}</span>&apos;i ilk 3 tercihinden birine yerleşti.
         Okul türüne göre dağılım:
       </p>
-      <ul className="mt-2 grid gap-1.5">
+      <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">
         {turler.map((x) => (
-          <li key={x.ad} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4.25rem] items-center gap-2 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_4.25rem]"
+          <li key={x.ad} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_minmax(0,4.25rem)] items-center gap-2 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_4.25rem]"
             data-tur={x.tur} title={`${x.ad}: ${sayiYaz(x.n)} öğrenci`}>
             <span className="truncate">{TURLER[x.tur].kisa}</span>
             <span className="relative h-4"><span className={`absolute inset-y-0 left-0 rounded-r-sm ${TURLER[x.tur].zemin}`} style={{ width: `max(2px, ${(x.oran / enCok) * 100}%)` }} /></span>
@@ -130,11 +130,11 @@ export function YerlesimGercekleri({ dilim }: { dilim: number | null }) {
     <section aria-labelledby="yerlesim-baslik" className="kutu" data-testid="yerlesim">
       <p className="etiket">Resmî veri · MEB {SON}</p>
       <h2 id="yerlesim-baslik" className="mt-1 text-xl font-semibold">{SON} yerleştirmesinden gerçekler</h2>
-      <div className="mt-4 grid gap-6">
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6">
         <TercihSirasi />
         <div>
           <h3 className="font-semibold">Kontenjanlar ne kadar doldu?</h3>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
             <DolulukKutusu ad="Merkezî sınavla alan okullar" k="merkezi" testid="doluluk-merkezi" />
             <DolulukKutusu ad="Yerel yerleştirme (adrese göre)" k="yerel" testid="doluluk-yerel" />
           </div>

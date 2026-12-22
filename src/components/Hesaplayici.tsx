@@ -44,9 +44,9 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
       </div>
       {mod === "net" ? (
         <>
-          <div className="etiket grid grid-cols-[1fr_3.75rem_3.75rem_3.5rem] gap-2 text-center" aria-hidden><span /><span>Doğru</span><span>Yanlış</span><span>Net</span></div>
+          <div className="etiket grid grid-cols-[minmax(0,1fr)_minmax(0,3.75rem)_minmax(0,3.75rem)_minmax(0,3.5rem)] gap-2 text-center" aria-hidden><span /><span>Doğru</span><span>Yanlış</span><span>Net</span></div>
           {DERSLER.map((d) => (
-            <div key={d.id} className="grid grid-cols-[1fr_3.75rem_3.75rem_3.5rem] items-center gap-2 border-b border-cizgi py-1.5 last:border-0">
+            <div key={d.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,3.75rem)_minmax(0,3.75rem)_minmax(0,3.5rem)] items-center gap-2 border-b border-cizgi py-1.5 last:border-0">
               <span className="leading-tight font-medium">{d.ad}<small className="block text-sm font-normal text-soluk">{d.soru} soru</small></span>
               <input aria-label={`${d.ad} doğru`} inputMode="numeric" enterKeyHint="next" autoComplete="off" className={giris} placeholder="0" value={c[d.id].d || ""} onChange={(e) => degis(d.id, "d", e.target.value, d.soru)} />
               <input aria-label={`${d.ad} yanlış`} inputMode="numeric" enterKeyHint="next" autoComplete="off" className={giris} placeholder="0" value={c[d.id].y || ""} onChange={(e) => degis(d.id, "y", e.target.value, d.soru)} />
@@ -61,7 +61,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
           {DERSLER.map((d) => {
             const yanlis = ntHatali.includes(d);
             return (
-              <label key={d.id} className="grid grid-cols-[1fr_6rem] items-center gap-2 border-b border-cizgi py-1.5 last:border-0">
+              <label key={d.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,6rem)] items-center gap-2 border-b border-cizgi py-1.5 last:border-0">
                 <span className="leading-tight font-medium">{d.ad}<small className="block text-sm font-normal text-soluk">{d.soru} soru{yanlis && <span className="text-terra-koyu"> · en çok {d.soru}</span>}</small></span>
                 <input aria-label={`${d.ad} neti`} aria-invalid={yanlis || undefined} inputMode="decimal" enterKeyHint="next" autoComplete="off" className={giris} placeholder="0"
                   value={nt[d.id]} onChange={(e) => setNt((x) => ({ ...x, [d.id]: e.target.value.replace(/[^\d.,-]/g, "").slice(0, 6) }))} />

@@ -42,7 +42,7 @@ const iki = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2,
 const muafMi = (id: DersId, m: Muaf) => (id === "din" && !!m.din) || (id === "dil" && !!m.dil);
 const giris = "sayi min-h-11 w-full min-w-0 rounded-md border border-cizgi-koyu bg-yuzey px-1 text-center text-lg focus:border-cam disabled:bg-krem disabled:text-soluk";
 const baglanti = "font-medium text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam";
-const SATIR = "grid grid-cols-[minmax(0,1fr)_2.75rem_2.75rem_2rem_3rem] items-center gap-1 sm:grid-cols-[minmax(0,1fr)_4rem_4rem_2.75rem_4rem] sm:gap-2";
+const SATIR = "grid grid-cols-[minmax(0,1fr)_minmax(0,2.75rem)_minmax(0,2.75rem)_minmax(0,2rem)_minmax(0,3rem)] items-center gap-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,4rem)_minmax(0,4rem)_minmax(0,2.75rem)_minmax(0,4rem)] sm:gap-2";
 
 export function HesapPaneli() {
   const [d, setD, hazir] = useUrlDurum<Durum>(ILK, HESAP_URL);
@@ -73,7 +73,7 @@ export function HesapPaneli() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pt-5 pb-6 md:pt-8 md:pb-10">
-      <div className="grid gap-5 md:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] md:items-start md:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] md:items-start md:gap-8">
         {/* 1. Net girişi: kitapçıktaki gibi iki oturum, her biri ayrı kart */}
         <section aria-labelledby="net-baslik" className="yazdirma min-w-0">
           <h2 id="net-baslik" className="text-xl font-semibold">Netlerin</h2>
@@ -148,7 +148,7 @@ export function HesapPaneli() {
         <Sonuc c={c} muaf={muaf} puan={puan} dilim={dilim} il={il} />
       </div>
 
-      <div className="mt-6 grid gap-6">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6">
         <UygunOkullar dilim={dilim} il={il} iller={iller} setIl={(v) => setD((x) => ({ ...x, il: v }))} hedef={d.hedef} setHedef={setHedef}
           programlar={veri?.d.programlar ?? null} tamam={veri?.d.tamam ?? true} hata={hata} yeniden={yeniden} />
         <AdSlot yer="sonuc" className="mt-2" />

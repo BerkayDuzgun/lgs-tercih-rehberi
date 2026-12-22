@@ -47,17 +47,17 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
         <Link prefetch={false} href={araAdresi} className="dugme-ana mt-4">Dilimine göre süz ve listele</Link>
 
         <h2 className="mt-10 text-xl font-semibold">Okul türüne göre taban aralığı</h2>
-        <table className="yer-tablo mt-3">
+        <div className="yer-kaydir"><table className="yer-tablo mt-3">
           <thead><tr><th scope="col">Tür</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
           <tbody>{turler.map(([t, x]) => {
             const u = uclar(x);
             return <tr key={t}><th scope="row">{TURLER[t].ad}</th><td>{x.length}</td><td>{puanYaz(u.ust?.taban)}</td><td>{puanYaz(u.alt?.taban)}</td></tr>;
           })}</tbody>
-        </table>
+        </table></div>
 
         <h2 className="mt-10 text-xl font-semibold">{ad} liseleri: taban puan ve yüzdelik dilim</h2>
         {l.length > SATIR_SINIRI && <p className="mt-2 text-[15px] text-soluk">Tabanı en yüksek {SATIR_SINIRI} program. Tamamı için aşağıdan ilçe seç ya da <a className="text-cam underline underline-offset-4" href={SITE.base + araAdresi}>lise aramayı</a> kullan.</p>}
-        <table className="yer-tablo mt-3" data-testid="yer-okullar">
+        <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid="yer-okullar">
           <thead><tr><th scope="col">Okul</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th><th scope="col">Boş yer</th></tr></thead>
           <tbody>{l.slice(0, SATIR_SINIRI).map((p) => (
             <tr key={p.id}>
@@ -66,7 +66,7 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
               <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td><td>{sayiYaz(p.bosKontenjan)}</td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
@@ -80,13 +80,13 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
         {!ilce && il.ilceler.length > 1 && (
           <>
             <h2 className="mt-10 text-xl font-semibold">{il.ad} ilçelerine göre</h2>
-            <table className="yer-tablo mt-3">
+            <div className="yer-kaydir"><table className="yer-tablo mt-3">
               <thead><tr><th scope="col">İlçe</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
               <tbody>{il.ilceler.map((x) => {
                 const u = uclar(x.programlar);
                 return <tr key={x.slug}><th scope="row">{x.sayfa ? <a href={SITE.base + ilceYolu(il, x)}>{x.ad}</a> : x.ad}</th><td>{x.programlar.length}</td><td>{puanYaz(u.ust?.taban)}</td><td>{puanYaz(u.alt?.taban)}</td></tr>;
               })}</tbody>
-            </table>
+            </table></div>
           </>
         )}
         {ilce && digerIlceler.length > 0 && <Baglantilar baslik={`${il.ad} ilinin diğer ilçeleri`} liste={digerIlceler.map((x) => [x.ad, ilceYolu(il, x)])} />}

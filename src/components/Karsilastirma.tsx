@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
-import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
 import { KAYNAK } from "@/lib/hesap";
 import { okulDilimi, yon } from "@/lib/yon";
 import { alanYaz, useOkulVerisi } from "./okulYardim";
@@ -27,6 +27,7 @@ const SATIRLAR: Satir[] = [
 
 export function Karsilastirma() {
   const kiyas = useKiyas(), liste = useListe(), puan = usePuan(), dilim = useYuzdelik();
+  const bozuk = useBozukKayit("kiyas");
   const { veri, hata } = useOkulVerisi();
   const okullar = kiyas.map((id) => ({ id, p: veri?.harita.get(id) }));
   const eklenebilir = liste.filter((id) => !kiyas.includes(id)).map((id) => veri?.harita.get(id)).filter((p): p is Program => !!p);
@@ -48,6 +49,7 @@ export function Karsilastirma() {
   return (
     <>
       {hata && <p role="alert" className="mb-4 border-l-2 border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile.</p>}
+      {bozuk && <p role="status" data-testid="bozuk-kayit" className="mb-4 border-l-2 border-terra-koyu pl-4">Bu cihazdaki karşılaştırma kaydı okunamadı (eski sürümden kalmış ya da bozulmuş); boş başlıyoruz.</p>}
       {kiyas.length < 2 && (
         <div className="border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
           <h2 className="text-xl font-semibold">{kiyas.length ? "Bir okul daha seç" : "Karşılaştırılacak okul yok"}</h2>
@@ -61,9 +63,9 @@ export function Karsilastirma() {
           <div className={`grid ${sutun} gap-px bg-cizgi`}>
             {okullar.map(({ id, p }) => {
               return (
-              <div key={id} className={`giris-anim flex min-w-0 flex-col border-l-4 bg-yuzey p-2.5 sm:p-3 md:p-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
+              <div key={id} className={`giris-anim flex min-w-0 flex-col border-l-4 [overflow-wrap:anywhere] bg-yuzey p-2.5 sm:p-3 md:p-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
                 {p ? <>
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-murekkep"><span aria-hidden="true" className={`inline-block size-2 shrink-0 rounded-full ${TURLER[p.tur].zemin}`} />{TURLER[p.tur].kisa}</p>
+                  <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-murekkep"><span aria-hidden="true" className={`inline-block size-2 shrink-0 rounded-full ${TURLER[p.tur].zemin}`} />{TURLER[p.tur].kisa}</p>
                   <h2 className="mt-0.5 text-base leading-snug font-semibold break-words hyphens-auto md:text-lg">{p.ad}</h2>
                 </> : <p className="text-[15px]">{veri || hata ? `${id}: bilgi bulunamadı` : "Yükleniyor…"}</p>}
                 <div className="mt-auto flex flex-col gap-1 pt-3 sm:flex-row">

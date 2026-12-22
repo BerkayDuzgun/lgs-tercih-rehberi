@@ -55,7 +55,7 @@ export function DenemeTakibi({ c, muaf, yukle }: { c: Cevaplar; muaf: Muaf; yukl
       <h2 id="deneme-baslik" className="text-xl font-semibold">Deneme takibi</h2>
       <p className="mt-1 text-[15px] text-soluk">Yukarıdaki netleri bir deneme olarak kaydet; puanının denemeden denemeye nasıl değiştiğini gör.</p>
 
-      <form className="yazdirma mt-4 grid gap-3 sm:grid-cols-[1fr_11rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); kaydet(); }}>
+      <form className="yazdirma mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_11rem_auto] sm:items-end" onSubmit={(e) => { e.preventDefault(); kaydet(); }}>
         <label className="block text-[15px] font-medium">Deneme adı
           <input className="giris mt-1" data-testid="deneme-ad" enterKeyHint="done" maxLength={60} value={ad ?? varsayilanAd} onChange={(e) => setAd(e.target.value)} />
         </label>
@@ -85,7 +85,7 @@ export function DenemeTakibi({ c, muaf, yukle }: { c: Cevaplar; muaf: Muaf; yukl
                 <p className="text-[15px]"><span className="sayi font-semibold">≈ {puanYaz(d.puan)}</span> <span className="text-soluk">puan</span> · <span className="sayi">≈ {yuzdeYaz(yuzdelik(d.puan))}</span></p>
                 <div className="yazdirma flex gap-2">
                   <button type="button" className="dugme-sade px-3 text-[15px]" aria-label={`Yükle: ${d.ad}`}
-                    onClick={() => { const k = cevapCoz(d.kod); if (k) { yukle(k, muafOku(d.muaf)); setMesaj(`${d.ad} netleri yüklendi.`); } }}>Yükle</button>
+                    onClick={() => { const k = cevapCoz(d.kod); if (k) { yukle(k, muafOku(d.muaf)); setMesaj(`${d.ad} netleri yüklendi.`); } else setMesaj(`${d.ad} kaydı eski ya da bozuk; netleri yüklenemedi. Silip yeniden ekleyebilirsin.`); }}>Yükle</button>
                   <button type="button" className="dugme-sade px-3 text-[15px]" aria-label={`Sil: ${d.ad}`}
                     onClick={() => { denemeSil(d.id); setMesaj(`${d.ad} silindi.`); }}>Sil</button>
                 </div>

@@ -37,7 +37,7 @@ function Satir({ ad, children }: { ad: string; children: ReactNode }) {
 
 function OkulTablosu({ l, testId }: { l: Okul[]; testId: string }) {
   return (
-    <table className="yer-tablo mt-3" data-testid={testId}>
+    <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid={testId}>
       <thead><tr><th scope="col">Okul</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th><th scope="col"><span className="sr-only">Listeye ekle</span></th></tr></thead>
       <tbody>{l.map((x) => {
         const p = x.programlar[0]!;
@@ -48,7 +48,7 @@ function OkulTablosu({ l, testId }: { l: Okul[]; testId: string }) {
           </tr>
         );
       })}</tbody>
-    </table>
+    </table></div>
   );
 }
 
@@ -117,7 +117,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
         {l.map((p) => <Egilim key={p.id} p={p} />)}
 
         <h2 className="mt-10 text-xl font-semibold">Taban puanı, yüzdelik dilim ve boş yer</h2>
-        <table className="yer-tablo mt-3" data-testid="okul-programlar">
+        <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid="okul-programlar">
           <thead><tr><th scope="col">Program</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th><th scope="col">Boş yer</th></tr></thead>
           <tbody>{l.map((p) => (
             <tr key={p.id}>
@@ -125,7 +125,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
               <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td><td>{sayiYaz(p.bosKontenjan)}</td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></div>
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.

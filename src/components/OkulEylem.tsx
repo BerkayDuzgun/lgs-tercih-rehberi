@@ -33,7 +33,7 @@ export function OkulEylem({ l }: { l: Program[] }) {
           return (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
               {l.length > 1 && <span className="min-w-0 flex-1 basis-40 text-[15px] leading-snug font-medium">{p.turAdi}<small className="block text-sm font-normal text-soluk">{[p.hazirlik ? "hazırlıklı" : null, p.dil].filter(Boolean).join(" · ")}</small></span>}
-              <span className="flex flex-1 gap-2 sm:flex-none">
+              <span className="flex flex-1 flex-wrap gap-2 sm:flex-none">
                 <button className={`${listede ? "dugme-ana" : "dugme-sade"} flex-1 px-3 whitespace-nowrap`} aria-pressed={listede} onClick={() => listeyeEkle(p, listede)}>
                   {listede ? <Check size={17} aria-hidden /> : <Plus size={17} aria-hidden />}{listede ? "Listede" : "Listeye ekle"}
                 </button>
