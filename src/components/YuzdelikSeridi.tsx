@@ -72,12 +72,21 @@ export function YuzdelikSeridi({ okul, aday, kucuk, className }: {
     </svg>
   );
 
-  if (kucuk) return <div className={className}>{svg}</div>;
+  if (kucuk) return (
+    <div className={className}>
+      {svg}
+      <p aria-hidden className="mt-0.5 flex items-center gap-3 text-xs text-soluk">
+        <span className="inline-flex items-center gap-1"><i className="inline-block size-2 rounded-full bg-cam" />okulun dilimi</span>
+        {aday != null && <span className="inline-flex items-center gap-1"><i className="inline-block h-2.5 w-0.5 bg-murekkep" />sen</span>}
+        <span className="ml-auto">← daha iyi</span>
+      </p>
+    </div>
+  );
   return (
     <div className={className}>
       {svg}
       <p className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-soluk">
-        <span>← Solda daha iyi (küçük dilim) · ölçek karekök</span>
+        <span>← Sola doğru daha iyi dilim</span>
         <span className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5"><i aria-hidden className="inline-block size-2.5 rounded-full bg-cam" />Okul</span>
           {aday != null && <span className="inline-flex items-center gap-1.5"><i aria-hidden className="inline-block h-3 w-0.5 bg-murekkep" />Sen</span>}

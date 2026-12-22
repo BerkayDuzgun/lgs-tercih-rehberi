@@ -2,7 +2,7 @@
 /* Lise Yolu: fildişi zemin, beyaz yüzey, çam vurgu, terracotta ikinci vurgu, kum çizgi. Hiyerarşi tipografi ve 1 px çizgiyle kurulur. */
 @theme {
   /* Marka yüzeyi: bant ve araç paneli (her iki temada aynı koyu çam) */
-  --color-marka: #1b5e4b; --color-marka-koyu: #134638; --color-marka-acik: #2a7a62;
+  --color-marka: #1b5e4b; --color-marka-koyu: #134638;
   --color-krem: #fbf9f4; --color-yuzey: #ffffff; --color-murekkep: #1f2422; --color-soluk: #5b605d; --color-cizgi: #e7e2d8; --color-cizgi-koyu: #cfc8b9;
   /* cam: etkileşim metni/çerçevesi (koyu temada açılır); dolu düğmeler bg-marka kullanır */
   --color-cam: #1b5e4b; --color-cam-koyu: #134638; --color-cam-acik: #e9f0ec;

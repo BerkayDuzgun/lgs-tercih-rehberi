@@ -15,7 +15,6 @@ const GECERLI: Record<string, (x: unknown) => boolean> = {
   liste: kimlikler, kiyas: kimlikler,
   yuzdelik: (x) => x === null || sayiMi(x, 0.0001, 100),
   puan: (x) => x === null || sayiMi(x, 100, 500),
-  il: (x) => x === null || typeof x === "string",
   cerez: (x) => x === "kabul" || x === "gerekli" || x === "bekliyor",
   denemeler: (x) => Array.isArray(x) && x.every((d) => !!d && typeof d === "object" && typeof d.id === "string" && typeof d.ad === "string"
     && typeof d.tarih === "string" && typeof d.kod === "string" && sayiMi(d.puan, 0, 1000) && (d.muaf === undefined || typeof d.muaf === "string")),
@@ -64,7 +63,6 @@ export const useKiyas = kalici<string[]>("kiyas", BOS);
 export const useYuzdelik = kalici<number | null>("yuzdelik", null);
 /** İsteğe bağlı LGS puanı */
 export const usePuan = kalici<number | null>("puan", null);
-export const useIl = kalici<string | null>("il", null);
 export const useOnay = kalici<"kabul" | "gerekli" | "bekliyor">("cerez", "bekliyor");
 
 function degistir(ad: "liste" | "kiyas", id: string, sinir: number): boolean {

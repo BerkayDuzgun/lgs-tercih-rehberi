@@ -13,6 +13,7 @@ import { filtreAc, useFiltreAcik } from "./aramaDurumu";
 import { BosDurum } from "./BosDurum";
 import { Filtreler } from "./Filtreler";
 import { Hesaplayici, type HesapModu } from "./Hesaplayici";
+import { ilDagilimi } from "@/lib/ilDagilimi";
 import { OkulAyrinti } from "./OkulAyrinti";
 import { OkulKarti, SatirIskeleti } from "./OkulKarti";
 import { OkulTablosu } from "./OkulTablosu";
@@ -53,7 +54,7 @@ function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void })
         <span className="font-mono text-[11px] font-medium tracking-wider text-[#5b605d] uppercase">Yüzdelik dilimin</span>
         <span className="flex items-baseline gap-1">
           <span aria-hidden className="font-mono text-2xl text-[#5b605d] md:text-3xl">%</span>
-          <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-[#8a8f8b] md:text-5xl"
+          <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-xl placeholder:font-normal placeholder:text-[#8a8f8b] md:text-5xl md:placeholder:text-2xl"
             inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="ör. 3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
             aria-invalid={hata || undefined} aria-describedby={hata ? "dilim-hata" : undefined} />
         </span>
@@ -87,7 +88,8 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
           </div>
         ) : (
           <>
-            <div role="group" aria-label="Yön göstergesi" className="mt-2 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            <p className="mt-1 text-sm text-soluk">Kutuya dokun: yalnız o okulları göster.</p>
+            <div role="group" aria-label="Yön göstergesi" className="mt-1.5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
               {YON_SIRASI.map((y) => (
                 <button key={y} aria-pressed={d.yon.includes(y)} title={yonAciklama(y, d.dilim)}
                   onClick={() => set({ yon: d.yon.includes(y) ? d.yon.filter((x) => x !== y) : [...d.yon, y] })}
@@ -98,7 +100,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
               ))}
             </div>
             <details className="mt-2 text-sm text-soluk">
-              <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> program yön almaz</span>}</summary>
+              <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> programın tabanı belli olmadığı için etiketi yok</span>}</summary>
               <ul className="mt-1 grid gap-1 sm:grid-cols-3">
                 {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {yonAciklama(y, d.dilim)}.</li>)}
               </ul>
@@ -113,17 +115,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
 
 /** "Hangi illerde?" sorusu için: sonuçların il il sayısı; dilim varsa Hedef ve Güçlü ihtimal olanlar ayrıca. İle dokununca il seçilir. */
 function IlDagilimi({ liste, dilim, sec }: { liste: Program[]; dilim: number | null; sec: (il: string) => void }) {
-  const iller = useMemo(() => {
-    const m = new Map<string, { n: number; u: number }>();
-    for (const p of liste) {
-      const x = m.get(p.il) ?? { n: 0, u: 0 };
-      x.n++;
-      const y = yon(p, dilim);
-      if (y === "hedef" || y === "guclu") x.u++;
-      m.set(p.il, x);
-    }
-    return [...m].sort((a, b) => (dilim != null ? b[1].u - a[1].u : 0) || b[1].n - a[1].n || a[0].localeCompare(b[0], "tr"));
-  }, [liste, dilim]);
+  const iller = useMemo(() => ilDagilimi(liste, dilim), [liste, dilim]);
   // İçerik yalnız açıkken çizilir: kapalı details'teki 81 düğme DOM'u ve ölçümleri şişirmesin
   const [acik, setAcik] = useState(false);
   if (iller.length < 2) return null;
@@ -264,9 +256,8 @@ export function OkulArama({ okundu }: { okundu: string }) {
             )}
             <p className={`col-span-2 text-sm text-white/85 md:self-center ${d.il ? "md:col-span-3 xl:col-span-1" : "md:col-span-1"}`}>
               <span className="hidden sm:inline">Dilimini bilmiyor musun? </span>
-              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("netler")}>Netlerden hesapla</button>
-              <span aria-hidden> · </span>
-              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("puan")}>Puandan çevir</button>
+              <button className="inline-flex min-h-11 items-center rounded-md border border-white/70 bg-white/10 px-3 font-semibold text-white hover:bg-white/20" onClick={() => setHesap("netler")}>Netlerden hesapla</button>
+              <button className="ml-3 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("puan")}>Puandan çevir</button>
             </p>
           </div>
         </div>

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, startTransition } from "react";
 import { alanYaz } from "@/lib/alan";
 import { TURLER, baslik, okullar, type OkulVerisi, type Program } from "@/lib/okul";
 
@@ -11,7 +11,8 @@ export function useOkulVerisi() {
   useEffect(() => {
     let canli = true;
     setHata(false);
-    okullar().then((d) => canli && setVeri({ d, harita: new Map(d.programlar.map((p) => [p.id, p])) }), () => canli && setHata(true));
+    // Geçiş olarak çizilir: 1966 programın ilk çizimi tek uzun görev olmasın, React araya girdi bırakabilsin (TBT)
+    okullar().then((d) => canli && startTransition(() => setVeri({ d, harita: new Map(d.programlar.map((p) => [p.id, p])) })), () => canli && setHata(true));
     return () => { canli = false; };
   }, [deneme]);
   return { veri, hata, yeniden: () => setDeneme((x) => x + 1) };

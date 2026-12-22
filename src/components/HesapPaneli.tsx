@@ -77,7 +77,8 @@ export function HesapPaneli() {
         {/* 1. Net girişi: kitapçıktaki gibi iki oturum, her biri ayrı kart */}
         <section aria-labelledby="net-baslik" className="yazdirma min-w-0">
           <h2 id="net-baslik" className="text-xl font-semibold">Netlerin</h2>
-          <p className="mt-1 text-[15px] text-soluk">Her ders için doğru ve yanlış sayını yaz; boş ve net kendiliğinden hesaplanır.</p>
+          <p className="mt-1 text-[15px] text-soluk">Her ders için doğru ve yanlış sayını yaz; boş ve net kendiliğinden hesaplanır.{" "}
+            Yalnız netlerini biliyorsan <Link prefetch={false} href="/" className="text-cam underline underline-offset-4">ana sayfadaki “Netlerden hesapla”</Link> daha hızlı.</p>
 
           {OTURUMLAR.map((o) => {
             const oz = oturumOzeti(o, c, muaf);

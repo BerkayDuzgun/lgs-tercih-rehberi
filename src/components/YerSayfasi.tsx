@@ -17,7 +17,7 @@ const uclar = (l: Program[]) => { const d = l.filter((p) => p.taban != null); re
 const dilim = (p: Program) => (p.taban == null ? "—" : yuzdeYaz(yuzdelik(p.taban)));
 
 /** Özet cümlesi: sayfadaki verinin gerçek sayıları; meta açıklama da aynı sayılardan kurulur */
-export function yerOzeti(l: Program[]) {
+function yerOzeti(l: Program[]) {
   return { program: l.length, okul: okulSayisi(l), ...uclar(l), bos: l.reduce((t, p) => t + (p.bosKontenjan ?? 0), 0) };
 }
 

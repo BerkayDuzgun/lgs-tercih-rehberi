@@ -11,7 +11,7 @@ import { TURLER, gecmisi, type Program } from "@/lib/okul";
 import { okulYolu } from "@/lib/okulSlug";
 import { SITE } from "@/lib/site";
 import { okulDilimi } from "@/lib/yon";
-import { OKULLAR, VERI, ilYolu, ilceAdi, ilceYolu, type Okul, VERI_ETIKETI } from "@/lib/yerVerisi";
+import { OKULLAR, VERI, ilYolu, ilceAdi, ilceYolu, sira, type Okul, VERI_ETIKETI } from "@/lib/yerVerisi";
 
 const BENZER_ILCE = 10, BENZER_IL = 6;
 const dilim = (p: Program) => yuzdeYaz(okulDilimi(p));
@@ -19,11 +19,6 @@ const ayni = (l: (string | null)[]) => [...new Set(l.filter((x): x is string => 
 /** Tabana göre yakınlık; tabanı olmayan okullar sona */
 const yakinlik = (t: number | null) => (a: Okul, b: Okul) =>
   t == null ? (b.taban ?? -1) - (a.taban ?? -1) : Math.abs((a.taban ?? -1e3) - t) - Math.abs((b.taban ?? -1e3) - t);
-/** Okulun tabanının yer içindeki sırası (yalnız tabanı olan okullar arasında): kendisinden yüksek tabanlı okul sayısı + 1. OKULLAR ilçe adına göre dizili olduğundan sıra dizideki yerden alınmaz. */
-export function sira(o: Okul, l: Okul[]) {
-  const d = l.filter((x) => x.taban != null);
-  return { k: o.taban == null ? 0 : d.filter((x) => x.taban! > o.taban!).length + 1, n: d.length };
-}
 
 function Satir({ ad, children }: { ad: string; children: ReactNode }) {
   return (

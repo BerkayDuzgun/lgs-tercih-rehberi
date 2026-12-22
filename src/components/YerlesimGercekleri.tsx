@@ -1,6 +1,6 @@
 "use client";
 import yerlesim from "../../public/data/yerlesim.json" with { type: "json" };
-import { sayiYaz, yuzdeYaz } from "@/lib/bicim";
+import { iyelikEki, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type OkulTuru } from "@/lib/okul";
 import { useYuzdelik } from "@/lib/store";
 
@@ -19,17 +19,6 @@ const ilkUc = (l: Sira[]) => l.filter((x) => x.sira <= 3).reduce((t, x) => t + x
 /** Rapordaki okul türü adı → sitenin tür kimliği (TURLER.ad birebir aynı) */
 const turBul = (ad: string) => (Object.keys(TURLER) as OkulTuru[]).find((k) => TURLER[k].ad === ad) ?? "diger";
 const yuzde = (n: number) => yuzdeYaz(Math.round(n * 100) / 100);
-const BIRLER = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
-const ONLAR = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
-/** İyelik eki, sayının okunuşundaki son sözcüğe göre: %69,86 → "sı" (seksen altı), %70 → "i" (yetmiş) */
-export function yuzdeEki(n: number) {
-  const s = yuzde(n).replace(/[^\d,]/g, "");
-  const son = Number(s.includes(",") ? s.split(",")[1] : s);
-  if (son === 0) return "ı";
-  if (son % 10) return BIRLER[son % 10]!;
-  if (son % 100) return ONLAR[(son % 100) / 10]!;
-  return son % 1000 ? "ü" : "i";
-}
 
 /** Tercih sırasına göre yerleşme: son yıl çubuk, önceki yıl ince çizgi */
 function TercihSirasi() {
@@ -40,7 +29,7 @@ function TercihSirasi() {
     <div data-testid="tercih-sirasi">
       <h3 className="font-semibold">Kaçıncı tercihine yerleşti?</h3>
       <p className="mt-1 text-[15px]">
-        Merkezî puanla yerleşenlerin <b className="sayi" data-testid="ilk-uc" data-deger={Math.round(ilkUc(son) * 100) / 100}>{yuzde(ilkUc(son))}</b>&apos;{yuzdeEki(ilkUc(son))} ilk 3 tercihine yerleşti
+        Merkezî puanla yerleşenlerin <b className="sayi" data-testid="ilk-uc" data-deger={Math.round(ilkUc(son) * 100) / 100}>{yuzde(ilkUc(son))}</b>&apos;{iyelikEki(yuzde(ilkUc(son)))} ilk 3 tercihine yerleşti
         {once && <span className="text-soluk"> ({ONCEKI}: <span className="sayi">{yuzde(ilkUc(once))}</span>)</span>}.
         Ama her 4 öğrenciden 1&apos;inden fazlası (<span className="sayi">{yuzde(dortVeSonra)}</span>) 4. ya da daha sonraki tercihine yerleşti:
         listenin alt sıraları da iş görüyor, 10 tercihin hepsini doldurmak boşta kalma riskini azaltır.
@@ -118,7 +107,7 @@ function Dilim5({ dilim }: { dilim: number }) {
     <div data-testid="dilim5">
       <h3 className="font-semibold">Dilimin (≈ <span className="sayi">{yuzdeYaz(dilim)}</span>) ilk %5 içinde: bu dilimdekiler nereye yerleşti?</h3>
       <p className="mt-1 text-[15px]">
-        {SON}&apos;da ilk %5&apos;teki <span className="sayi">{sayiYaz(t.toplam)}</span> öğrencinin <span className="sayi">{yuzde(ilk3)}</span>&apos;{yuzdeEki(ilk3)} ilk 3 tercihinden birine yerleşti.
+        {SON}&apos;da ilk %5&apos;teki <span className="sayi">{sayiYaz(t.toplam)}</span> öğrencinin <span className="sayi">{yuzde(ilk3)}</span>&apos;{iyelikEki(yuzde(ilk3))} ilk 3 tercihinden birine yerleşti.
         Okul türüne göre dağılım:
       </p>
       <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1.5">

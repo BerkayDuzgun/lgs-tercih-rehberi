@@ -23,7 +23,7 @@ export function yerMeta(ad: string, l: Program[], yol: string) {
 
 /** Arama kalıbında yaygın kısaltmalar: başlık 60 karaktere sığmazsa */
 const kisalt = (s: string) => s.replace(/Mesleki ve Teknik Anadolu Lisesi/g, "MTAL").replace(/Anadolu İmam Hatip Lisesi/g, "AİHL").replace(/Sosyal Bilimler Lisesi/g, "SBL");
-export const sigdir = (l: string[], sinir: number) => l.find((x) => [...x].length <= sinir) ?? `${[...l.at(-1)!].slice(0, sinir - 1).join("")}…`;
+const sigdir = (l: string[], sinir: number) => l.find((x) => [...x].length <= sinir) ?? `${[...l.at(-1)!].slice(0, sinir - 1).join("")}…`;
 const adSayisi = new Map<string, number>();
 for (const o of OKULLAR) adSayisi.set(o.ad, (adSayisi.get(o.ad) ?? 0) + 1);
 

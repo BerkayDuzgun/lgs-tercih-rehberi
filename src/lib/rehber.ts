@@ -4,11 +4,13 @@
  * Yeni yılda o yılın belgeleriyle yeniden gözden geçirilmeli.
  */
 
-import { tarihYaz } from "./bicim";
+import { sayiYaz, tarihYaz, yuzdeYaz } from "./bicim";
+import { yuzdelik } from "./hesap";
+import { TURLER, type OkulTuru } from "./okul";
 import { VERI } from "./yerVerisi";
 
 /** Belgeler: ad ve yayım zamanı */
-export const BELGE = {
+const BELGE = {
   kilavuz: "MEB, Sınavla Öğrenci Alacak Ortaöğretim Kurumlarına İlişkin Merkezî Sınav Başvuru ve Uygulama Kılavuzu (2026)",
   sinavRaporu: "MEB ÖDSGM, 2026 LGS Kapsamında Merkezî Sınav Raporu (2026)",
   yerlestirme: "MEB ÖDSGM, 2026 LGS Kapsamında İlk Yerleştirme Sonuç Raporu (Ağustos 2026)",
@@ -20,11 +22,32 @@ export const BELGE = {
 
 /** Metin parçası: düz metin ya da [bağlantı metni, iç yol] */
 export type Parca = string | [string, string];
-export interface Bolum { baslik: string; metin: Parca[][]; liste?: Parca[][]; kaynak: string }
+interface Bolum { baslik: string; metin: Parca[][]; liste?: Parca[][]; kaynak: string }
 export interface RehberSayfasi {
   slug: string; baslik: string; title: string; description: string; ozet: string;
   bolumler: Bolum[]; ilgili: [string, string][];
 }
+
+/** Lise türleri sayfası: her türün sayıları veriden hesaplanır (elle yazılmaz) */
+const TUR_SIRASI: OkulTuru[] = ["fen", "sosyal", "anadolu", "imam-hatip", "mesleki"];
+function turOzeti(t: OkulTuru) {
+  const l = VERI.programlar.filter((p) => p.tur === t);
+  const d = l.flatMap((p) => (p.taban == null ? [] : [yuzdelik(p.taban)])).sort((a, b) => a - b);
+  const dil = new Map<string, number>();
+  for (const p of l) if (p.dil) dil.set(p.dil, (dil.get(p.dil) ?? 0) + 1);
+  const diller = [...dil].sort((a, b) => b[1] - a[1]);
+  return {
+    n: l.length, okul: new Set(l.map((p) => p.kod)).size, il: new Set(l.map((p) => p.il)).size,
+    hazirlik: l.filter((p) => p.hazirlik).length, diller, orta: d.length ? d[Math.floor(d.length / 2)]! : null, iyi: d[0] ?? null, geri: d.at(-1) ?? null,
+  };
+}
+const SOS = turOzeti("sosyal"), ANA = turOzeti("anadolu");
+const turSatiri = (t: OkulTuru): Parca[] => {
+  const o = turOzeti(t);
+  const dil = o.diller.length === 1 ? `hepsinde ${o.diller[0]![0]}` : `${o.diller.slice(0, 3).map(([a, n]) => `${a} ${sayiYaz(n)}`).join(", ")}${o.diller.length > 3 ? ` ve ${o.diller.length - 3} dil daha` : ""}`;
+  return [`${TURLER[t].ad}: ${sayiYaz(o.okul)} okulda ${sayiYaz(o.n)} program, ${sayiYaz(o.il)} ilde. Hazırlık sınıfı ${sayiYaz(o.hazirlik)} programda var. Yabancı dil: ${dil}. `
+    + (o.orta == null ? "Tabanı oluşan program yok." : `Ortadaki program ≈ ${yuzdeYaz(o.orta)} dilimden öğrenci alıyor; en iyisi ≈ ${yuzdeYaz(o.iyi)}, en geridekisi ≈ ${yuzdeYaz(o.geri)}.`)];
+};
 
 /** Son gözden geçirme günü (site haritası lastmod) */
 export const REHBER_TARIHI = "2026-12-22";
@@ -228,6 +251,42 @@ export const REHBER: RehberSayfasi[] = [
       },
     ],
     ilgili: [["Liseleri ara", "/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Sık sorulan sorular", "/sss/"]],
+  },
+  {
+    slug: "lise-turleri",
+    baslik: "Lise türleri: Fen, Sosyal Bilimler, Anadolu, İmam Hatip, Mesleki",
+    title: "Lise türleri ve farkları, sayılarla – Lise Yolu",
+    description: "LGS ile öğrenci alan beş lise türü: kaç okul, hazırlık sınıfı, yabancı dil, yaklaşık dilim aralığı. Sosyal bilimler ve Anadolu lisesi farkı, kaynaklı.",
+    ozet: "LGS puanıyla öğrenci alan okullar beş türdür. Her türün kaç okulda, hangi dilde ve hangi dilim aralığında öğrenci aldığını e-Okul verisinden çıkardık.",
+    bolumler: [
+      {
+        baslik: "Hangi okullar LGS puanıyla öğrenci alır?",
+        metin: [["Fen liseleri, sosyal bilimler liseleri, proje okulları ve Anadolu Teknik Programı uygulayan mesleki ve teknik Anadolu liseleri merkezî sınav puanıyla öğrenci alır. Proje okulu olmayan Anadolu, Anadolu İmam Hatip ve mesleki liseler ise yerel yerleştirmeyle, adrese göre öğrenci alır; onlar bu sitede yer almaz."],
+          ["Yerel yerleştirmenin nasıl işlediğini ", ["tercih rehberinde", "/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var"], " anlattık."]],
+        kaynak: `${BELGE.altinordu}, s. 11 ve s. 15; ${BELGE.kilavuz}, s. 3`,
+      },
+      {
+        baslik: "Türler sayılarla",
+        metin: [[`Aşağıdaki sayılar, e-Okul'da ${tarihYaz(VERI.okundu)} tarihinde okunan ${sayiYaz(VERI.programlar.length)} programdan hesaplandı. Dilimler tabandan yaklaşıktır; tabanlar nakillerle değişir.`]],
+        liste: TUR_SIRASI.map(turSatiri),
+        kaynak: `${BELGE.eokul}; dilimler sitenin 2026 puan–yüzdelik eğrisiyle`,
+      },
+      {
+        baslik: "Sosyal bilimler lisesi ile Anadolu lisesi arasındaki fark",
+        metin: [
+          ["Elimizdeki resmî belgelerde (MEB kılavuzu, sınav ve yerleştirme raporları, il ve ilçe tercih rehberleri) bu iki türün amacını ya da ders programını karşılaştıran bir açıklama yok. Bu yüzden ders farkı yazmıyoruz; tahmin de yürütmüyoruz."],
+          [`Veride görünen farklar: Sosyal bilimler liseleri ${sayiYaz(SOS.okul)} okul, Anadolu liseleri ${sayiYaz(ANA.okul)} okul. Hazırlık sınıfı sosyal bilimler liselerinde ${sayiYaz(SOS.n)} programın ${sayiYaz(SOS.hazirlik)} tanesinde, Anadolu liselerinde ${sayiYaz(ANA.n)} programın ${sayiYaz(ANA.hazirlik)} tanesinde var. Anadolu liselerinin dilim aralığı çok daha geniş: Türkiye'nin en yüksek tabanlı okullarından da, tabanı düşük okullardan da var.`],
+          ["Ders programını, okulun ortamını ve hangi alanlara yönelttiğini öğrenmek için okulun tanıtım gününe katılabilir ya da okulu arayabilirsin. Kendi diliminle iki türü yan yana görmek için ", ["lise aramada", "/"], " okul türü süzgecini kullan."],
+        ],
+        kaynak: `Belgeler: ${BELGE.kilavuz}; ${BELGE.sinavRaporu}; ${BELGE.yerlestirme}; ${BELGE.kocaeli}; ${BELGE.altinordu}. Sayılar: ${BELGE.eokul}`,
+      },
+      {
+        baslik: "Yetenek sınavıyla öğrenci alan okullar",
+        metin: [["Güzel sanatlar ve spor liseleri ile bazı özel program uygulayan okullar yetenek sınavıyla öğrenci alır; bunlar da bu sitede yer almaz. Bu okullardan birine kesin kaydı yapılan öğrenci diğer okul türlerini tercih edemez."]],
+        kaynak: `${BELGE.altinordu}, s. 11`,
+      },
+    ],
+    ilgili: [["Liseleri türe göre ara", "/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"]],
   },
 ];
 

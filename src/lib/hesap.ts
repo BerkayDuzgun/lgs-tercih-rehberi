@@ -46,8 +46,6 @@ export const OTURUMLAR = [
   { id: "sozel", ad: "Sözel bölüm", sira: 1, dersler: ["tur", "ink", "din", "dil"], sure: 75 },
   { id: "sayisal", ad: "Sayısal bölüm", sira: 2, dersler: ["mat", "fen"], sure: 80 },
 ] as const satisfies readonly { id: string; ad: string; sira: number; dersler: readonly DersId[]; sure: number }[];
-export type OturumId = (typeof OTURUMLAR)[number]["id"];
-
 /** Oturumun ara neti: muaf dersler sayılmaz. Süre md. 10(c): yalnız din kültüründen muafa birinci oturum 60 dk;
  *  yabancı dil muafiyeti özel eğitim ek süresiyle değiştiği için (md. 10(ç)) süre o durumda null döner. */
 export function oturumOzeti(o: (typeof OTURUMLAR)[number], c: Cevaplar, muaf: Muaf = {}) {
@@ -84,7 +82,25 @@ export function puanNetten(n: Netler, muaf: Muaf = {}): number {
 }
 export const puanHesapla = (c: Cevaplar, muaf: Muaf = {}) => puanNetten(netler(c), muaf);
 
-export type Adim = { id: DersId; ad: string; d: number; y: number; net: number; katsayi: number; sapma: number; katki: number; enCok: number; muaf: boolean };
+const SIFIR = Object.fromEntries(DERSLER.map((d) => [d.id, 0])) as Netler;
+export const TOPLAM_SORU = DERSLER.reduce((t, d) => t + d.soru, 0);
+/** Bir netin puana katkısı (puan netlerde doğrusaldır) */
+const BIRIM = Object.fromEntries(DERSLER.map((d) => [d.id, puanNetten({ ...SIFIR, [d.id]: 1 }) - puanNetten(SIFIR)])) as Record<DersId, number>;
+const AGIR_ONCE = [...DERSLER].sort((a, b) => BIRIM[b.id] - BIRIM[a.id]);
+/** Yalnız toplam net: netler soru sayısına göre dağılmış varsayılır; aralık, netlerin en çok ve en az puan getiren derslerde toplandığı uçlardır (yanlışsız) */
+export function toplamNetten(t: number) {
+  const dagit = (sira: typeof AGIR_ONCE) => {
+    let k = t; const n = { ...SIFIR };
+    for (const d of sira) { const x = Math.min(d.soru, k); n[d.id] = x; k -= x; }
+    return puanNetten(n);
+  };
+  return {
+    orta: puanNetten(Object.fromEntries(DERSLER.map((d) => [d.id, (t * d.soru) / TOPLAM_SORU])) as Netler),
+    en: dagit(AGIR_ONCE), az: dagit([...AGIR_ONCE].reverse()),
+  };
+}
+
+type Adim = { id: DersId; ad: string; d: number; y: number; net: number; katsayi: number; sapma: number; katki: number; enCok: number; muaf: boolean };
 /** "Nasıl hesaplandı?" için ders ders adımlar */
 export function adimlar(c: Cevaplar, muaf: Muaf = {}): Adim[] {
   return DERSLER.map((d) => ({
@@ -148,7 +164,6 @@ export function yuzdelikAraligi(puan: number): { alt: [number, number]; ust: [nu
 /** Eğrinin ölçülmüş hata payı (yuzdelik-2026.json "hata": [altPuan, ustPuan, ±dilim]; birini dışarıda bırak, scripts/yuzdelik_hata.py).
  *  Aralık eğrinin resmî noktalardan sapmasıdır; yıllar arası dağılım kaymasını içermez. */
 const HATA = (egri as { hata?: number[][] }).hata ?? [];
-export const HATA_YONTEMI: string = (egri as { hataYontemi?: string }).hataYontemi ?? "";
 export function yuzdelikHatasi(puan: number): { h: number; alt: number; ust: number } | null {
   const x = Math.min(500, Math.max(100, puan));
   const s = HATA.find(([a, b]) => x >= a! && x <= b!);
@@ -165,7 +180,7 @@ export function yuzdeliktenPuan(hedef: number): number {
 
 // ——— "Hedefe kaç net?" ———
 export type Secenek = { ad: string; artis: Partial<Netler>; toplam: number; puan: number };
-export type HedefSonucu =
+type HedefSonucu =
   | { durum: "zaten"; puan: number }
   | { durum: "ulasilamaz"; enCok: number }
   | { durum: "secenek"; puan: number; secenekler: Secenek[] };

@@ -63,6 +63,7 @@ export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Pa
             <TurNoktasi tur={t} />{TURLER[t].kisa}<Sayi n={turSay.get(t)} />
           </button>
         ))}
+        <Link prefetch={false} href="/rehber/lise-turleri/" className="inline-flex min-h-11 items-center text-[15px] text-cam underline underline-offset-4">Türler neyle ayrılır?</Link>
       </Grup>
       <Grup baslik="Yabancı dil">
         {diller.map((x) => (

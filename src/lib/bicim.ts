@@ -21,3 +21,19 @@ export const baslik = (s: string) =>
   s.toLocaleLowerCase("tr").replace(/(^|[\s/(-])(\p{L})/gu, (_, a, b: string) => a + b.toLocaleUpperCase("tr"))
     // bağlaçlar küçük kalır: "Fen ve Sosyal Bilimler Programı"
     .replace(/(?<=\s)(Ve|Veya|İle)(?=\s)/gu, (k) => k.toLocaleLowerCase("tr"));
+
+const BIRLER = ["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
+const ONLAR = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
+/**
+ * Biçimlenmiş sayının iyelik eki, okunuştaki son sözcüğe göre: "%69,86" → "sı" (seksen altı), "%70,00" → "i" (yetmiş; ,00 okunmaz),
+ * "%0,05" → "i" (beş), "100" → "ü" (yüz). Kesme işareti dahil değildir.
+ */
+export function iyelikEki(metin: string) {
+  const [t = "0", o = ""] = metin.replace(/[^\d,]/g, "").split(",");
+  const son = Number(/[1-9]/.test(o) ? o : t);
+  if (son === 0) return "ı";
+  if (son % 10) return BIRLER[son % 10]!;
+  if (son % 100) return ONLAR[(son % 100) / 10]!;
+  if (son % 1000) return "ü";
+  return son % 1e6 ? "i" : "u";
+}

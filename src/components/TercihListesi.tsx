@@ -96,7 +96,7 @@ export function BantDilimi() {
         {dilim != null
           ? <p className="sayi giris-anim mt-1 text-5xl leading-none font-semibold text-white md:text-6xl">{yuzdeYaz(dilim)}</p>
           : <p className="mt-1.5 text-[15px] text-white/85">Henüz girilmedi; aşağıya yaz.</p>}
-        {puan != null && <p className="mt-2 text-[15px] text-white/85">LGS puanın <span className="sayi text-white">{puanYaz(puan)}</span></p>}
+        {puan != null && <p className="mt-2 text-[15px] text-white/85">Kayıtlı puanın <span className="sayi text-white">{puanYaz(puan)}</span></p>}
       </div>
       <div>
         <p className="font-mono text-xs font-medium tracking-wider text-white/80 uppercase">Taslak</p>
@@ -286,7 +286,7 @@ export function TercihListesi() {
                         <div className="min-w-0"><dt className="etiket"><abbr title="Güncel boş kontenjan" className="no-underline">Boş yer</abbr></dt><dd className="sayi">{sayiYaz(p.bosKontenjan)}</dd></div>
                       </dl>
                       {puan != null && p.taban != null && (
-                        <p className="mt-1 text-sm text-soluk">Kayıtlı puanın tabandan ≈ <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}</p>
+                        <p className="mt-1 text-sm text-soluk">Kayıtlı puanın tabandan ≈ <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}{puan < p.taban && y === "hedef" ? ": Hedef, yani ulaşılabilir ama garanti değil." : puan < p.taban && y === "iddiali" ? ": iddialı bir tercih." : ""}</p>
                       )}
                     </> : veri || hata
                       ? <p className="text-[15px]">Kodu <span className="sayi">{id}</span> olan okulun bilgisi bulunamadı{veri && !veri.d.tamam ? " (veri okuması sürüyor)" : ""}. Listeden çıkarabilirsin.</p>

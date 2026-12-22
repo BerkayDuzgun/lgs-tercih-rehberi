@@ -9,7 +9,7 @@ import { TurNoktasi } from "./OkulKarti";
 import { okulAlt, yer } from "./okulYardim";
 
 /** Şapka, Türkçe harf ve büyük/küçük farkını yok sayan arama anahtarı */
-export const aramaAnahtari = (s: string) =>
+const aramaAnahtari = (s: string) =>
   s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i").replace(/\s+/g, " ").trim();
 
 /** "Matematik +7 net · Fen +7 net" */

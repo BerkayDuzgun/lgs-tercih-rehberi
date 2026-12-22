@@ -6,7 +6,7 @@ import { YON_SIRASI, yon, type Yon } from "./yon";
 /** Lise arama ekranının durumu; tamamı adres çubuğuna yazılır (?dilim=3,5&il=Konya&ilce=Selçuklu,Meram) */
 export type Hazirlik = "hepsi" | "var" | "yok";
 export type Siralama = "taban" | "taban-artan" | "kontenjan" | "kontenjan-artan" | "ad" | "ad-ters" | "yer";
-export type Gorunum = "kart" | "tablo";
+type Gorunum = "kart" | "tablo";
 export interface Arama {
   /** Adayın genel yüzdelik dilimi, ör. 3.45 */ dilim: number | null;
   /** Veri biçiminde (BÜYÜK HARF) il */ il: string | null;

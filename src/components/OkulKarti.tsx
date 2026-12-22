@@ -31,7 +31,7 @@ export function OkulDugmeleri({ p, bildir, buyuk }: { p: Program; bildir: (m: st
       <button className={`${listede ? "dugme-ana" : "dugme-sade"} ${boy}`} aria-pressed={listede}
         onClick={() => {
           if (!listeDegistir(p.id)) bildir(`Tercih taslağın dolu (${TERCIH_SINIRI} okul). Yeni okul için önce birini çıkar.`);
-          else bildir(listede ? `${p.ad} taslaktan çıkarıldı.` : `${p.ad} taslağa eklendi.`);
+          else bildir(listede ? `${p.ad} listenden çıkarıldı.` : `${p.ad} listene eklendi.`);
         }}>
         {listede ? <Check size={17} aria-hidden /> : <Plus size={17} aria-hidden />}{listede ? "Listede" : "Listeye ekle"}
       </button>
@@ -54,6 +54,7 @@ export function OkulKarti({ p, ac, y, aday, bildir }: { p: Program; ac: () => vo
       <div className="flex-1 px-4 pt-3">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soluk">
           <span className="font-medium text-murekkep">{TURLER[p.tur].kisa}</span>
+          {p.dil && <><span aria-hidden>·</span><span className="font-medium text-murekkep">{p.dil}</span></>}
           <span aria-hidden>·</span><span>{yer(p)}</span>
           <span className="ml-auto"><YonEtiketi y={y} /></span>
         </p>
@@ -68,7 +69,7 @@ export function OkulKarti({ p, ac, y, aday, bildir }: { p: Program; ac: () => vo
         </dl>
         <YuzdelikSeridi okul={dilim} aday={aday} kucuk className="mt-2" />
         <p className="mt-2 text-sm text-soluk">
-          Hazırlık: <span className="text-murekkep">{hazirlikYaz(p)}</span> · Dil: <span className="text-murekkep">{p.dil ?? "—"}</span> · Pansiyon: bilinmiyor
+          Hazırlık sınıfı: <span className="text-murekkep">{hazirlikYaz(p)}</span>
         </p>
       </div>
       <div className="relative z-10 flex justify-end gap-2 px-4 pt-2 pb-3">

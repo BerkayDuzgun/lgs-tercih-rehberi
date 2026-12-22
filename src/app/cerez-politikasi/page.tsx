@@ -26,7 +26,7 @@ export default function Sayfa() {
         <ul>
           <li><strong>lgs:liste</strong>: tercih taslağına eklediğin okullar ve sıraları,</li>
           <li><strong>lgs:kiyas</strong>: karşılaştırmak için seçtiğin okullar,</li>
-          <li><strong>lgs:puan</strong>, <strong>lgs:yuzdelik</strong>, <strong>lgs:il</strong>: girdiğin puan, yüzdelik dilim ve seçtiğin il,</li>
+          <li><strong>lgs:puan</strong>, <strong>lgs:yuzdelik</strong>: girdiğin puan ve yüzdelik dilim,</li>
           <li><strong>lgs:denemeler</strong>: kaydettiğin deneme sonuçları,</li>
           <li><strong>lgs:cerez</strong>: çerez bildirimindeki tercihin.</li>
         </ul>

@@ -14,7 +14,7 @@ const ILCE_ESIGI = 5;
 /** Tamamı il sayfasına sığmayan ilde ilçe eşiği daha düşük */
 const BUYUK_IL_ESIGI = 3;
 
-export interface Yer { ad: string; slug: string; ham: string; programlar: Program[] }
+interface Yer { ad: string; slug: string; ham: string; programlar: Program[] }
 export interface Ilce extends Yer { /** Kendi sayfası var mı */ sayfa: boolean }
 export interface Il extends Yer { ilceler: Ilce[] }
 
@@ -51,6 +51,11 @@ const SLUG = okulSluglari(VERI.programlar);
 export const OKULLAR: Okul[] = ILLER.flatMap((il) => il.ilceler.flatMap((ilce) => grupla(ilce.programlar, (p) => p.kod).map(([kod, pl]): Okul => ({
   kod, slug: SLUG.get(kod)!, ad: pl[0]!.ad, il, ilce, programlar: pl, taban: pl[0]!.taban,
 }))));
+/** Okulun tabanının yer içindeki sırası (yalnız tabanı olan okullar arasında): kendisinden yüksek tabanlı okul sayısı + 1. OKULLAR ilçe adına göre dizili olduğundan sıra dizideki yerden alınmaz. */
+export function sira(o: Okul, l: Okul[]) {
+  const d = l.filter((x) => x.taban != null);
+  return { k: o.taban == null ? 0 : d.filter((x) => x.taban! > o.taban!).length + 1, n: d.length };
+}
 export const okulBul = (slug: string) => OKULLAR.find((o) => o.slug === slug);
 /** Program kimliğinden okul sayfası adresi (il ve ilçe tablolarındaki bağlantılar) */
 export const programOkulYolu = (p: Program) => okulYolu(SLUG.get(p.kod)!);

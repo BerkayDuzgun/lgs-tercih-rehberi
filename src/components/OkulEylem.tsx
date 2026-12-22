@@ -13,7 +13,7 @@ const bildir = (m: string) => window.dispatchEvent(new CustomEvent(OLAY, { detai
 
 function listeyeEkle(p: Program, listede: boolean) {
   if (!listeDegistir(p.id)) bildir(`Tercih taslağın dolu (${TERCIH_SINIRI} okul). Yeni okul için önce birini çıkar.`);
-  else bildir(listede ? `${p.ad} taslaktan çıkarıldı.` : `${p.ad} taslağa eklendi.`);
+  else bildir(listede ? `${p.ad} listenden çıkarıldı.` : `${p.ad} listene eklendi.`);
 }
 
 /** Okul sayfasının başındaki eylem alanı: her program için Listeye ekle / Kıyasla, kayıtlı dilime göre yön ve bildirim */

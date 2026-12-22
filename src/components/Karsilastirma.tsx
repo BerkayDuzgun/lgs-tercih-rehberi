@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
-import { KAYNAK } from "@/lib/hesap";
 import { okulDilimi, yon } from "@/lib/yon";
 import { alanYaz, useOkulVerisi } from "./okulYardim";
 import { YonEtiketi } from "./OkulKarti";
@@ -72,8 +71,8 @@ export function Karsilastirma() {
                   {p && <button type="button" className="dugme-sade w-full px-2 text-sm sm:w-auto sm:flex-1" aria-pressed={liste.includes(id)}
                     disabled={!liste.includes(id) && liste.length >= TERCIH_SINIRI} onClick={() => listeDegistir(id)}
                     >
-                    {liste.includes(id) ? <Check size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
-                    <span>{liste.includes(id) ? "Listede" : "Listeye"}</span><span className="sr-only">{liste.includes(id) ? `: ${p.ad} (çıkarmak için bas)` : ` ekle: ${p.ad}`}</span></button>}
+                    {liste.includes(id) ? <Check size={18} aria-hidden className="max-[420px]:hidden" /> : <Plus size={18} aria-hidden className="max-[420px]:hidden" />}
+                    <span className="whitespace-nowrap">{liste.includes(id) ? "Listede" : "Listeye"}</span><span className="sr-only">{liste.includes(id) ? `: ${p.ad} (çıkarmak için bas)` : ` ekle: ${p.ad}`}</span></button>}
                   <button type="button" className="dugme w-full px-0 sm:w-11" onClick={() => kiyasDegistir(id)} aria-label={`${p?.ad ?? id} okulunu karşılaştırmadan çıkar`}><X size={20} /></button>
                 </div>
               </div>
@@ -119,8 +118,8 @@ export function Karsilastirma() {
           </ul>
         </section>
       )}
-      <p className="mt-6 text-[15px] text-soluk">Çam renkli kalın değer, o satırdaki en yüksek taban ya da en çok boş kontenjandır; yüksek taban daha iyi okul demek değildir. Ulaşım, okulun programı ve çocuğunun ilgisi de en az puan kadar önemlidir.</p>
-      {veri && <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {veri.d.kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Yaklaşık dilim: {KAYNAK.yuzdelik}.</p>}
+      <p className="mt-6 text-[15px] text-soluk">Çam renkli kalın değer, o satırdaki en yüksek taban ya da en çok boş kontenjandır; yüksek taban daha iyi okul demek değildir. Ulaşım, okulun programı ve senin ilgi alanın da en az puan kadar önemlidir.</p>
+      {veri && <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {veri.d.kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, 2026 puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>}
     </>
   );
 }

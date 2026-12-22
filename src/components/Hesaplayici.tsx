@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { girdiOku, puanYaz, yuzdeYaz } from "@/lib/bicim";
-import { DERSLER, KAYNAK, bosMu, cevapKodla, net, puanHesapla, puanNetten, yuzdelik, yuzdelikHatasi, type Cevap, type DersId, type Netler } from "@/lib/hesap";
+import { DERSLER, KAYNAK, TOPLAM_SORU, bosMu, cevapKodla, net, puanHesapla, puanNetten, toplamNetten, yuzdelik, yuzdelikHatasi, type Cevap, type DersId, type Netler } from "@/lib/hesap";
 
 const BOS = Object.fromEntries(DERSLER.map((d) => [d.id, { d: 0, y: 0 }])) as Record<DersId, Cevap>;
 const netYaz = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -12,23 +12,6 @@ const MODLAR: [HesapModu, string][] = [["net", "Doğru/yanlış"], ["netler", "N
 const BOS_NET = Object.fromEntries(DERSLER.map((d) => [d.id, ""])) as Record<DersId, string>;
 /** Net en az −soru/3 (hepsi yanlış), en çok soru sayısı */
 const netGecerli = (s: string, soru: number) => { const n = girdiOku(s); return n != null && n >= -soru / 3 && n <= soru; };
-const SIFIR = Object.fromEntries(DERSLER.map((d) => [d.id, 0])) as Netler;
-const TOPLAM_SORU = DERSLER.reduce((t, d) => t + d.soru, 0);
-/** Bir netin puana katkısı (puan netlerde doğrusaldır) */
-const BIRIM = Object.fromEntries(DERSLER.map((d) => [d.id, puanNetten({ ...SIFIR, [d.id]: 1 }) - puanNetten(SIFIR)])) as Record<DersId, number>;
-const AGIR_ONCE = [...DERSLER].sort((a, b) => BIRIM[b.id] - BIRIM[a.id]);
-/** Yalnız toplam net: netler soru sayısına göre dağılmış varsayılır; aralık, netlerin en çok ve en az puan getiren derslerde toplandığı uçlardır (yanlışsız) */
-function toplamdan(t: number) {
-  const dagit = (sira: typeof AGIR_ONCE) => {
-    let k = t; const n = { ...SIFIR };
-    for (const d of sira) { const x = Math.min(d.soru, k); n[d.id] = x; k -= x; }
-    return puanNetten(n);
-  };
-  return {
-    orta: puanNetten(Object.fromEntries(DERSLER.map((d) => [d.id, (t * d.soru) / TOPLAM_SORU])) as Netler),
-    en: dagit(AGIR_ONCE), az: dagit([...AGIR_ONCE].reverse()),
-  };
-}
 const giris = "sayi min-h-11 w-full rounded-md border border-cizgi-koyu bg-yuzey px-1 text-center text-lg focus:border-cam";
 
 /** Doğru/yanlış veya puandan yaklaşık yüzdelik dilim; sonucu kullan() ile arama ekranına aktarır */
@@ -51,7 +34,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
   const gecerli = mod === "net" ? Object.values(c).some((x) => x.d + x.y > 0)
     : mod === "netler" ? (ntDolu ? !ntHatali.length : tp.trim() !== "" && tpGecerli) : deger !== null && deger >= 100 && deger <= 500;
   const netlerden = () => Object.fromEntries(DERSLER.map((d) => [d.id, girdiOku(nt[d.id]) ?? 0])) as Netler;
-  const toplam = mod === "netler" && !ntDolu && gecerli ? toplamdan(tpSayi!) : null;
+  const toplam = mod === "netler" && !ntDolu && gecerli ? toplamNetten(tpSayi!) : null;
   const puan = !gecerli ? null : mod === "net" ? puanHesapla(c) : mod === "netler" ? (toplam ? toplam.orta : puanNetten(netlerden())) : deger!;
   const dilim = puan === null ? null : yuzdelik(puan);
   const hata = puan === null ? null : yuzdelikHatasi(puan);
@@ -102,31 +85,35 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
           {metin && !gecerli && <span role="alert" className="mt-1 block text-[15px] text-terra-koyu">100 ile 500 arasında bir puan yaz.</span>}
         </label>
       )}
-      <div aria-live="polite" className="mt-4 border-t-2 border-murekkep pt-3">
-        {puan === null || dilim === null ? <p className="text-soluk">Sonuç için bilgileri gir.</p> : (
-          <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Sonuç pencerenin altına yapışır: netleri yazarken dilim ve düğme hep görünür */}
+      <div aria-live="polite" data-testid="hesap-sonuc" className="sticky -bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 -mx-4 mt-4 border-t-2 border-murekkep bg-yuzey px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:-bottom-5 md:-mx-5 md:px-5 md:pb-5">
+        {puan === null || dilim === null ? <p className="text-soluk">Sonuç burada çıkar: bilgileri yazman yeter.</p> : (
+          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
             <div>
               <p className="etiket">≈ Yüzdelik dilim</p>
-              <p data-testid="dilim" className="sayi text-4xl font-semibold text-cam">{yuzdeYaz(dilim)}</p>
+              <p data-testid="dilim" className="sayi text-3xl leading-tight font-semibold text-cam sm:text-4xl">{yuzdeYaz(dilim)}</p>
               {hata && <p className="sayi text-sm text-soluk" data-testid="dilim-araligi">yaklaşık {yuzdeYaz(hata.alt)} – {yuzdeYaz(hata.ust)}</p>}
               {mod === "puan"
                 ? <p className="text-[15px] text-soluk"><span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puanın 2026 dağılımındaki yeri</p>
                 : <p className="text-[15px] text-soluk">≈ <span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puan · tahmindir, resmî puan farklı olabilir</p>}
-              {toplam && <p className="mt-1 max-w-sm text-sm text-soluk" data-testid="toplam-araligi">Netlerin derslere soru sayısına göre dağıldığı varsayıldı. Dağılıma göre puan yaklaşık <span className="sayi">{puanYaz(toplam.az)}</span> ile <span className="sayi">{puanYaz(toplam.en)}</span> arasında olabilir (dilim <span className="sayi">{yuzdeYaz(yuzdelik(toplam.en))}</span> – <span className="sayi">{yuzdeYaz(yuzdelik(toplam.az))}</span>); Türkçe, matematik ve fen netleri daha çok puan getirir.</p>}
             </div>
             <button className="dugme-ana" onClick={() => kullan(Math.round(dilim * 100) / 100, Math.round(puan * 100) / 100)}>Bu dilimle okulları göster</button>
           </div>
         )}
       </div>
+      {toplam && <p className="mt-3 text-sm text-soluk" data-testid="toplam-araligi">Netlerin derslere soru sayısına göre dağıldığı varsayıldı. Dağılıma göre puan yaklaşık <span className="sayi">{puanYaz(toplam.az)}</span> ile <span className="sayi">{puanYaz(toplam.en)}</span> arasında olabilir (dilim <span className="sayi">{yuzdeYaz(yuzdelik(toplam.en))}</span> – <span className="sayi">{yuzdeYaz(yuzdelik(toplam.az))}</span>); Türkçe, matematik ve fen netleri daha çok puan getirir.</p>}
       {mod !== "puan" && (
         <p className="mt-3 text-[15px]">
           <Link className="inline-flex min-h-11 items-center font-medium text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam" data-testid="ayrintili-hesap"
             href={mod === "netler" || bosMu(c) ? "/hesapla/" : `/hesapla/?n=${cevapKodla(c)}`}>Ayrıntılı hesap, hedef okul ve deneme takibi →</Link>
         </p>
       )}
-      <p className="mt-4 text-sm text-soluk">Yaklaşık hesaptır; resmî puan ve dilim MEB&apos;in sonuç belgesindekidir.{" "}
-        {mod !== "puan" && <>Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir. </>}
+      <p className="mt-4 text-sm text-soluk">Yaklaşık hesaptır; resmî puan ve dilim MEB&apos;in sonuç belgesindekidir.</p>
+      <details className="mt-1 text-sm text-soluk">
+        <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl hesaplanıyor, kaynaklar</summary>
+        <p>{mod !== "puan" && <>Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir. </>}
         Dilim, Altınordu İlçe Millî Eğitim Müdürlüğü&apos;nün yayımladığı 2026 puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
+      </details>
     </div>
   );
 }
