@@ -1,12 +1,13 @@
 "use client";
-import { ArrowDown, ArrowUp, Check, Columns3, Copy, MessageCircle, Printer, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Columns3, Copy, MessageCircle, Printer, Share2, Trash2 } from "lucide-react";
+import { GelenListe, paylasimAdresi } from "./GelenListe";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { KAYNAK, yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
-import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, type Yon } from "@/lib/yon";
+import { YON_SIRASI, adaydanIyi, okulDilimi, yon, yonAciklama, type Yon } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
 import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
@@ -110,7 +111,7 @@ function Uyari({ children }: { children: ReactNode }) {
 }
 
 /** Yalnızca kâğıtta: logo, tarih, dilim/puan, resmî kılavuz düzeninde numaralı tablo */
-function YazdirmaBlogu({ okulList, dilim, puan }: { okulList: { id: string; p?: Program }[]; dilim: number | null; puan: number | null }) {
+function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { id: string; p?: Program }[]; dilim: number | null; puan: number | null; kaynak?: string; okundu?: string }) {
   const bugun = useBugun();
   const hucre = "border border-black px-1.5 py-1 align-top";
   return (
@@ -151,6 +152,7 @@ function YazdirmaBlogu({ okulList, dilim, puan }: { okulList: { id: string; p?: 
         </tbody>
       </table>
       <p className="mt-3 text-[9.5pt]">Taslaktır; resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
+      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Lise Yolu · liseyolu.com.tr</p>
     </div>
   );
 }
@@ -184,7 +186,16 @@ export function TercihListesi() {
       ? `${i + 1}. ${p.ad} (${okulAlt(p)}) – ${yer(p)} · taban ${puanYaz(p.taban)} · ≈ ${yuzdeYaz(okulDilimi(p))}`
       : `${i + 1}. ${id}`),
     "Taslaktır; resmî tercih MEB'in açtığı tercih ekranından yapılır.",
+    `Listeyi aç: ${paylasimAdresi(liste)}`,
   ].join("\n");
+  const paylasabilir = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  // Paylaşım penceresi açılamazsa (masaüstü, izin yok) sessiz kalmaz: metni kopyalar ve söyler
+  const [paylasMesaj, setPaylasMesaj] = useState("");
+  const paylas = () => navigator.share({ title: "LGS tercih taslağım", text: metin }).then(() => setPaylasMesaj(""), (e: unknown) => {
+    if (e instanceof DOMException && e.name === "AbortError") return;
+    navigator.clipboard.writeText(metin).then(() => setPaylasMesaj("Paylaşım penceresi açılamadı; liste ve bağlantısı panoya kopyalandı."),
+      () => setPaylasMesaj("Paylaşım penceresi açılamadı; WhatsApp ya da Kopyala düğmesini dene."));
+  });
 
   const kopyala = async () => {
     try {
@@ -195,8 +206,10 @@ export function TercihListesi() {
     } catch { setKopyaHata(true); }
   };
 
+  const gelen = <GelenListe harita={veri?.harita ?? null} mevcut={liste} />;
   if (!liste.length) return (
     <>
+      {gelen}
       {bozuk && <p role="status" data-testid="bozuk-kayit" className="mb-4 border-l border-terra-koyu pl-4">Bu cihazdaki tercih kaydı okunamadı (eski sürümden kalmış ya da bozulmuş). Boş taslakla başlıyoruz; okul ekleyince yeni kayıt oluşur.</p>}
       <div className="border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
         <h2 className="text-xl font-semibold">Taslağın henüz boş</h2>
@@ -209,6 +222,7 @@ export function TercihListesi() {
 
   return (
     <>
+      {gelen}
       <div className="yazdirma">
         <DilimAlani dilim={dilim} puan={puan} />
 
@@ -221,6 +235,9 @@ export function TercihListesi() {
             </p>
           )}
         </div>
+
+        <p className="mt-2 text-[15px]" data-testid="yerel-hatirlatma"><b>Unutma:</b> e-Okul&apos;da önce yerel yerleştirme (adrese göre) tercihini yapman gerekir; bu taslak LGS puanıyla yapılan merkezî tercihler içindir.{" "}
+          <Link className="text-cam underline underline-offset-4" href="/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var">Nasıl yapılır?</Link></p>
 
         {bilinen.length >= 3 && (riskli || tekTur || dilim == null) && (
           <div role="status" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -236,8 +253,10 @@ export function TercihListesi() {
           <button type="button" className="dugme-sade" onClick={kopyala}>
             {kopyalandi ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span aria-live="polite">{kopyalandi ? "Kopyalandı" : "Kopyala"}</span>
           </button>
+          {paylasabilir && <button type="button" className="dugme-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>}
           <button type="button" className="dugme-sade" onClick={() => window.confirm("Taslaktaki bütün okullar silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Temizle</button>
         </div>
+        <p aria-live="polite" data-testid="paylas-mesaj" className="text-[15px] text-cam empty:hidden">{paylasMesaj}</p>
         {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 
         {hata && <p role="alert" className="mt-4 border-l border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile. Taslağın silinmedi.</p>}
@@ -267,7 +286,7 @@ export function TercihListesi() {
                         <div className="min-w-0"><dt className="etiket"><abbr title="Güncel boş kontenjan" className="no-underline">Boş yer</abbr></dt><dd className="sayi">{sayiYaz(p.bosKontenjan)}</dd></div>
                       </dl>
                       {puan != null && p.taban != null && (
-                        <p className="mt-1 text-sm text-soluk">Puanın tabandan <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}</p>
+                        <p className="mt-1 text-sm text-soluk">Kayıtlı puanın tabandan ≈ <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}</p>
                       )}
                     </> : veri || hata
                       ? <p className="text-[15px]">Kodu <span className="sayi">{id}</span> olan okulun bilgisi bulunamadı{veri && !veri.d.tamam ? " (veri okuması sürüyor)" : ""}. Listeden çıkarabilirsin.</p>
@@ -297,14 +316,14 @@ export function TercihListesi() {
           <dl className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {YON_SIRASI.map((y) => (
               <div key={y} className="flex flex-wrap items-baseline gap-x-2">
-                <dt><YonEtiketi y={y} /></dt><dd>{YONLER[y].aciklama}.</dd>
+                <dt><YonEtiketi y={y} /></dt><dd>{yonAciklama(y, dilim)}.</dd>
               </div>
             ))}
           </dl>
         </section>
       </div>
 
-      <YazdirmaBlogu okulList={okulList} dilim={dilim} puan={puan} />
+      <YazdirmaBlogu okulList={okulList} dilim={dilim} puan={puan} kaynak={veri?.d.kaynak} okundu={veri?.d.okundu} />
     </>
   );
 }

@@ -47,6 +47,8 @@ export function HedefNet({ c, muaf, hedef, setHedef, programlar, harita, hata, y
             <input type="search" enterKeyHint="search" className="giris mt-1" data-testid="hedef-ara" placeholder="Okul adı, ilçe veya il" autoComplete="off"
               value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
+          {/* Yükleniyor satırının yeri veri gelince de korunur: alttaki bölümler kaymaz */}
+          <div className="min-h-8">
           {hata ? (
             <p className="mt-2 text-[15px]">Okul verisi yüklenemedi. <button type="button" className="dugme px-2 text-cam underline underline-offset-4" onClick={yeniden}>Tekrar dene</button></p>
           ) : !programlar ? (
@@ -70,6 +72,7 @@ export function HedefNet({ c, muaf, hedef, setHedef, programlar, harita, hata, y
               ))}
             </ul>
           )}
+          </div>
         </div>
       )}
 

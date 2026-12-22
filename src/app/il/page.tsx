@@ -3,7 +3,7 @@ import { TabloSuzgeci } from "@/components/TabloSuzgeci";
 import { Ld, kirinti } from "@/components/Ld";
 import { puanYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { SITE, pageMeta } from "@/lib/site";
-import { ILLER, VERI, ilYolu } from "@/lib/yerVerisi";
+import { ILLER, VERI, ilYolu, VERI_ETIKETI } from "@/lib/yerVerisi";
 
 const ACIKLAMA = "81 ilde merkezî sınavla öğrenci alan liselerin e-Okul'daki güncel LGS taban puanları, yaklaşık yüzdelik dilimleri ve boş kontenjanları.";
 export const metadata = pageMeta("İllere göre LGS taban puanları 2026 – Lise Yolu", ACIKLAMA, "/il/");
@@ -23,7 +23,7 @@ export default function Sayfa() {
         creator: { "@type": "Organization", name: SITE.name, url: `${SITE.url}/` },
         distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE.url}/data/okullar.json` },
       }} />
-      <SayfaBandi genislik="max-w-4xl" etiket={`e-Okul verisi · ${tarihYaz(VERI.okundu)}`} baslik="İllere göre LGS taban puanları 2026" />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik="İllere göre LGS taban puanları 2026" />
       <div className="mx-auto max-w-4xl px-4 pt-6 pb-10">
         <p className="max-w-2xl">Türkiye genelinde {ILLER.length} ilde {sayiYaz(VERI.programlar.length)} sınavlı lise programı var. İlini seç; okulların e-Okul&apos;daki güncel tabanını, yaklaşık yüzdelik dilimini ve boş yerini gör.</p>
         <TabloSuzgeci hedef="iller" etiket="İl ara" ornek="ör. Eskişehir" />

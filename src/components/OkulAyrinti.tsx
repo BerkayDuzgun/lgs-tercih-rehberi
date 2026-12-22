@@ -177,7 +177,7 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
               <Satir ad="Hazırlık sınıfı">{hazirlikYaz(p)}</Satir>
               <Satir ad="Yabancı dil">{p.dil ?? "—"}</Satir>
               {alanYaz(p.alan) && <Satir ad="Alan / program">{alanYaz(p.alan)}</Satir>}
-              <Satir ad="Pansiyon" not="Okuldan veya MEB duyurularından öğren.">Bu kaynakta yok</Satir>
+              <Satir ad="Pansiyon" not="e-Okul taban listesinde yok; okuldan veya MEB duyurularından öğren.">Bilinmiyor</Satir>
               <Satir ad="Kurum kodu"><span className="sayi">{p.kod}</span></Satir>
               <Satir ad="Kaynak" not={veri.tamam ? "Kesin bilgi için e-Okul'u esas al." : "Okuma sürüyor; veri henüz eksik. Kesin bilgi için e-Okul'u esas al."}>
                 {veri.kaynak} · <span className="sayi">{tarihYaz(veri.okundu)}</span>

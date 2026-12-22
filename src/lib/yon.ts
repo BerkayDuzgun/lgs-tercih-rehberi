@@ -1,3 +1,4 @@
+import { yuzdeYaz } from "./bicim";
 import { yuzdelik } from "./hesap";
 import type { Program } from "./okul";
 
@@ -14,11 +15,21 @@ export const YON_SINIRLARI = {
 } as const;
 
 export type Yon = "iddiali" | "hedef" | "guclu";
+/** Sade dil: kat/oran yerine puan karşılaştırması. Dilim bilinince yonAciklama sınırları sayıyla verir. */
 export const YONLER: Record<Yon, { ad: string; aciklama: string }> = {
-  iddiali: { ad: "İddialı", aciklama: `Okulun yaklaşık dilimi seninkinin ${String(YON_SINIRLARI.iddiali).replace(".", ",")} katından daha iyi` },
-  hedef: { ad: "Hedef", aciklama: `Okulun dilimi seninkinin ${String(YON_SINIRLARI.iddiali).replace(".", ",")}–${String(YON_SINIRLARI.guclu).replace(".", ",")} katı arasında` },
-  guclu: { ad: "Güçlü ihtimal", aciklama: `Okulun dilimi seninkinin ${String(YON_SINIRLARI.guclu).replace(".", ",")} katı veya daha geride` },
+  iddiali: { ad: "İddialı", aciklama: "Okulun tabanı senin puanının belirgin biçimde üstünde" },
+  hedef: { ad: "Hedef", aciklama: "Okulun tabanı senin puanına yakın: biraz üstünde ya da biraz altında olabilir" },
+  guclu: { ad: "Güçlü ihtimal", aciklama: "Okulun tabanı senin puanının rahatça altında" },
 };
+
+/** Adayın dilimiyle somut sınırlar: "dilimin %3,03 ise okulun dilimi %2,12–%3,94 arası" */
+export function yonAciklama(y: Yon, aday: number | null): string {
+  if (aday == null || aday <= 0) return YONLER[y].aciklama;
+  const a = yuzdeYaz(aday * YON_SINIRLARI.iddiali), g = yuzdeYaz(aday * YON_SINIRLARI.guclu);
+  return y === "iddiali" ? `Okulun yaklaşık dilimi ${a} ya da daha küçük; tabanı senin puanının belirgin biçimde üstünde`
+    : y === "hedef" ? `Okulun yaklaşık dilimi ${a} ile ${g} arası; tabanı puanına yakın, biraz üstünde ya da altında olabilir`
+      : `Okulun yaklaşık dilimi ${g} ya da daha büyük; tabanı senin puanının rahatça altında`;
+}
 export const YON_SIRASI: Yon[] = ["iddiali", "hedef", "guclu"];
 
 /** Yön renkleri tek yerde (globals.css --color-yon-*): şerit, dolgu ve SVG için. Renk tek başına anlam taşımaz; her zaman YONLER[y].ad ile birlikte kullanın. */

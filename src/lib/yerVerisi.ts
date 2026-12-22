@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { baslik } from "./bicim";
+import { baslik, tarihYaz } from "./bicim";
 import type { OkulVerisi, Program } from "./okul";
 import { okulSluglari, okulYolu, slugla as slug } from "./okulSlug";
 
@@ -55,3 +55,5 @@ export const okulBul = (slug: string) => OKULLAR.find((o) => o.slug === slug);
 /** Program kimliğinden okul sayfası adresi (il ve ilçe tablolarındaki bağlantılar) */
 export const programOkulYolu = (p: Program) => okulYolu(SLUG.get(p.kod)!);
 export const OKUL_SAYFALARI = OKULLAR.map((o) => okulYolu(o.slug));
+/** Her ana sayfa türünün ilk ekranındaki kaynak ve tarih etiketi */
+export const VERI_ETIKETI = `MEB e-Okul · son okuma ${tarihYaz(VERI.okundu)}`;

@@ -7,7 +7,7 @@ import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { useYuzdelik, yaz } from "@/lib/store";
 import { bekleyenleriYaz, useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
-import { YONLER, YON_RENK, YON_SIRASI, yon, type Yon } from "@/lib/yon";
+import { YONLER, YON_RENK, YON_SIRASI, yon, yonAciklama, type Yon } from "@/lib/yon";
 import { AdSlot } from "./AdSlot";
 import { filtreAc, useFiltreAcik } from "./aramaDurumu";
 import { BosDurum } from "./BosDurum";
@@ -54,7 +54,7 @@ function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void })
         <span className="flex items-baseline gap-1">
           <span aria-hidden className="font-mono text-2xl text-[#5b605d] md:text-3xl">%</span>
           <input id="dilim" className="min-h-12 w-full min-w-0 bg-transparent font-mono text-4xl font-semibold tracking-tight tabular-nums outline-none placeholder:text-[#8a8f8b] md:text-5xl"
-            inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
+            inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="ör. 3,45" value={gorunen} onChange={(e) => degis(e.target.value)} onBlur={() => !hata && setMetin(null)}
             aria-invalid={hata || undefined} aria-describedby={hata ? "dilim-hata" : undefined} />
         </span>
       </label>
@@ -77,6 +77,8 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
           <span><Sayac n={toplam} className="text-2xl" /> program</span>
           <span className="text-[15px] font-normal text-soluk">{kapsam(d)}</span>
         </h2>
+        {d.il && <p className="text-sm text-soluk" data-testid="yalniz-merkezi">Yalnız LGS puanıyla öğrenci alan okullar; adrese göre (yerel yerleştirmeyle) alan okullar burada çıkmaz.{" "}
+          <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">Farkı nedir?</Link></p>}
         {d.dilim == null ? (
           <div className="mt-1 text-[15px] text-soluk">Dilimini yazınca okullar senin için <b className="text-murekkep">İddialı · Hedef · Güçlü ihtimal</b> diye ayrılır.{" "}
             <details className="inline"><summary className="inline cursor-pointer font-medium text-cam underline underline-offset-4">Neden yüzdelik?</summary>
@@ -87,7 +89,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
           <>
             <div role="group" aria-label="Yön göstergesi" className="mt-2 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
               {YON_SIRASI.map((y) => (
-                <button key={y} aria-pressed={d.yon.includes(y)} title={YONLER[y].aciklama}
+                <button key={y} aria-pressed={d.yon.includes(y)} title={yonAciklama(y, d.dilim)}
                   onClick={() => set({ yon: d.yon.includes(y) ? d.yon.filter((x) => x !== y) : [...d.yon, y] })}
                   className={`flex min-h-12 flex-col justify-center border border-l-4 border-cizgi-koyu px-3 py-1 text-left transition-colors duration-150 sm:min-w-36 ${YON_RENK[y].serit} ${d.yon.includes(y) ? "bg-cam-acik ring-1 ring-cam" : "bg-yuzey hover:bg-cam-acik/50"}`}>
                   <span className="text-sm leading-tight font-semibold">{YONLER[y].ad}</span>
@@ -98,9 +100,9 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
             <details className="mt-2 text-sm text-soluk">
               <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> program yön almaz</span>}</summary>
               <ul className="mt-1 grid gap-1 sm:grid-cols-3">
-                {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {YONLER[y].aciklama}.</li>)}
+                {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {yonAciklama(y, d.dilim)}.</li>)}
               </ul>
-              <p className="mt-1">Yerleşme tahmini değildir: okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir.</p>
+              <p className="mt-1">Yerleşme tahmini değildir: okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir. “Boş yer” bugün nakil için kalan yerdir; gelecek yılın kontenjanı değildir; 0 görmek, okulun gelecek yıl öğrenci almayacağı anlamına gelmez.</p>
             </details>
           </>
         )}
@@ -109,7 +111,39 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
   );
 }
 
-export function OkulArama() {
+/** "Hangi illerde?" sorusu için: sonuçların il il sayısı; dilim varsa Hedef ve Güçlü ihtimal olanlar ayrıca. İle dokununca il seçilir. */
+function IlDagilimi({ liste, dilim, sec }: { liste: Program[]; dilim: number | null; sec: (il: string) => void }) {
+  const iller = useMemo(() => {
+    const m = new Map<string, { n: number; u: number }>();
+    for (const p of liste) {
+      const x = m.get(p.il) ?? { n: 0, u: 0 };
+      x.n++;
+      const y = yon(p, dilim);
+      if (y === "hedef" || y === "guclu") x.u++;
+      m.set(p.il, x);
+    }
+    return [...m].sort((a, b) => (dilim != null ? b[1].u - a[1].u : 0) || b[1].n - a[1].n || a[0].localeCompare(b[0], "tr"));
+  }, [liste, dilim]);
+  // İçerik yalnız açıkken çizilir: kapalı details'teki 81 düğme DOM'u ve ölçümleri şişirmesin
+  const [acik, setAcik] = useState(false);
+  if (iller.length < 2) return null;
+  return (
+    <details data-testid="il-dagilimi" className="mb-3 border border-cizgi bg-yuzey px-3" onToggle={(e) => setAcik(e.currentTarget.open)}>
+      <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">İllere göre <span className="font-normal text-soluk">· <span className="sayi">{iller.length}</span> il</span></summary>
+      {acik && <>
+      <p className="text-sm text-soluk">{dilim != null ? "İlk sayı bu sonuçlardaki program sayısı; parantezdeki, bunlardan Hedef ya da Güçlü ihtimal olanlar." : "Bu sonuçlardaki program sayısı."} İle dokununca o il seçilir.</p>
+      <ul className="my-2 flex flex-wrap gap-2">
+        {iller.map(([il, x]) => (
+          <li key={il}><button type="button" className="secim" onClick={() => sec(il)}>{baslik(il)} <span className="sayi">{x.n}{dilim != null && ` (${x.u})`}</span></button></li>
+        ))}
+      </ul>
+      </>}
+    </details>
+  );
+}
+
+/** okundu: derlemedeki veri tarihi; veri yüklenmeden de ilk ekranda tarih görünsün */
+export function OkulArama({ okundu }: { okundu: string }) {
   const { veri, hata, yeniden } = useOkulVerisi();
   const [d, setD, hazir] = useUrlDurum<Arama>(ARAMA_ILK, ARAMA_URL);
   const set = (p: Partial<Arama>) => setD((x) => ({ ...x, ...p }));
@@ -206,7 +240,7 @@ export function OkulArama() {
         <div className="mx-auto max-w-6xl px-4 pt-3 pb-3 md:pt-7 md:pb-5">
           <h1 className="text-xl font-bold md:text-3xl">Yüzdelik dilimine göre liseler</h1>
           <p className="mt-1 font-mono text-[11px] tracking-wider text-white/80 uppercase md:text-xs">
-            MEB e-Okul taban puanları{veri && <> · <span className="tabular-nums">{sayiYaz(veri.d.programlar.length)}</span> program · {tarihYaz(veri.d.okundu)}</>}
+            MEB e-Okul · son okuma {tarihYaz(veri?.d.okundu ?? okundu)}{veri && <> · <span className="tabular-nums">{sayiYaz(veri.d.programlar.length)}</span> program</>}
           </p>
           <div className={`mt-3 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-2 md:mt-5 md:grid-cols-[20rem_16rem_1fr] md:gap-3 ${d.il ? "xl:grid-cols-[20rem_16rem_16rem_1fr]" : ""}`}>
             <DilimGirisi d={d} set={set} />
@@ -299,6 +333,7 @@ export function OkulArama() {
             </label>
           </div>
           <p aria-live="polite" className="min-h-6 py-1 text-[15px] text-cam">{mesaj}</p>
+          {veri && !d.il && sonuc.length > 0 && <IlDagilimi liste={sonuc} dilim={d.dilim} sec={ilSec} />}
 
           {hata ? (
             <BosDurum cumle="Okul listesi yüklenemedi. Bağlantını kontrol edip yeniden dene." eylem={yeniden} eylemAd="Yeniden dene" />

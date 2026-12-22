@@ -21,7 +21,7 @@ const SATIRLAR: Satir[] = [
   { ad: "Hazırlık sınıfı", deger: (p) => (p.hazirlik ? "Var" : "Yok") },
   { ad: "Yabancı dil", deger: (p) => p.dil ?? "—" },
   { ad: "Alan", deger: (p) => alanYaz(p.alan) ?? "—" },
-  { ad: "Pansiyon", deger: () => "Bu kaynakta yok", not: "Pansiyon durumunu okulun kendisinden veya MEB duyurularından öğren." },
+  { ad: "Pansiyon", deger: () => "Bilinmiyor", not: "Pansiyon durumunu okulun kendisinden veya MEB duyurularından öğren." },
   { ad: "Kurum kodu", deger: (p) => p.kod, sayi: true },
 ];
 

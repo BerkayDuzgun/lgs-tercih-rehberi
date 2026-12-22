@@ -108,7 +108,7 @@ dialog::backdrop { background: rgb(31 36 34 / 0.55); }
   .yazdirma { display: none !important; }
   .yalniz-yazdir { display: block !important; }
   body { background: #fff; font-size: 11pt; }
-  @page { margin: 14mm; }
+  @page { size: A4; margin: 14mm; }
 }
 
 /* Hareket: yalnızca anlam taşıyan geçişler, 150–220 ms; hareket azaltma tercihinde kapalı */

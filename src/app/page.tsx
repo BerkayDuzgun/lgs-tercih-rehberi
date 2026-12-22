@@ -2,7 +2,7 @@ import { Ld } from "@/components/Ld";
 import { OkulArama } from "@/components/OkulArama";
 import { Baglantilar } from "@/components/YerSayfasi";
 import { SITE, pageMeta } from "@/lib/site";
-import { ILLER, ilYolu } from "@/lib/yerVerisi";
+import { ILLER, VERI, ilYolu } from "@/lib/yerVerisi";
 
 export const metadata = pageMeta(
   "LGS taban puanları ve yüzdeliğe göre liseler – Lise Yolu",
@@ -20,7 +20,7 @@ export default function Sayfa() {
           potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } },
         { "@type": "Organization", "@id": `${SITE.url}/#kurum`, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/icon-512.png` },
       ] }} />
-      <OkulArama />
+      <OkulArama okundu={VERI.okundu} />
       <div className="yazdirma mx-auto max-w-6xl px-4">
         <Baglantilar baslik="İllere göre LGS taban puanları" liste={[...buyuk.map((x): [string, string] => [x.ad, ilYolu(x)]), ["Bütün iller", "/il/"]]} />
       </div>

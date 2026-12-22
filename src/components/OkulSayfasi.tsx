@@ -7,12 +7,11 @@ import { Ld, kirinti } from "./Ld";
 import { Baglantilar, SayfaYolu } from "./YerSayfasi";
 import { alanYaz } from "@/lib/alan";
 import { puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
-import { KAYNAK } from "@/lib/hesap";
 import { TURLER, gecmisi, type Program } from "@/lib/okul";
 import { okulYolu } from "@/lib/okulSlug";
 import { SITE } from "@/lib/site";
 import { okulDilimi } from "@/lib/yon";
-import { OKULLAR, VERI, ilYolu, ilceAdi, ilceYolu, type Okul } from "@/lib/yerVerisi";
+import { OKULLAR, VERI, ilYolu, ilceAdi, ilceYolu, type Okul, VERI_ETIKETI } from "@/lib/yerVerisi";
 
 const BENZER_ILCE = 10, BENZER_IL = 6;
 const dilim = (p: Program) => yuzdeYaz(okulDilimi(p));
@@ -20,10 +19,10 @@ const ayni = (l: (string | null)[]) => [...new Set(l.filter((x): x is string => 
 /** Tabana göre yakınlık; tabanı olmayan okullar sona */
 const yakinlik = (t: number | null) => (a: Okul, b: Okul) =>
   t == null ? (b.taban ?? -1) - (a.taban ?? -1) : Math.abs((a.taban ?? -1e3) - t) - Math.abs((b.taban ?? -1e3) - t);
-/** Okulun tabanının yer içindeki sırası (yalnız tabanı olan okullar arasında) */
-function sira(o: Okul, l: Okul[]) {
+/** Okulun tabanının yer içindeki sırası (yalnız tabanı olan okullar arasında): kendisinden yüksek tabanlı okul sayısı + 1. OKULLAR ilçe adına göre dizili olduğundan sıra dizideki yerden alınmaz. */
+export function sira(o: Okul, l: Okul[]) {
   const d = l.filter((x) => x.taban != null);
-  return { k: d.findIndex((x) => x === o) + 1, n: d.length };
+  return { k: o.taban == null ? 0 : d.filter((x) => x.taban! > o.taban!).length + 1, n: d.length };
 }
 
 function Satir({ ad, children }: { ad: string; children: ReactNode }) {
@@ -91,11 +90,11 @@ export function OkulSayfasi({ o }: { o: Okul }) {
   return (
     <main>
       <Ld veri={ld} />
-      <SayfaBandi genislik="max-w-4xl" etiket={`e-Okul verisi · ${tarihYaz(VERI.okundu)}`} baslik={`${o.ad} taban puanı 2026`} />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${o.ad} taban puanı 2026`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
         <SayfaYolu yol={yol} />
         <dl className="mt-3 grid grid-cols-3 divide-x divide-cizgi rounded-2xl border border-cizgi bg-yuzey" data-testid="okul-sayilar">
-          {([["Taban", puanYaz(ana.taban), l.length > 1 ? "en yüksek program" : "e-Okul, güncel"], ["≈ Dilim", dilim(ana), "yaklaşık"], ["Boş yer", sayiYaz(bos), "güncel, toplam değil"]] as const).map(([a, d, n]) => (
+          {([["Taban", puanYaz(ana.taban), l.length > 1 ? "en yüksek program, güncel" : "güncel, ilk yerleştirme değil"], ["≈ Dilim", dilim(ana), "yaklaşık"], ["Boş yer", sayiYaz(bos), "güncel, toplam değil"]] as const).map(([a, d, n]) => (
             <div key={a} className="min-w-0 px-3 py-3 sm:px-4">
               <dt className="etiket leading-tight">{a}</dt>
               <dd className="sayi mt-1 text-[22px] leading-none font-semibold sm:text-3xl">{d}</dd>
@@ -115,6 +114,18 @@ export function OkulSayfasi({ o }: { o: Okul }) {
           {bos != null && <>Şu an {sayiYaz(bos)} güncel boş yer görünüyor.</>}
         </p>
         {l.map((p) => <Egilim key={p.id} p={p} />)}
+        {!l.some((p) => gecmisi(p).length) && (
+          <section aria-labelledby="gecen-yil-baslik" data-testid="gecen-yil" className="mt-4 max-w-2xl border-l-2 border-cizgi-koyu pl-4 text-[15px]">
+            <h2 id="gecen-yil-baslik" className="font-semibold">Geçen yılın tabanı burada yok</h2>
+            <p className="mt-1">
+              Bu sitenin tek okul kaynağı e-Okul&apos;un güncel taban listesi; önceki yılların ve ilk yerleştirmenin tabanını içermiyor, biz de tahminle doldurmuyoruz.
+              Yukarıdaki {puanYaz(ana.taban)}, {tarihYaz(VERI.okundu)} itibarıyla e-Okul&apos;da görünen ve nakillerle güncellenen tabandır.
+              İlk yerleştirme tabanını okulun kendisinden ya da ilçe millî eğitim müdürlüğünden sorabilirsin.
+              Puanlar yıldan yıla kaydığı için kıyas yaparken{" "}
+              <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>yüzdelik dilime bakmak</a> daha sağlamdır.
+            </p>
+          </section>
+        )}
 
         <h2 className="mt-10 text-xl font-semibold">Taban puanı, yüzdelik dilim ve boş yer</h2>
         <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid="okul-programlar">
@@ -129,7 +140,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
-          Dilimler tabandan yaklaşık hesaplanır ({KAYNAK.yuzdelik}).{" "}
+          Dilimler, 2026 puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
           <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}
           <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/nakil-bos-kontenjan-emsal-puan/`}>Emsal puan ve boş kontenjan</a>
         </p>
@@ -143,13 +154,15 @@ export function OkulSayfasi({ o }: { o: Okul }) {
           </Satir>
           <Satir ad="Hazırlık sınıfı">{hazirlikli.length === 0 ? "Yok" : hazirlikli.length === l.length ? "Var" : `${hazirlikli.length} programda var`}</Satir>
           <Satir ad="Yabancı dil">{diller.length ? diller.join(", ") : "—"}</Satir>
-          <Satir ad="Pansiyon">Bu kaynakta yok</Satir>
+          <Satir ad="Pansiyon">Bilinmiyor: e-Okul taban listesinde bu bilgi yok.{" "}
+            <a className="font-normal text-cam underline underline-offset-4" href={`${SITE.base}/rehber/pansiyonlu-okul-nasil-bulunur/`}>Pansiyonlu okul nasıl bulunur?</a></Satir>
           <Satir ad="Kurum kodu"><span className="sayi">{o.kod}</span></Satir>
         </dl>
 
         <AdSlot yer="sonuc" />
 
-        <h2 className="mt-10 text-xl font-semibold">{ilceAdi(il, ilce)}: tabanı yakın okullar</h2>
+        <h2 className="mt-10 text-xl font-semibold">{ilceAdi(il, ilce)}: diğer okullar</h2>
+        {komsu.length > 0 && <p className="mt-1 text-[15px] text-soluk">Tabanı bu okula yakın olandan uzak olana doğru.</p>}
         {komsu.length ? <OkulTablosu l={komsu} testId="okul-ilcede" /> : <p className="mt-2 text-[15px] text-soluk">Bu ilçede LGS ile öğrenci alan başka okul yok.</p>}
         {benzer.length > 0 && (
           <>

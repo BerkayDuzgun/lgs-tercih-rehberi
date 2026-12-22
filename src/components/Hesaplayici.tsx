@@ -12,6 +12,23 @@ const MODLAR: [HesapModu, string][] = [["net", "Doğru/yanlış"], ["netler", "N
 const BOS_NET = Object.fromEntries(DERSLER.map((d) => [d.id, ""])) as Record<DersId, string>;
 /** Net en az −soru/3 (hepsi yanlış), en çok soru sayısı */
 const netGecerli = (s: string, soru: number) => { const n = girdiOku(s); return n != null && n >= -soru / 3 && n <= soru; };
+const SIFIR = Object.fromEntries(DERSLER.map((d) => [d.id, 0])) as Netler;
+const TOPLAM_SORU = DERSLER.reduce((t, d) => t + d.soru, 0);
+/** Bir netin puana katkısı (puan netlerde doğrusaldır) */
+const BIRIM = Object.fromEntries(DERSLER.map((d) => [d.id, puanNetten({ ...SIFIR, [d.id]: 1 }) - puanNetten(SIFIR)])) as Record<DersId, number>;
+const AGIR_ONCE = [...DERSLER].sort((a, b) => BIRIM[b.id] - BIRIM[a.id]);
+/** Yalnız toplam net: netler soru sayısına göre dağılmış varsayılır; aralık, netlerin en çok ve en az puan getiren derslerde toplandığı uçlardır (yanlışsız) */
+function toplamdan(t: number) {
+  const dagit = (sira: typeof AGIR_ONCE) => {
+    let k = t; const n = { ...SIFIR };
+    for (const d of sira) { const x = Math.min(d.soru, k); n[d.id] = x; k -= x; }
+    return puanNetten(n);
+  };
+  return {
+    orta: puanNetten(Object.fromEntries(DERSLER.map((d) => [d.id, (t * d.soru) / TOPLAM_SORU])) as Netler),
+    en: dagit(AGIR_ONCE), az: dagit([...AGIR_ONCE].reverse()),
+  };
+}
 const giris = "sayi min-h-11 w-full rounded-md border border-cizgi-koyu bg-yuzey px-1 text-center text-lg focus:border-cam";
 
 /** Doğru/yanlış veya puandan yaklaşık yüzdelik dilim; sonucu kullan() ile arama ekranına aktarır */
@@ -20,6 +37,9 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
   const [c, setC] = useState(BOS);
   const [metin, setMetin] = useState("");
   const [nt, setNt] = useState(BOS_NET);
+  const [tp, setTp] = useState("");
+  const tpSayi = girdiOku(tp);
+  const tpGecerli = tpSayi != null && tpSayi >= 0 && tpSayi <= TOPLAM_SORU;
   const ntHatali = DERSLER.filter((d) => nt[d.id].trim() !== "" && !netGecerli(nt[d.id], d.soru));
   const ntDolu = DERSLER.some((d) => nt[d.id].trim() !== "");
   const degis = (id: DersId, alan: "d" | "y", s: string, soru: number) =>
@@ -29,9 +49,10 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
     });
   const deger = girdiOku(metin);
   const gecerli = mod === "net" ? Object.values(c).some((x) => x.d + x.y > 0)
-    : mod === "netler" ? ntDolu && !ntHatali.length : deger !== null && deger >= 100 && deger <= 500;
+    : mod === "netler" ? (ntDolu ? !ntHatali.length : tp.trim() !== "" && tpGecerli) : deger !== null && deger >= 100 && deger <= 500;
   const netlerden = () => Object.fromEntries(DERSLER.map((d) => [d.id, girdiOku(nt[d.id]) ?? 0])) as Netler;
-  const puan = !gecerli ? null : mod === "net" ? puanHesapla(c) : mod === "netler" ? puanNetten(netlerden()) : deger!;
+  const toplam = mod === "netler" && !ntDolu && gecerli ? toplamdan(tpSayi!) : null;
+  const puan = !gecerli ? null : mod === "net" ? puanHesapla(c) : mod === "netler" ? (toplam ? toplam.orta : puanNetten(netlerden())) : deger!;
   const dilim = puan === null ? null : yuzdelik(puan);
   const hata = puan === null ? null : yuzdelikHatasi(puan);
 
@@ -57,7 +78,12 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
         </>
       ) : mod === "netler" ? (
         <>
-          <p className="mb-2 text-[15px] text-soluk">Deneme karnesindeki netleri yaz (ör. 16,67). Boş bıraktığın ders 0 sayılır.</p>
+          <label className="mb-3 grid grid-cols-[minmax(0,1fr)_minmax(0,6rem)] items-center gap-2 rounded-md bg-krem px-2 py-1.5">
+            <span className="leading-tight font-medium">Yalnız toplam netini mi biliyorsun?<small className="block text-sm font-normal text-soluk">Toplam net, en çok {TOPLAM_SORU}{tp.trim() !== "" && !tpGecerli && <span className="text-terra-koyu"> · 0 ile {TOPLAM_SORU} arası yaz</span>}</small></span>
+            <input aria-label="Toplam net" aria-invalid={(tp.trim() !== "" && !tpGecerli) || undefined} inputMode="decimal" enterKeyHint="done" autoComplete="off" className={giris} placeholder="ör. 70"
+              value={tp} onChange={(e) => setTp(e.target.value.replace(/[^\d.,]/g, "").slice(0, 5))} />
+          </label>
+          <p className="mb-2 text-[15px] text-soluk">{ntDolu && tp.trim() ? "Ders netlerini yazdığın için toplam kullanılmıyor. " : "Ya da "}deneme karnesindeki netleri ders ders yaz (ör. 16,67); sonuç böyle daha doğru olur. Boş bıraktığın ders 0 sayılır.</p>
           {DERSLER.map((d) => {
             const yanlis = ntHatali.includes(d);
             return (
@@ -68,7 +94,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
               </label>
             );
           })}
-          <button className="dugme mt-1 px-2 text-[15px] text-cam underline underline-offset-4" onClick={() => setNt(BOS_NET)}>Temizle</button>
+          <button className="dugme mt-1 px-2 text-[15px] text-cam underline underline-offset-4" onClick={() => { setNt(BOS_NET); setTp(""); }}>Temizle</button>
         </>
       ) : (
         <label className="block font-medium">LGS puanı (100–500)
@@ -83,7 +109,10 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
               <p className="etiket">≈ Yüzdelik dilim</p>
               <p data-testid="dilim" className="sayi text-4xl font-semibold text-cam">{yuzdeYaz(dilim)}</p>
               {hata && <p className="sayi text-sm text-soluk" data-testid="dilim-araligi">yaklaşık {yuzdeYaz(hata.alt)} – {yuzdeYaz(hata.ust)}</p>}
-              <p className="text-[15px] text-soluk">≈ <span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puan · {mod !== "puan" ? "tahmindir, resmî puan farklı olabilir" : "2026 dağılımına göre"}</p>
+              {mod === "puan"
+                ? <p className="text-[15px] text-soluk"><span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puanın 2026 dağılımındaki yeri</p>
+                : <p className="text-[15px] text-soluk">≈ <span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puan · tahmindir, resmî puan farklı olabilir</p>}
+              {toplam && <p className="mt-1 max-w-sm text-sm text-soluk" data-testid="toplam-araligi">Netlerin derslere soru sayısına göre dağıldığı varsayıldı. Dağılıma göre puan yaklaşık <span className="sayi">{puanYaz(toplam.az)}</span> ile <span className="sayi">{puanYaz(toplam.en)}</span> arasında olabilir (dilim <span className="sayi">{yuzdeYaz(yuzdelik(toplam.en))}</span> – <span className="sayi">{yuzdeYaz(yuzdelik(toplam.az))}</span>); Türkçe, matematik ve fen netleri daha çok puan getirir.</p>}
             </div>
             <button className="dugme-ana" onClick={() => kullan(Math.round(dilim * 100) / 100, Math.round(puan * 100) / 100)}>Bu dilimle okulları göster</button>
           </div>
@@ -95,7 +124,9 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
             href={mod === "netler" || bosMu(c) ? "/hesapla/" : `/hesapla/?n=${cevapKodla(c)}`}>Ayrıntılı hesap, hedef okul ve deneme takibi →</Link>
         </p>
       )}
-      <p className="mt-4 text-sm text-soluk">Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir; dilim, Altınordu İlçe MEM&apos;in 2026 puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
+      <p className="mt-4 text-sm text-soluk">Yaklaşık hesaptır; resmî puan ve dilim MEB&apos;in sonuç belgesindekidir.{" "}
+        {mod !== "puan" && <>Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir. </>}
+        Dilim, Altınordu İlçe Millî Eğitim Müdürlüğü&apos;nün yayımladığı 2026 puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
     </div>
   );
 }

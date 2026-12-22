@@ -68,7 +68,7 @@ export function OkulKarti({ p, ac, y, aday, bildir }: { p: Program; ac: () => vo
         </dl>
         <YuzdelikSeridi okul={dilim} aday={aday} kucuk className="mt-2" />
         <p className="mt-2 text-sm text-soluk">
-          Hazırlık: <span className="text-murekkep">{hazirlikYaz(p)}</span> · Dil: <span className="text-murekkep">{p.dil ?? "—"}</span> · Pansiyon: bu kaynakta yok
+          Hazırlık: <span className="text-murekkep">{hazirlikYaz(p)}</span> · Dil: <span className="text-murekkep">{p.dil ?? "—"}</span> · Pansiyon: bilinmiyor
         </p>
       </div>
       <div className="relative z-10 flex justify-end gap-2 px-4 pt-2 pb-3">

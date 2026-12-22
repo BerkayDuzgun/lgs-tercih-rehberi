@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Arama, Hazirlik } from "@/lib/arama";
 import { baslik } from "@/lib/bicim";
@@ -27,11 +28,12 @@ function Grup({ baslik: b, children, not }: { baslik: string; children: ReactNod
 }
 const Sayi = ({ n }: { n: number | undefined }) => <span className="sayi text-[13px] opacity-70">{n ?? 0}</span>;
 
-/** Tür, dil ve ilçe sayıları seçili ildeki toplamlardır; yön sayıları yonKumesi'nden (yön süzgeci hariç tüm süzgeçler) */
+/** İlçe sayıları seçili ildeki toplamlardır; tür ve dil sayıları ilçe seçiliyse o ilçelerdekiler; yön sayıları yonKumesi'nden (yön süzgeci hariç tüm süzgeçler) */
 export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Partial<Arama>) => void; ildeki: Program[]; yonKumesi: Program[] }) {
-  const turSay = say(ildeki, (p) => p.tur), dilSay = say(ildeki, (p) => p.dil), ilceSay = say(ildeki, (p) => p.ilce);
+  const secili = d.ilce.length ? ildeki.filter((p) => d.ilce.includes(p.ilce)) : ildeki;
+  const turSay = say(secili, (p) => p.tur), dilSay = say(secili, (p) => p.dil), ilceSay = say(ildeki, (p) => p.ilce);
   const yonSay = say(yonKumesi, (p) => yon(p, d.dilim));
-  const diller = [...dilSay.keys()].filter((x): x is string => !!x).sort((a, b) => dilSay.get(b)! - dilSay.get(a)!);
+  const diller = [...new Set([...dilSay.keys(), ...d.dil])].filter((x): x is string => !!x).sort((a, b) => (dilSay.get(b) ?? 0) - (dilSay.get(a) ?? 0));
   const ilceler = [...ilceSay.keys()].sort((a, b) => a.localeCompare(b, "tr"));
   return (
     <div>
@@ -74,7 +76,8 @@ export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Pa
           <button key={k} className="secim" aria-pressed={d.hazirlik === k} onClick={() => set({ hazirlik: k })}>{ad}</button>
         ))}
       </Grup>
-      <p className="border-t border-cizgi pt-3 text-sm text-soluk">Pansiyon ve toplam kontenjan bu kaynakta yok; süzgeç olarak sunulmuyor.</p>
+      <p className="border-t border-cizgi pt-3 text-sm text-soluk">Pansiyon ve toplam kontenjan e-Okul taban listesinde yok; bu yüzden süzgeç yok.{" "}
+        <Link prefetch={false} href="/rehber/pansiyonlu-okul-nasil-bulunur/" className="inline-flex min-h-11 items-center text-cam underline underline-offset-4">Pansiyonlu okul nasıl bulunur?</Link></p>
     </div>
   );
 }
