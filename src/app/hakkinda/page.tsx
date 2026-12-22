@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
+import { tarihYaz } from "@/lib/bicim";
+import { VERI } from "@/lib/yerVerisi";
 
 export const metadata = pageMeta(
   "Hakkında – Lise Yolu",
@@ -29,6 +31,7 @@ export default function Sayfa() {
           <li><Link href="/">Lise arama</Link>: Sınavla öğrenci alan liseleri ara, taban puanlarına ve güncel boş kontenjanlarına bak.</li>
           <li><Link href="/tercihlerim/">Tercih taslağı</Link>: Merkezî yerleştirme için en fazla 10 okulluk listeni oluştur ve sırala.</li>
           <li><Link href="/karsilastir/">Karşılaştırma</Link>: Aklındaki okulları yan yana koyup farklarını gör.</li>
+          <li><Link href="/rehber/">Rehber</Link>: Tercih, puan hesabı, nakil, sınav günü ve itiraz kuralları; her bölüm kaynağıyla ve sayfa numarasıyla.</li>
         </ul>
         <p>
           Listen ve ayarların yalnızca kendi tarayıcında saklanır, bize gönderilmez. Ayrıntılar için <Link href="/gizlilik-politikasi/">gizlilik politikasına</Link> bakabilirsin.
@@ -41,6 +44,10 @@ export default function Sayfa() {
           <li>Puan hesabı için MEB 2026 Merkezî Sınav Raporu&apos;ndaki soru güçlüğü ve güvenirlik değerleri kullanılır.</li>
           <li>Tercih sayısı kuralları MEB&apos;in 2026 İlk Yerleştirme Sonuç Raporu&apos;ndan, tercih ve nakil tarihleri 2026 başvuru kılavuzundan alınmıştır.</li>
         </ul>
+        <p data-testid="guncelleme">
+          Okul verisi e-Okul&apos;dan yeniden okunarak güncellenir; düzenli bir takvim sözü vermiyoruz. Son okuma: <strong>{tarihYaz(VERI.okundu)}</strong>.
+          Bu tarih arama sayfasının başında ve her okul sayfasında da yazar. Belgelerdeki kurallar yeni yılın kılavuzu yayımlandığında gözden geçirilir.
+        </p>
 
         <AdSlot yer="icerik" />
 
@@ -53,7 +60,8 @@ export default function Sayfa() {
           <li>Veri, okunduğu günün durumunu yansıtır. Okuma sürerken bazı iller veya okullar listede eksik olabilir.</li>
         </ul>
         <p>
-          Bir hata fark edersen <Link href="/iletisim/">iletişim sayfasından</Link> bize yazabilirsin. Merak ettiklerin için <Link href="/sss/">sık sorulan sorulara</Link> da göz at.
+          Bir hata fark edersen <Link href="/iletisim/">iletişim sayfasından</Link> bize yazabilirsin. Bildirilen hatayı resmî kaynakla (e-Okul ya da
+          ilgili MEB belgesi) karşılaştırırız; kaynakla uyuşmayan bilgiyi düzeltir, kaynakta olmayan bilgiyi ise tahminle doldurmayız. Merak ettiklerin için <Link href="/sss/">sık sorulan sorulara</Link> da göz at.
         </p>
       </div>
     </main>

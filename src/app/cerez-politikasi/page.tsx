@@ -58,7 +58,8 @@ export default function Sayfa() {
               <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Reklam Ayarları</a> sayfasından
               kapatabilirsin. Üçüncü taraf satıcıların çerezlerini{" "}
               <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a> adresinden
-              devre dışı bırakabilirsin.
+              devre dışı bırakabilirsin. Google&apos;ın iş ortağı sitelerdeki verileri nasıl kullandığı{" "}
+              <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google&apos;ın bu sayfasında</a> anlatılır.
             </p>
             <p>İlk ziyaretinde çıkan bildirimde iki seçeneğin var:</p>
             <ul>
@@ -69,7 +70,7 @@ export default function Sayfa() {
             <h2>Tercihini nasıl değiştirirsin?</h2>
             <CerezTercihi />
             <p>
-              Tarayıcının ayarlarından bu sitenin verilerini silersen de bildirim yeniden çıkar. Tarayıcın üçüncü taraf çerezlerini
+              Her sayfanın altındaki “Çerez tercihini değiştir” düğmesi de bildirimi yeniden açar. Tarayıcının ayarlarından bu sitenin verilerini silersen de bildirim yeniden çıkar. Tarayıcın üçüncü taraf çerezlerini
               tamamen engellemene de izin verir.
             </p>
           </>
@@ -77,8 +78,8 @@ export default function Sayfa() {
           <>
             <h2>Reklam çerezi yok</h2>
             <p data-testid="reklam-yok">
-              Bu sitede şu anda reklam gösterilmiyor; reklam ya da izleme çerezi kullanılmıyor. Yukarıdaki zorunlu kayıtlar dışında
-              tarayıcına bir şey yazılmaz. Reklam ileride açılırsa bu sayfa güncellenir ve ilk ziyaretinde senden onay istenir.
+              Bu sürümde reklam hizmeti etkin değil; reklam ya da izleme çerezi yüklenmez. Yukarıdaki zorunlu kayıtlar dışında
+              tarayıcına bir şey yazılmaz. Reklam etkinleştirildiğinde bu sayfa güncellenir ve reklam betiği yüklenmeden önce senden onay istenir.
             </p>
           </>
         )}
@@ -86,6 +87,7 @@ export default function Sayfa() {
         <p>
           Kişisel verilerle ilgili ayrıntılar için <Link href="/gizlilik-politikasi/">gizlilik politikasına</Link> bakabilirsin.
         </p>
+        <p data-testid="son-guncelleme">Son güncelleme: 22 Aralık 2026.</p>
       </div>
     </main>
   );

@@ -8,6 +8,9 @@ export const metadata = pageMeta(
   "/iletisim/",
 );
 
+/** Sitenin herkese açık deposu: e-posta tanımlı değilken hata bildirimi buradan */
+const HATA_BILDIRIM = "https://github.com/BerkayDuzgun/lgs-tercih-rehberi/issues";
+
 export default function Sayfa() {
   return (
     <main>
@@ -18,11 +21,15 @@ export default function Sayfa() {
           Her mesajı okuyoruz.
         </p>
         {SITE.email ? (
-          <p>
+          <p data-testid="eposta">
             E-posta: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <br />Soru, öneri ve veri hatası bildirimi için bu adrese yazabilirsin.
           </p>
         ) : (
-          <p>İletişim adresi henüz tanımlanmadı. Kısa süre içinde bu sayfaya eklenecek.</p>
+          <p data-testid="hata-bildir">
+            Hata ya da öneri bildirmek için sitenin herkese açık deposunda{" "}
+            <a href={HATA_BILDIRIM} target="_blank" rel="noopener noreferrer">GitHub Issues</a> sayfasına yazabilirsin (GitHub hesabı gerekir).
+          </p>
         )}
 
         <h2>Veri hatası bildirirken</h2>
