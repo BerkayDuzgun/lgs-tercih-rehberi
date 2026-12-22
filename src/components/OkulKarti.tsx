@@ -21,19 +21,35 @@ export function YonEtiketi({ y, buyuk }: { y: Yon | null; buyuk?: boolean }) {
   );
 }
 
+const doluMesaj = `Tercih taslağın dolu (${TERCIH_SINIRI}/${TERCIH_SINIRI}). Yeni okul için önce Tercihler'den birini çıkar.`;
+/** Listeye ekle / çıkar; sınır dolunca bildir() ile söyler */
+function listeTikla(p: Program, listede: boolean, bildir: (m: string) => void) {
+  if (!listeDegistir(p.id)) bildir(doluMesaj);
+  else bildir(listede ? `${p.ad} listenden çıkarıldı.` : `${p.ad} listene eklendi.`);
+}
+
+/** Tablo satırı için yalnız simgeli ekle düğmesi (44 px) */
+export function ListeDugmesi({ p, bildir }: { p: Program; bildir: (m: string) => void }) {
+  const liste = useListe(), listede = liste.includes(p.id), dolu = !listede && liste.length >= TERCIH_SINIRI;
+  return (
+    <button className={`inline-flex size-11 items-center justify-center rounded-md border ${listede ? "border-cam bg-cam text-white" : "border-cizgi-koyu text-murekkep"} ${dolu ? "opacity-50" : ""}`} aria-pressed={listede}
+      aria-label={listede ? `${p.ad}: listede, çıkar` : dolu ? `${p.ad}: liste dolu` : `${p.ad}: listeye ekle`}
+      onClick={(e) => { e.stopPropagation(); listeTikla(p, listede, bildir); }}>
+      {listede ? <Check size={18} aria-hidden /> : <Plus size={18} aria-hidden />}
+    </button>
+  );
+}
+
 /** Listeye ekle / Kıyasla; sınır dolunca bildir() ile söyler */
 export function OkulDugmeleri({ p, bildir, buyuk }: { p: Program; bildir: (m: string) => void; buyuk?: boolean }) {
   const liste = useListe(), kiyas = useKiyas();
-  const listede = liste.includes(p.id), kiyasta = kiyas.includes(p.id);
+  const listede = liste.includes(p.id), kiyasta = kiyas.includes(p.id), dolu = !listede && liste.length >= TERCIH_SINIRI;
   const boy = buyuk ? "flex-1 whitespace-nowrap px-3" : "px-3 text-[15px]";
   return (
     <>
       <button className={`${listede ? "dugme-ana" : "dugme-sade"} ${boy}`} aria-pressed={listede}
-        onClick={() => {
-          if (!listeDegistir(p.id)) bildir(`Tercih taslağın dolu (${TERCIH_SINIRI} okul). Yeni okul için önce birini çıkar.`);
-          else bildir(listede ? `${p.ad} listenden çıkarıldı.` : `${p.ad} listene eklendi.`);
-        }}>
-        {listede ? <Check size={17} aria-hidden /> : <Plus size={17} aria-hidden />}{listede ? "Listede" : "Listeye ekle"}
+        onClick={() => listeTikla(p, listede, bildir)}>
+        {listede ? <Check size={17} aria-hidden /> : <Plus size={17} aria-hidden />}{listede ? "Listede" : dolu ? `Liste dolu (${TERCIH_SINIRI}/${TERCIH_SINIRI})` : "Listeye ekle"}
       </button>
       <button className={`dugme-sade ${boy} ${kiyasta ? "border-cam text-cam" : ""}`} aria-pressed={kiyasta}
         onClick={() => {
@@ -47,7 +63,7 @@ export function OkulDugmeleri({ p, bildir, buyuk }: { p: Program; bildir: (m: st
 }
 
 /** Sonuç kartı: ince tür şeridi, künye, üç sayı, mini yüzdelik şeridi, künye satırı ve düğmeler */
-export function OkulKarti({ p, ac, y, aday, bildir }: { p: Program; ac: () => void; y: Yon | null; aday: number | null; bildir: (m: string) => void }) {
+export function OkulKarti({ p, ac, y, aday, puan, bildir }: { p: Program; ac: () => void; y: Yon | null; aday: number | null; puan?: number | null; bildir: (m: string) => void }) {
   const dilim = okulDilimi(p);
   return (
     <li className={`giris-anim relative flex flex-col border-l-4 bg-yuzey transition-colors duration-150 hover:bg-cam-acik/40 ${TURLER[p.tur].serit}`}>
@@ -68,6 +84,9 @@ export function OkulKarti({ p, ac, y, aday, bildir }: { p: Program; ac: () => vo
           <div><dt className="etiket">≈ Dilim</dt><dd className="sayi text-lg font-semibold">{dilim == null ? "—" : yuzdeYaz(dilim)}</dd></div>
           <div><dt className="etiket">Boş yer</dt><dd className="sayi text-lg font-semibold">{p.bosKontenjan ?? "—"}</dd></div>
         </dl>
+        {puan != null && p.taban != null && (
+          <p className="mt-1.5 text-sm text-soluk" data-testid="puan-farki">Girdiğin puan ({puanYaz(puan)}) tabandan <span className="sayi font-semibold text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> puan {puan >= p.taban ? "yüksek" : "düşük"}</p>
+        )}
         <YuzdelikSeridi okul={dilim} aday={aday} kucuk className="mt-2" />
         <p className="mt-2 text-sm text-soluk">
           Hazırlık sınıfı: <span className="text-murekkep">{hazirlikYaz(p)}</span>

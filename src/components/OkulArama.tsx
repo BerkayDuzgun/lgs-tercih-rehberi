@@ -5,7 +5,8 @@ import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from
 import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, type Siralama } from "@/lib/arama";
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
-import { useYuzdelik, yaz } from "@/lib/store";
+import { usePuan, useYuzdelik, yaz } from "@/lib/store";
+import { yuzdelik } from "@/lib/hesap";
 import { bekleyenleriYaz, useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
 import { YONLER, YON_RENK, YON_SIRASI, yon, yonAciklama, type Yon } from "@/lib/yon";
 import { AdSlot } from "./AdSlot";
@@ -155,7 +156,21 @@ export function OkulArama({ okundu }: { okundu: string }) {
   const q = useDeferredValue(d.q);
   const [goster, setGoster] = useState(SAYFA);
   const [hesap, setHesap] = useState<HesapModu | null>(null);
-  const [mesaj, setMesaj] = useState("");
+  // Bildirim ekranın altında kısa süre görünür (dokunulan yerden uzaktaki satır görülmüyordu); aynı metin yeniden gelirse süre yenilenir
+  const [bildirim, setBildirim] = useState<{ m: string; n: number }>({ m: "", n: 0 });
+  const mesaj = bildirim.m;
+  /** Adresteki hatalı değerler için kalıcı uyarı (sonuçların üstünde) */
+  const [uyari, setUyari] = useState("");
+  const setMesaj = (m: string) => setBildirim((b) => ({ m, n: b.n + 1 }));
+  useEffect(() => {
+    if (!bildirim.m) return;
+    const t = setTimeout(() => setBildirim((b) => ({ ...b, m: "" })), 5000);
+    return () => clearTimeout(t);
+  }, [bildirim]);
+  // Kayıtlı puan yalnız seçili dilimle uyuşuyorsa kartta "tabandan şu kadar yüksek/düşük" olarak gösterilir
+  const kayitliPuan = usePuan();
+  const puan = kayitliPuan != null && d.dilim != null && Math.abs(yuzdelik(kayitliPuan) - d.dilim) < 0.05 ? kayitliPuan : null;
+  const sonuclaraGit = () => requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("sonuc-bolum")?.scrollIntoView({ block: "start" })));
 
   // Adreste dilim yoksa bu cihazda kayıtlı dilimi kullan; dilim değişince kaydet (tercih listesi de kullanır)
   const ilkYukleme = useRef(true);
@@ -201,14 +216,14 @@ export function OkulArama({ okundu }: { okundu: string }) {
   useEffect(() => {
     if (!veri || !hazir) return;
     if (d.il && !iller.includes(d.il)) {
-      setMesaj(`“${baslik(d.il)}” adında bir il bulunamadı; bütün Türkiye gösteriliyor.`);
+      setUyari(`“${baslik(d.il)}” adında bir il bulunamadı; bütün Türkiye gösteriliyor.`);
       set({ il: null, ilce: [] });
     } else if (d.ilce.length) {
       const olan = new Set(ildeki.map((p) => p.ilce));
       if (d.ilce.some((x) => !olan.has(x))) set({ ilce: d.ilce.filter((x) => olan.has(x)) });
     }
     if (d.ayrinti && !veri.harita.has(d.ayrinti)) {
-      setMesaj(`Bağlantıdaki okul (${d.ayrinti}) bulunamadı; kodu değişmiş ya da program kapanmış olabilir.`);
+      setUyari(`Bağlantıdaki okul (${d.ayrinti}) bulunamadı; kodu değişmiş ya da program kapanmış olabilir.`);
       set({ ayrinti: null });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -314,7 +329,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
           <AdSlot yer="yan" className="hidden xl:block" />
         </div>
 
-        <section aria-labelledby="sonuc-baslik" className="min-w-0">
+        <section id="sonuc-bolum" aria-labelledby="sonuc-baslik" className="min-w-0 scroll-mt-32">
           <div className="flex items-center justify-between gap-2 border-b-2 border-murekkep pb-2">
             <h2 id="sonuc-baslik" className="sr-only">Sonuçlar</h2>
             <div role="group" aria-label="Görünüm" className="inline-flex border border-cizgi-koyu">
@@ -332,7 +347,8 @@ export function OkulArama({ okundu }: { okundu: string }) {
               </select>
             </label>
           </div>
-          <p aria-live="polite" className="min-h-6 py-1 text-[15px] text-cam">{mesaj}</p>
+          <p aria-live="polite" data-testid="bildirim" className={mesaj ? "fixed inset-x-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom)+0.75rem)] z-30 mx-auto max-w-md rounded-md bg-murekkep px-4 py-3 text-[15px] text-white shadow-lg md:bottom-6" : "sr-only"}>{mesaj}</p>
+          <p role="status" className="min-h-2 py-1 text-[15px] text-cam empty:py-0">{uyari}</p>
           {veri && !d.il && sonuc.length > 0 && <IlDagilimi liste={sonuc} dilim={d.dilim} sec={ilSec} />}
 
           {hata ? (
@@ -348,12 +364,12 @@ export function OkulArama({ okundu }: { okundu: string }) {
           ) : (
             <>
               {d.gorunum === "tablo" ? (
-                <OkulTablosu liste={sayfa} sira={d.sira} sirala={(s) => set({ sira: s })} ac={ayrintiAc} dilim={d.dilim} />
+                <OkulTablosu liste={sayfa} sira={d.sira} sirala={(s) => set({ sira: s })} ac={ayrintiAc} dilim={d.dilim} bildir={setMesaj} />
               ) : (
                 <ul id="sonuclar" className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">
                   {sayfa.map((p, i) => (
                     <Fragment key={p.id}>
-                      <OkulKarti p={p} y={yon(p, d.dilim)} aday={d.dilim} ac={() => ayrintiAc(p)} bildir={setMesaj} />
+                      <OkulKarti p={p} y={yon(p, d.dilim)} aday={d.dilim} puan={puan} ac={() => ayrintiAc(p)} bildir={setMesaj} />
                       {listeReklami(i) && <AdSlot yer="liste" />}
                     </Fragment>
                   ))}
@@ -374,7 +390,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
       {filtreAcik && (
         <Pencere baslik="Süzgeçler" kapat={() => filtreAc(false)} alt={<>
           <button className="dugme-sade" onClick={() => { temizle(); ilSec(""); }} disabled={!fs && !d.il}>Temizle</button>
-          <button className="dugme-ana flex-1" onClick={() => filtreAc(false)}><span className="sayi">{sayiYaz(sonuc.length)}</span> sonucu göster</button>
+          <button className="dugme-ana flex-1" onClick={() => { filtreAc(false); sonuclaraGit(); }}><span className="sayi">{sayiYaz(sonuc.length)}</span> sonucu göster</button>
         </>}>
           <label className="mb-4 block">
             <span className="etiket">İl</span>

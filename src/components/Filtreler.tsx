@@ -37,6 +37,15 @@ export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Pa
   const ilceler = [...ilceSay.keys()].sort((a, b) => a.localeCompare(b, "tr"));
   return (
     <div>
+      {/* Okul türü en üstte: telefonda uzun ilçe listesinin altında kalmasın */}
+      <Grup baslik="Okul türü">
+        {TUR_SIRASI.filter((t) => turSay.has(t) || d.tur.includes(t)).map((t) => (
+          <button key={t} className="secim" aria-pressed={d.tur.includes(t)} onClick={() => set({ tur: ac(d.tur, t) })}>
+            <TurNoktasi tur={t} />{TURLER[t].kisa}<Sayi n={turSay.get(t)} />
+          </button>
+        ))}
+        <Link prefetch={false} href="/rehber/lise-turleri/" className="inline-flex min-h-11 items-center text-[15px] text-cam underline underline-offset-4">Türler neyle ayrılır?</Link>
+      </Grup>
       {d.il ? (
         <Grup baslik={`${baslik(d.il)} ilçeleri`} not={d.ilce.length ? `${d.ilce.length} ilçe seçili` : "Birden çok ilçe seçebilirsin."}>
           {ilceler.map((x) => (
@@ -57,14 +66,6 @@ export function Filtreler({ d, set, ildeki, yonKumesi }: { d: Arama; set: (p: Pa
           ))}
         </Grup>
       )}
-      <Grup baslik="Okul türü">
-        {TUR_SIRASI.filter((t) => turSay.has(t) || d.tur.includes(t)).map((t) => (
-          <button key={t} className="secim" aria-pressed={d.tur.includes(t)} onClick={() => set({ tur: ac(d.tur, t) })}>
-            <TurNoktasi tur={t} />{TURLER[t].kisa}<Sayi n={turSay.get(t)} />
-          </button>
-        ))}
-        <Link prefetch={false} href="/rehber/lise-turleri/" className="inline-flex min-h-11 items-center text-[15px] text-cam underline underline-offset-4">Türler neyle ayrılır?</Link>
-      </Grup>
       <Grup baslik="Yabancı dil">
         {diller.map((x) => (
           <button key={x} className="secim" aria-pressed={d.dil.includes(x)} onClick={() => set({ dil: ac(d.dil, x) })}>

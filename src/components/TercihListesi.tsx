@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, ArrowUp, Check, Columns3, Copy, MessageCircle, Printer, Share2, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpToLine, Check, Columns3, Copy, MessageCircle, Printer, Share2, Trash2 } from "lucide-react";
 import { GelenListe, paylasimAdresi } from "./GelenListe";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
@@ -257,18 +257,6 @@ export function TercihListesi() {
           </div>
         )}
 
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          <button type="button" className="dugme-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
-          <a className="dugme-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-          <button type="button" className="dugme-sade" onClick={kopyala}>
-            {kopyalandi ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span aria-live="polite">{kopyalandi ? "Kopyalandı" : "Kopyala"}</span>
-          </button>
-          {paylasabilir && <button type="button" className="dugme-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>}
-          <button type="button" className="dugme-sade" onClick={() => { if (window.confirm("Taslaktaki bütün okullar silinsin mi?")) { setOnceki(liste); yaz("liste", []); } }}><Trash2 size={18} aria-hidden />Temizle</button>
-        </div>
-        <p className="mt-2 text-sm text-soluk" data-testid="coklu-ogrenci">Birden çok öğrenci için: listeyi Kopyala ya da Paylaş ile bağlantı olarak kaydet, sonra Temizle.</p>
-        <p aria-live="polite" data-testid="paylas-mesaj" className="text-[15px] text-cam empty:hidden">{paylasMesaj}</p>
-        {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 
         {hata && <p role="alert" className="mt-4 border-l border-terra-koyu pl-4">Okul bilgileri yüklenemedi; sayfayı yenile. Taslağın silinmedi.</p>}
         {bozuk && <p role="status" data-testid="bozuk-kayit" className="mt-4 border-l border-terra-koyu pl-4">Bu cihazdaki tercih kaydı okunamadı (eski sürümden kalmış ya da bozulmuş). Boş taslakla başlıyoruz; okul ekleyince yeni kayıt oluşur.</p>}
@@ -305,6 +293,7 @@ export function TercihListesi() {
                   </div>
                 </div>
                 <div className="flex items-center justify-end gap-1 border-t border-cizgi px-1 py-1">
+                  {i > 1 && <button type="button" className="dugme px-0" onClick={() => tasi(i, 0)} aria-label={`${i + 1}. tercihi en üste taşı`} title="En üste taşı"><ArrowUpToLine size={20} /></button>}
                   <button type="button" className="dugme px-0" disabled={i === 0} onClick={() => tasi(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} /></button>
                   <button type="button" className="dugme px-0" disabled={i === liste.length - 1} onClick={() => tasi(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} /></button>
                   <button type="button" className="secim disabled:opacity-45" aria-pressed={kiyas.includes(id)}
@@ -319,6 +308,20 @@ export function TercihListesi() {
         </ol>
 
         {kiyas.length >= 2 && <p className="mt-4"><Link className="dugme-sade" href="/karsilastir/"><Columns3 size={18} aria-hidden /><span className="sayi">{kiyas.length}</span> okulu karşılaştır</Link></p>}
+
+        {/* Paylaşım ve temizleme listenin altında: sayfa açılınca önce liste görünsün */}
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <button type="button" className="dugme-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />Yazdır / PDF</button>
+          <a className="dugme-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+          <button type="button" className="dugme-sade" onClick={kopyala}>
+            {kopyalandi ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span aria-live="polite">{kopyalandi ? "Kopyalandı" : "Kopyala"}</span>
+          </button>
+          {paylasabilir && <button type="button" className="dugme-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>}
+          <button type="button" className="dugme-sade" onClick={() => { if (window.confirm("Taslaktaki bütün okullar silinsin mi?")) { setOnceki(liste); yaz("liste", []); } }}><Trash2 size={18} aria-hidden />Temizle</button>
+        </div>
+        <p className="mt-2 text-sm text-soluk" data-testid="coklu-ogrenci">Birden çok öğrenci için: listeyi Kopyala ya da Paylaş ile bağlantı olarak kaydet, sonra Temizle.</p>
+        <p aria-live="polite" data-testid="paylas-mesaj" className="text-[15px] text-cam empty:hidden">{paylasMesaj}</p>
+        {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 
         <section aria-labelledby="not-baslik" className="mt-8 border-t border-cizgi pt-4 text-[15px] text-soluk">
           <h2 id="not-baslik" className="etiket">Bilmen gerekenler</h2>
