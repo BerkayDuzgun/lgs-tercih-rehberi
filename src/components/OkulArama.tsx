@@ -230,7 +230,7 @@ export function OkulArama() {
             )}
             <p className={`col-span-2 text-sm text-white/85 md:self-center ${d.il ? "md:col-span-3 xl:col-span-1" : "md:col-span-1"}`}>
               <span className="hidden sm:inline">Dilimini bilmiyor musun? </span>
-              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("net")}>Netlerden hesapla</button>
+              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("netler")}>Netlerden hesapla</button>
               <span aria-hidden> · </span>
               <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("puan")}>Puandan çevir</button>
             </p>

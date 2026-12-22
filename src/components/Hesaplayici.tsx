@@ -89,10 +89,10 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
           </div>
         )}
       </div>
-      {mod === "net" && (
+      {mod !== "puan" && (
         <p className="mt-3 text-[15px]">
           <Link className="inline-flex min-h-11 items-center font-medium text-cam underline decoration-cizgi-koyu underline-offset-4 hover:decoration-cam" data-testid="ayrintili-hesap"
-            href={bosMu(c) ? "/hesapla/" : `/hesapla/?n=${cevapKodla(c)}`}>Ayrıntılı hesap, hedef okul ve deneme takibi →</Link>
+            href={mod === "netler" || bosMu(c) ? "/hesapla/" : `/hesapla/?n=${cevapKodla(c)}`}>Ayrıntılı hesap, hedef okul ve deneme takibi →</Link>
         </p>
       )}
       <p className="mt-4 text-sm text-soluk">Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir; dilim, Altınordu İlçe MEM&apos;in 2026 puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
