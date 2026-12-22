@@ -40,7 +40,7 @@ def main() -> int:
         o = json.loads(satir)
         m = re.fullmatch(r"(.+?) / (.+) \((\d+)\) / .+", o["okul"])
         assert m and m[3] == o["kod"], o["okul"]
-        ilce, ad = m[1].strip(), m[2].strip()
+        ilce, ad = (re.sub(r"\s+", " ", x).strip() for x in (m[1], m[2]))  # e-Okul adlarında çift boşluk olabiliyor
         for s in o["satir"]:
             okul_turu = s["Okul Türü"].strip()
             alan = (s.get("Alan") or "").strip() or None

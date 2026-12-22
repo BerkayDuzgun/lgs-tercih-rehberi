@@ -70,6 +70,8 @@ if ham_yol.exists():
             kayip.append(x["id"])
     kontrol(not eksik, f"her program ham e-Okul satırıyla eşleşiyor {eksik[:5]}")
     kontrol(not kayip, f"hamda 9. sınıf tabanı olan hazırlıksız programların tabanı kaybolmamış {kayip[:5]}")
+kotu = [x["id"] for x in p for a in ("ad", "il", "ilce", "turAdi", "alan", "dil") if x[a] and (x[a] != x[a].strip() or "  " in x[a])]
+kontrol(not kotu, f"metin alanlarında çift/baş/son boşluk yok {kotu[:5]}")
 metin = json.dumps(p, ensure_ascii=False)
 kontrol(not re.search("\ufffd|Ã.|Ä.|Å.", metin) and all(c in metin for c in "ğüşıİöç"), "Türkçe karakterler sağlam")
 
