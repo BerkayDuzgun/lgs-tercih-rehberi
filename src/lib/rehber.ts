@@ -4,6 +4,9 @@
  * Yeni yılda o yılın belgeleriyle yeniden gözden geçirilmeli.
  */
 
+import { tarihYaz } from "./bicim";
+import { VERI } from "./yerVerisi";
+
 /** Belgeler: ad ve yayım zamanı */
 export const BELGE = {
   kilavuz: "MEB, Sınavla Öğrenci Alacak Ortaöğretim Kurumlarına İlişkin Merkezî Sınav Başvuru ve Uygulama Kılavuzu (2026)",
@@ -11,7 +14,8 @@ export const BELGE = {
   yerlestirme: "MEB ÖDSGM, 2026 LGS Kapsamında İlk Yerleştirme Sonuç Raporu (Ağustos 2026)",
   kocaeli: "Kocaeli İl Millî Eğitim Müdürlüğü, 2026 LGS Tercih Rehberi (2026)",
   altinordu: "Altınordu İlçe Millî Eğitim Müdürlüğü, 2026 LGS Planlama Defteri (2026)",
-  eokul: "MEB e-Okul, Ortaöğretim Kurumları Taban Puan Bilgileri",
+  /** Belge değil, canlı sorgu ekranı: okuma tarihi veriden */
+  eokul: `MEB e-Okul, Ortaöğretim Kurumları Taban Puan Bilgileri sorgu ekranı (belge değil, canlı sayfa; son okuma ${tarihYaz(VERI.okundu)})`,
 } as const;
 
 /** Metin parçası: düz metin ya da [bağlantı metni, iç yol] */
@@ -46,7 +50,7 @@ export const REHBER: RehberSayfasi[] = [
           ["Merkezî sınavla öğrenci alan okullar: en fazla 10 okul. Yerleştirme LGS puanı üstünlüğüne ve tercih sırasına göre yapılır."],
           ["Pansiyonlu okullar: en fazla 5 okul."],
         ],
-        kaynak: `${BELGE.yerlestirme}, s. 7; ${BELGE.kocaeli}, s. 4 ve s. 16; ${BELGE.altinordu}, s. 10-11`,
+        kaynak: `${BELGE.yerlestirme}, s. 8; ${BELGE.kocaeli}, s. 4 ve s. 16; ${BELGE.altinordu}, s. 10-11`,
       },
       {
         baslik: "Önce yerel tercih: zorunlu",
@@ -113,7 +117,7 @@ export const REHBER: RehberSayfasi[] = [
       {
         baslik: "Muafiyet varsa",
         metin: [["Din kültürü ve ahlak bilgisi ya da yabancı dil dersinden muaf olan öğrencinin o dersten puanı, diğer derslerindeki başarısı oranında hesaplanır: diğer derslerin ağırlıklı puan toplamı, o derslerden alınabilecek en yüksek toplama bölünür ve muaf olunan dersten alınabilecek en yüksek puanla çarpılır."]],
-        kaynak: `${BELGE.kilavuz}, md. 11(f), s. 13 ve md. 11.3, s. 14`,
+        kaynak: `${BELGE.kilavuz}, md. 11(f), s. 13 ve md. 11.3, s. 15`,
       },
       {
         baslik: "Sınavın düzeni ve 2026 sayıları",
@@ -123,7 +127,7 @@ export const REHBER: RehberSayfasi[] = [
       {
         baslik: "Hesaplayıcımız neden yaklaşık?",
         metin: [["Standart puan için her dersin o yılki ortalaması ve standart sapması gerekir; MEB bunları yayımlamıyor. ", ["Puan hesaplayıcımız", "/hesapla/"], " bu değerleri 2026 sınav raporundaki soru güçlüğü ve güvenirlik değerlerinden kestirir. Resmî puanın MEB'in açıkladığı sonuç belgesindeki puandır."]],
-        kaynak: `${BELGE.sinavRaporu}, Tablo 7 ve Tablo 8`,
+        kaynak: `${BELGE.sinavRaporu}, Tablo 8 (madde güçlüğü ve güvenirlik), s. 15`,
       },
     ],
     ilgili: [["Netlerinden puanını hesapla", "/hesapla/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"]],
@@ -137,18 +141,24 @@ export const REHBER: RehberSayfasi[] = [
     bolumler: [
       {
         baslik: "Yüzdelik dilim ne gösterir?",
-        metin: [["Yüzdelik dilim, öğrencinin sınava girenler arasındaki konumunu gösterir. %3'lük dilimde olmak, en yüksek puanlı %3'lük grubun içinde olmak demektir; sayı küçüldükçe sıra iyileşir. 2026'da sınava 994.358 öğrenci katıldı; buna göre %1'lik dilim yaklaşık 9.940 öğrenciye karşılık gelir."]],
-        kaynak: `${BELGE.kocaeli}, s. 2; öğrenci sayısı: ${BELGE.sinavRaporu}, Tablo 2`,
+        metin: [["Yüzdelik dilim, öğrencinin sınava girenler arasındaki konumunu gösterir. 2026'da sınava 994.358 öğrenci katıldı."], ["Sitenin açıklaması: %3'lük dilimde olmak, en yüksek puanlı %3'lük grubun içinde olmak demektir; sayı küçüldükçe sıra iyileşir. 994.358 öğrencide %1'lik dilim yaklaşık 9.940 öğrenciye karşılık gelir."]],
+        kaynak: `Tanım: ${BELGE.kocaeli}, s. 2; öğrenci sayısı: ${BELGE.sinavRaporu}, Tablo 2. Açıklama ve hesap sitenin`,
       },
       {
         baslik: "Neden puandan daha sağlıklı?",
-        metin: [["Puan, o yılki sınavın zorluğuna göre değişir; aynı başarı başka bir yıl farklı puan edebilir. Yüzdelik dilim ise öğrencinin sıradaki yerini gösterdiği için önceki yıl okul verileriyle kıyaslamada daha sağlıklı bir göstergedir. Yine de tercih yoğunluğu, kontenjanlar ve tercih sıraları sonuçları değiştirebilir; geçmiş yıl dilimleri yerleşme garantisi vermez."]],
-        kaynak: `${BELGE.kocaeli}, s. 1, s. 2, s. 5 ve s. 15`,
+        metin: [["Yüzdelik dilim öğrencinin sınava girenler arasındaki konumunu gösterdiği için önceki yıl okul verileriyle kıyaslamada daha sağlıklı bir göstergedir. Yine de tercih yoğunluğu, kontenjanlar ve tercih sıraları sonuçları değiştirebilir; geçmiş yıl verileri yerleşme garantisi vermez."], ["Sitenin açıklaması: puan her yıl o yılki sınava göre standartlaştırılır (", ["puan hesabı", "/rehber/lgs-puani-nasil-hesaplanir/"], "), bu yüzden aynı puan başka bir yılda başka bir sıraya karşılık gelebilir."]],
+        kaynak: `${BELGE.kocaeli}, s. 1, s. 2, s. 5 ve s. 15; açıklama sitenin`,
       },
       {
         baslik: "Sitedeki dilim nasıl hesaplanıyor?",
-        metin: [["e-Okul'un taban puan sayfasında yüzdelik dilim yok. Bu yüzden her okulun ve senin diliminin karşılığını puandan hesaplıyoruz; 2026 puan–yüzdelik noktaları ilçe millî eğitim müdürlüğünün planlama defterinden ve MEB sınav raporundan alındı. Noktalar arasındaki değerler ara değerle bulunduğu için sitede dilimin yanında hep “yaklaşık” yazar. Puanını biliyorsan ", ["hesaplayıcıda dilimini bulabilirsin", "/hesapla/"], "."]],
-        kaynak: `${BELGE.altinordu}, s. 12; ${BELGE.sinavRaporu}`,
+        metin: [["e-Okul'un taban puan sayfasında yüzdelik dilim yok ve MEB ülke geneli puan–yüzdelik tablosu yayımlamıyor. Bu yüzden dilimi puandan, sitenin kendi yaklaşık yöntemiyle hesaplıyoruz:"]],
+        liste: [
+          ["Altınordu İlçe MEM defterindeki (bölüm d, “Ortaöğretime Yerleştirme Yüzdelik Dilimleri ve Taban Puanları”, s. 12) Ordu okullarının 2026 taban puanı ve taban yüzdelik dilimi çiftlerini, ülke geneli puan–yüzdelik eğrisinin noktaları olarak kullanıyoruz."],
+          ["500 puan ucunu MEB sınav raporundan türetiyoruz: 994.358 öğrenciden 452'si tam puan aldı, yani yaklaşık %0,045 (bölüm 2.4 ve Tablo 2)."],
+          ["100 puanın %100'e karşılık geldiği uç noktası bizim varsayımımızdır."],
+          ["Noktaların arasındaki değerler ara değerle bulunur. Bu yüzden sitede dilimin yanında hep “yaklaşık” yazar; resmî dilim MEB'in sonuç belgesindekidir. Puanını biliyorsan ", ["hesaplayıcıda dilimini bulabilirsin", "/hesapla/"], "."],
+        ],
+        kaynak: `Yöntem sitenin; noktalar: ${BELGE.altinordu}, bölüm d, s. 12 ve ${BELGE.sinavRaporu}, bölüm 2.4 ve Tablo 2`,
       },
     ],
     ilgili: [["Dilimine göre liseleri ara", "/"], ["LGS puanı nasıl hesaplanır?", "/rehber/lgs-puani-nasil-hesaplanir/"], ["İllere göre taban puanları", "/il/"]],
@@ -173,8 +183,8 @@ export const REHBER: RehberSayfasi[] = [
       },
       {
         baslik: "Hiçbir yere yerleşemeyenler",
-        metin: [["Nakillerden sonra hiçbir okula yerleşemeyen öğrenciler için boş kalan kontenjanlara il/ilçe öğrenci yerleştirme ve nakil komisyonlarınca yerleştirme yapılır. İlk yerleştirme raporundaki 2026 takviminde başvurular 17-26 Ağustos'ta alındı, yerleştirmeler 28 Ağustos'ta tamamlandı."]],
-        kaynak: `${BELGE.yerlestirme}, Şekil 1`,
+        metin: [["Nakillerden sonra hiçbir okula yerleşemeyen öğrenciler için boş kalan kontenjanlara il/ilçe öğrenci yerleştirme ve nakil komisyonlarınca yerleştirme yapılır. Bu tarihler belgelerde farklı geçiyor: MEB'in 2026 başvuru kılavuzundaki takvimde başvurular 17-21 Ağustos, tamamlanma 24 Ağustos; daha sonra yayımlanan Ağustos 2026 tarihli ilk yerleştirme raporunda ve Kocaeli İl MEM rehberinde başvurular 17-26 Ağustos, tamamlanma 28 Ağustos. Daha yeni olan rapordaki tarihlerdir."]],
+        kaynak: `${BELGE.kilavuz}, takvim, s. 19; ${BELGE.yerlestirme}, Şekil 1, s. 7; ${BELGE.kocaeli}, s. 3`,
       },
       {
         baslik: "e-Okul'daki boş kontenjan ne demek?",

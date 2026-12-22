@@ -26,7 +26,7 @@ const SORULAR: [string, string, string?][] = [
   ["Sitedeki yüzdelik dilim neden “yaklaşık” yazıyor?",
     "MEB, okulların taban yüzdelik dilimini bu verinin alındığı e-Okul sayfasında yayımlamıyor. Bu yüzden yüzdeliği puandan biz hesaplıyoruz. Hesapta kullandığımız 2026 puan dağılımı eğrisi Altınordu İlçe MEM LGS Planlama Defteri ile MEB 2026 Merkezî Sınav Raporu'na dayanıyor. Eğrinin noktaları arasında kalan değerler ara değerle bulunduğu için sonuç küçük sapmalar gösterebilir. Okulları karşılaştırırken puanı esas al.", "Altınordu İlçe MEM LGS Planlama Defteri, s. 12; MEB 2026 Merkezî Sınav Raporu"],
   ["Puan hesaplayıcının verdiği puan kesin mi?",
-    "Hayır, yaklaşıktır. MEB, puan hesabında kullanılan standart sapmaları yayımlamıyor. Biz bunları 2026 sınav raporundaki soru güçlüğü ve güvenirlik değerlerinden kestiriyoruz. Sonuç, gerçek puanına yakın bir tahmin verir. Resmî puanın her zaman MEB'in açıkladığı sonuç belgesindeki puandır.", "MEB 2026 Merkezî Sınav Raporu, Tablo 7 ve Tablo 8"],
+    "Hayır, yaklaşıktır. MEB, puan hesabında kullanılan standart sapmaları yayımlamıyor. Biz bunları 2026 sınav raporundaki soru güçlüğü ve güvenirlik değerlerinden kestiriyoruz. Sonuç, gerçek puanına yakın bir tahmin verir. Resmî puanın her zaman MEB'in açıkladığı sonuç belgesindeki puandır.", "MEB 2026 Merkezî Sınav Raporu, Tablo 8, s. 15"],
   ["“Boş kontenjan” toplam kontenjan mı?",
     "Hayır. Sitede gördüğün sayı, e-Okul'da o an görünen güncel boş kontenjandır. Yerleştirme ve nakillerden sonra okulda kalan boş yer sayısını gösterir, okulun toplam kontenjanını göstermez. Toplam kontenjan bu kaynakta yok; onu MEB'in tercih dönemindeki duyurularından takip et.", EOKUL],
   ["Taban puan neden değişiyor, bazı okullarda neden çizgi var?",
