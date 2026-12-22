@@ -1,4 +1,5 @@
 import { SayfaBandi } from "@/components/Kabuk";
+import { TabloSuzgeci } from "@/components/TabloSuzgeci";
 import { Ld, kirinti } from "@/components/Ld";
 import { puanYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { SITE, pageMeta } from "@/lib/site";
@@ -6,6 +7,11 @@ import { ILLER, VERI, ilYolu } from "@/lib/yerVerisi";
 
 const ACIKLAMA = "81 ilde merkezî sınavla öğrenci alan liselerin e-Okul'daki güncel LGS taban puanları, yaklaşık yüzdelik dilimleri ve boş kontenjanları.";
 export const metadata = pageMeta("İllere göre LGS taban puanları 2026 – Lise Yolu", ACIKLAMA, "/il/");
+
+/** Harf dizini: her harfin ilk ili çapa alır */
+const ILK = new Map<string, string>();
+for (const il of ILLER) { const h = il.ad.charAt(0).toLocaleUpperCase("tr"); if (![...ILK.values()].includes(`harf-${h}`)) ILK.set(il.slug, `harf-${h}`); }
+const HARFLER = [...ILK.values()].map((x) => x.slice(5));
 
 export default function Sayfa() {
   return (
@@ -20,11 +26,17 @@ export default function Sayfa() {
       <SayfaBandi genislik="max-w-4xl" etiket={`e-Okul verisi · ${tarihYaz(VERI.okundu)}`} baslik="İllere göre LGS taban puanları 2026" />
       <div className="mx-auto max-w-4xl px-4 pt-6 pb-10">
         <p className="max-w-2xl">Türkiye genelinde {ILLER.length} ilde {sayiYaz(VERI.programlar.length)} sınavlı lise programı var. İlini seç; okulların e-Okul&apos;daki güncel tabanını, yaklaşık yüzdelik dilimini ve boş yerini gör.</p>
+        <TabloSuzgeci hedef="iller" etiket="İl ara" ornek="ör. Eskişehir" />
+        <nav aria-label="Harf dizini" className="mt-2">
+          <ul className="flex flex-wrap gap-1">
+            {HARFLER.map((h) => <li key={h}><a className="inline-flex size-11 items-center justify-center rounded-md border border-cizgi font-medium text-cam hover:border-cam" href={`#harf-${h}`}>{h}</a></li>)}
+          </ul>
+        </nav>
         <div className="yer-kaydir"><table className="yer-tablo mt-6" data-testid="iller">
           <thead><tr><th scope="col">İl</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
           <tbody>{ILLER.map((il) => {
             const d = il.programlar.filter((p) => p.taban != null);
-            return <tr key={il.slug}><th scope="row"><a href={SITE.base + ilYolu(il)}>{il.ad}</a></th><td>{il.programlar.length}</td><td>{puanYaz(d[0]?.taban)}</td><td>{puanYaz(d.at(-1)?.taban)}</td></tr>;
+            return <tr key={il.slug} data-ad={il.ad} id={ILK.get(il.slug)} className="scroll-mt-4"><th scope="row"><a href={SITE.base + ilYolu(il)}>{il.ad}</a></th><td>{il.programlar.length}</td><td>{puanYaz(d[0]?.taban)}</td><td>{puanYaz(d.at(-1)?.taban)}</td></tr>;
           })}</tbody>
         </table></div>
         <p className="mt-3 text-sm text-soluk">Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir.</p>

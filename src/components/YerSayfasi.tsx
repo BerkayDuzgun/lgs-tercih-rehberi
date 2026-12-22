@@ -9,6 +9,8 @@ import { TURLER, type OkulTuru, type Program } from "@/lib/okul";
 import { SITE } from "@/lib/site";
 import { ILLER, SATIR_SINIRI, VERI, ilYolu, ilceAdi, ilceYolu, programOkulYolu, type Il, type Ilce } from "@/lib/yerVerisi";
 
+/** Bu sayıdan az programı olan ilde başka illere ve pansiyona yönlendiren bölüm çıkar */
+const AZ_PROGRAM = 10;
 const okulSayisi = (l: Program[]) => new Set(l.map((p) => p.kod)).size;
 /** Program listesi taban sırasındadır: ilk ve son dolu taban */
 const uclar = (l: Program[]) => { const d = l.filter((p) => p.taban != null); return { ust: d[0], alt: d.at(-1) }; };
@@ -88,6 +90,17 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
               })}</tbody>
             </table></div>
           </>
+        )}
+        {!ilce && l.length < AZ_PROGRAM && (
+          <section className="mt-10 max-w-2xl" data-testid="az-okul">
+            <h2 className="text-xl font-semibold">{il.ad} dışındaki seçenekler</h2>
+            <p className="mt-2">{il.ad} ilinde merkezî sınavla öğrenci alan {sayiYaz(o.okul)} okul var. Merkezî yerleştirmede Türkiye&apos;nin her yerindeki sınavla öğrenci alan okulları tercih edebilirsin. Pansiyonlu okullar ayrı bir ekrandan, en fazla 5 okul olarak tercih edilir.</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              <li><Link prefetch={false} className="secim" href="/rehber/pansiyonlu-okul-nasil-bulunur/">Pansiyonlu okul nasıl bulunur?</Link></li>
+              <li><Link prefetch={false} className="secim" href="/rehber/lgs-tercih-nasil-yapilir/#kac-tercih-hakkin-var">Kaç tercih hakkın var?</Link></li>
+              <li><Link prefetch={false} className="secim" href="/">Bütün Türkiye&apos;de dilimine göre ara</Link></li>
+            </ul>
+          </section>
         )}
         {ilce && digerIlceler.length > 0 && <Baglantilar baslik={`${il.ad} ilinin diğer ilçeleri`} liste={digerIlceler.map((x) => [x.ad, ilceYolu(il, x)])} />}
         {!ilce && <Baglantilar baslik="Diğer iller" liste={[...komsu.map((x): [string, string] => [x.ad, ilYolu(x)]), ["Bütün iller", "/il/"]]} />}
