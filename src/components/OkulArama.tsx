@@ -347,7 +347,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
               </select>
             </label>
           </div>
-          <p aria-live="polite" data-testid="bildirim" className={mesaj ? "fixed inset-x-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom)+0.75rem)] z-30 mx-auto max-w-md rounded-md bg-murekkep px-4 py-3 text-[15px] text-white shadow-lg md:bottom-6" : "sr-only"}>{mesaj}</p>
+          <p aria-live="polite" data-testid="bildirim" className={mesaj ? "pointer-events-none fixed inset-x-4 bottom-[calc(4.25rem+env(safe-area-inset-bottom)+0.75rem)] z-30 mx-auto max-w-md rounded-md bg-murekkep px-4 py-3 text-[15px] text-white shadow-lg md:bottom-6" : "sr-only"}>{mesaj}</p>
           <p role="status" className="min-h-2 py-1 text-[15px] text-cam empty:py-0">{uyari}</p>
           {veri && !d.il && sonuc.length > 0 && <IlDagilimi liste={sonuc} dilim={d.dilim} sec={ilSec} />}
 
@@ -383,6 +383,8 @@ export function OkulArama({ okundu }: { okundu: string }) {
               <AdSlot yer="sonuc" />
             </>
           )}
+          {/* Bildirim açıkken son satırlar bildirimin üstüne kaydırılabilsin */}
+          {mesaj && <div aria-hidden="true" className="h-24 md:h-20" />}
           {veri && <p className="mt-6 text-sm text-soluk">Kaynak: {veri.d.kaynak}. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır, toplam kontenjan değildir. Dilimler tabandan yaklaşık hesaplanır. Pansiyon bilgisi bu kaynakta yok. Listede yalnız merkezî sınavla öğrenci alan okullar var; yerel yerleştirmeyle (adrese göre) öğrenci alan okullar burada çıkmaz: <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">farkı nedir?</Link>{!veri.d.tamam && " Veri okuması sürüyor; bazı okullar eksik olabilir."}</p>}
         </section>
       </div>

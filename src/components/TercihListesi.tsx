@@ -10,7 +10,7 @@ import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useBoz
 import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, yonAciklama, type Yon } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
-import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
+import { BOS_YOK, okulAlt, useOkulVerisi, yer } from "./okulYardim";
 
 const yuvarla = (n: number) => Math.round(n * 100) / 100;
 const bos = () => () => {};
@@ -282,7 +282,7 @@ export function TercihListesi() {
                       <dl className="mt-2 grid grid-cols-3 gap-x-2 text-[15px]">
                         <div className="min-w-0"><dt className="etiket">Taban</dt><dd className="sayi">{puanYaz(p.taban)}</dd></div>
                         <div className="min-w-0"><dt className="etiket">Dilim</dt><dd className="sayi">{p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`}</dd></div>
-                        <div className="min-w-0"><dt className="etiket"><abbr title="Güncel boş kontenjan" className="no-underline">Boş yer</abbr></dt><dd className="sayi">{sayiYaz(p.bosKontenjan)}</dd></div>
+                        <div className="min-w-0"><dt className="etiket"><abbr title="Güncel boş kontenjan" className="no-underline">Boş yer</abbr></dt><dd className="sayi">{sayiYaz(p.bosKontenjan)}{p.bosKontenjan === 0 && <span className="block text-xs leading-tight text-soluk">{BOS_YOK}</span>}</dd></div>
                       </dl>
                       {puan != null && p.taban != null && (
                         <p className="mt-1 text-sm text-soluk">Kayıtlı puanın tabandan ≈ <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}{puan < p.taban && y === "hedef" ? ": Hedef, yani ulaşılabilir ama garanti değil." : puan < p.taban && y === "iddiali" ? ": iddialı bir tercih." : ""}</p>

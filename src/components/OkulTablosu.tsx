@@ -4,7 +4,7 @@ import { baslik, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { okulDilimi, yon } from "@/lib/yon";
 import { ListeDugmesi, TurNoktasi, YonEtiketi } from "./OkulKarti";
-import { alanYaz } from "./okulYardim";
+import { BOS_YOK, alanYaz } from "./okulYardim";
 
 /** genis: yalnız sm ve üstünde ayrı sütun. ikiz: sıralaması başka sütunla aynı (Dilim = Taban tersi); ok yalnız asıl sütunda görünür */
 type Sutun = { ad: string; artan: Siralama; azalan: Siralama; ilk: Siralama; sag?: boolean; genis?: boolean; orta?: boolean; ikiz?: boolean };
@@ -57,10 +57,12 @@ export function OkulTablosu({ liste, sira, sirala, ac, dilim, bildir }: {
                 <td className="hidden px-3 py-2 text-soluk xl:table-cell">{baslik(p.ilce)} / {baslik(p.il)}</td>
                 <td className="sayi px-3 py-2 text-right align-top font-semibold sm:align-middle">{puanYaz(p.taban)}
                   {od != null && <span className="block text-sm font-normal text-soluk sm:hidden">≈ {yuzdeYaz(od)}</span>}
-                  <span className="block text-sm font-normal whitespace-nowrap text-soluk sm:hidden">boş yer {p.bosKontenjan ?? "—"}</span>
+                  {p.bosKontenjan === 0
+                    ? <span className="block text-sm leading-tight font-normal text-soluk sm:hidden">{BOS_YOK}</span>
+                    : <span className="block text-sm font-normal whitespace-nowrap text-soluk sm:hidden">boş yer {p.bosKontenjan ?? "—"}</span>}
                 </td>
                 <td className="sayi hidden px-3 py-2 text-right sm:table-cell">{od == null ? "—" : yuzdeYaz(od)}</td>
-                <td className="sayi hidden px-3 py-2 text-right sm:table-cell">{p.bosKontenjan ?? "—"}</td>
+                <td className="sayi hidden px-3 py-2 text-right sm:table-cell">{p.bosKontenjan ?? "—"}{p.bosKontenjan === 0 && <span className="block text-xs font-normal text-soluk">şu an yok</span>}</td>
                 {dilim != null && <td className="hidden px-2 py-2 lg:table-cell"><YonEtiketi y={yon(p, dilim)} /></td>}
                 <td className="px-1 py-2 text-center align-top sm:align-middle"><ListeDugmesi p={p} bildir={bildir} /></td>
               </tr>

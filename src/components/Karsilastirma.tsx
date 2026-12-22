@@ -1,12 +1,12 @@
 "use client";
 import { Check, Plus, X } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { baslik, puanYaz, sayiYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik } from "@/lib/store";
 import { okulDilimi, yon } from "@/lib/yon";
-import { alanYaz, useOkulVerisi } from "./okulYardim";
+import { alanYaz, bosYerYaz, useOkulVerisi } from "./okulYardim";
 import { YonEtiketi } from "./OkulKarti";
 
 type Satir = { ad: string; deger: (p: Program) => ReactNode; not?: string; enIyi?: (p: Program) => number | null; sayi?: boolean };
@@ -16,7 +16,7 @@ const SATIRLAR: Satir[] = [
   { ad: "İl / ilçe", deger: (p) => `${baslik(p.il)} / ${baslik(p.ilce)}` },
   { ad: "Taban (emsal) puan", deger: (p) => puanYaz(p.taban), sayi: true, not: "Nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir.", enIyi: (p) => p.taban },
   { ad: "Yaklaşık dilim", deger: (p) => (p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`), sayi: true, not: "Tabandan 2026 dağılımıyla hesaplanır; resmî değildir." },
-  { ad: "Güncel boş yer", deger: (p) => sayiYaz(p.bosKontenjan), sayi: true, not: "e-Okul'daki şu anki boş yer; toplam kontenjan değildir.", enIyi: (p) => p.bosKontenjan },
+  { ad: "Güncel boş yer", deger: (p) => bosYerYaz(p.bosKontenjan), sayi: true, not: "e-Okul'daki şu anki boş yer; toplam kontenjan değildir.", enIyi: (p) => p.bosKontenjan },
   { ad: "Hazırlık sınıfı", deger: (p) => (p.hazirlik ? "Var" : "Yok") },
   { ad: "Yabancı dil", deger: (p) => p.dil ?? "—" },
   { ad: "Alan", deger: (p) => alanYaz(p.alan) ?? "—" },
@@ -31,6 +31,16 @@ export function Karsilastirma() {
   const okullar = kiyas.map((id) => ({ id, p: veri?.harita.get(id) }));
   const eklenebilir = liste.filter((id) => !kiyas.includes(id)).map((id) => veri?.harita.get(id)).filter((p): p is Program => !!p);
   const sutun = kiyas.length === 3 ? "grid-cols-3" : kiyas.length === 2 ? "grid-cols-2" : "grid-cols-1";
+  // Okul kartları ekrandan çıkınca satırların üstünde okul adları yapışkan şeritte kalır (hangi sütun hangi okul)
+  const basRef = useRef<HTMLDivElement>(null);
+  const [adSeridi, setAdSeridi] = useState(false);
+  useEffect(() => {
+    const el = basRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([g]) => setAdSeridi(!!g && !g.isIntersecting && g.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [kiyas.length]);
 
   const satirlar: Satir[] = [
     ...SATIRLAR.slice(0, 4),
@@ -59,7 +69,7 @@ export function Karsilastirma() {
 
       {kiyas.length > 0 && (
         <section aria-label="Karşılaştırma tablosu" className="mt-4 border border-cizgi bg-yuzey">
-          <div className={`grid ${sutun} gap-px bg-cizgi`}>
+          <div ref={basRef} className={`grid ${sutun} gap-px bg-cizgi`}>
             {okullar.map(({ id, p }) => {
               return (
               <div key={id} className={`giris-anim flex min-w-0 flex-col border-l-4 [overflow-wrap:anywhere] bg-yuzey p-2.5 sm:p-3 md:p-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
@@ -78,6 +88,16 @@ export function Karsilastirma() {
               </div>
               );
             })}
+          </div>
+          {/* Yer kaplamaz (h-0); görünürken satırların üstüne biner. Ekran okuyucu adları zaten sütun başlarında okur. */}
+          <div className="sticky top-0 z-10 h-0" aria-hidden="true">
+            {adSeridi && (
+              <div className={`grid ${sutun} gap-px border-b border-cizgi bg-cizgi shadow-md`} data-testid="kiyas-ad-seridi">
+                {okullar.map(({ id, p }) => (
+                  <p key={id} className={`line-clamp-2 min-w-0 border-l-4 bg-yuzey px-2.5 py-1.5 text-[13px] leading-tight font-semibold break-words sm:px-3 md:px-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>{p?.ad ?? id}</p>
+                ))}
+              </div>
+            )}
           </div>
           <dl>
             {satirlar.map((s) => {

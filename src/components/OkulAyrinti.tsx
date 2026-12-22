@@ -7,7 +7,7 @@ import { okulSluglari, okulYolu } from "@/lib/okulSlug";
 import { SITE } from "@/lib/site";
 import { YONLER, okulDilimi, yon } from "@/lib/yon";
 import { OkulDugmeleri, TurNoktasi, YonEtiketi } from "./OkulKarti";
-import { alanYaz, hazirlikYaz } from "./okulYardim";
+import { alanYaz, bosYerYaz, hazirlikYaz } from "./okulYardim";
 import { Pencere } from "./Pencere";
 import { GecmisTaban } from "./GecmisTaban";
 import { YuzdelikSeridi } from "./YuzdelikSeridi";
@@ -129,7 +129,7 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
         <dl className="mt-4 grid grid-cols-3 divide-x divide-cizgi rounded-lg border border-cizgi">
           <Kutu ad="Taban" deger={puanYaz(p.taban)} />
           <Kutu ad="≈ Dilim" deger={od == null ? "—" : yuzdeYaz(od)} />
-          <Kutu ad="Güncel boş yer" deger={p.bosKontenjan == null ? "—" : sayiYaz(p.bosKontenjan)} not="toplam kontenjan değil" />
+          <Kutu ad="Güncel boş yer" deger={bosYerYaz(p.bosKontenjan)} not="toplam kontenjan değil" />
         </dl>
         <p className="mt-2 text-sm text-soluk">
           Taban, e-Okul emsal puanıdır ve nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir. ≈ Dilim tabandan 2026 puan dağılımıyla hesaplanır, resmî değildir.

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, startTransition } from "react";
 import { alanYaz } from "@/lib/alan";
+import { sayiYaz } from "@/lib/bicim";
 import { TURLER, baslik, okullar, type OkulVerisi, type Program } from "@/lib/okul";
 
 /** okullar.json'u bir kez yükler; id → Program haritası */
@@ -29,3 +30,6 @@ export const hazirlikYaz = (p: Program) => (p.hazirlik ? "Var" : "Yok");
 
 export const yer = (p: Program) => `${baslik(p.ilce)} / ${baslik(p.il)}`;
 
+/** Güncel boş kontenjan; 0 "okul doldu" diye okunmasın: "şu an boş yer yok" (toplam kontenjan değil) */
+export const BOS_YOK = "şu an boş yer yok";
+export const bosYerYaz = (n: number | null | undefined) => (n === 0 ? `0 (${BOS_YOK})` : sayiYaz(n));
