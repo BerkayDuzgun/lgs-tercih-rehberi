@@ -153,7 +153,7 @@ export const REHBER: RehberSayfasi[] = [
         kaynak: `${BELGE.sinavRaporu}, Tablo 8 (madde güçlüğü ve güvenirlik), s. 15`,
       },
     ],
-    ilgili: [["Netlerinden puanını hesapla", "/hesapla/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"]],
+    ilgili: [["Netlerinden puanını hesapla", "/hesapla/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Sınav günü, sonuç ve itiraz", "/rehber/lgs-sinav-gunu-sonuc-itiraz/"]],
   },
   {
     slug: "yuzdelik-dilim-nedir",
@@ -282,11 +282,94 @@ export const REHBER: RehberSayfasi[] = [
       },
       {
         baslik: "Yetenek sınavıyla öğrenci alan okullar",
-        metin: [["Güzel sanatlar ve spor liseleri ile bazı özel program uygulayan okullar yetenek sınavıyla öğrenci alır; bunlar da bu sitede yer almaz. Bu okullardan birine kesin kaydı yapılan öğrenci diğer okul türlerini tercih edemez."]],
+        metin: [["Güzel sanatlar liseleri, spor liseleri ile musiki, hafızlık, geleneksel ve çağdaş görsel sanatlar ve spor programı ya da projesi uygulayan Anadolu imam hatip liseleri yetenek sınavı puanına göre öğrenci alır. Başvuru süreci, kontenjanlar ve sınav takvimi her yıl Bakanlığın yayımladığı kılavuzda yer alır; başvurular e-Okul üzerinden zamanında yapılmalıdır."],
+          ["Yetenek sınavında 50 ve üzeri puan alan aday başarılı sayılır. Yerleştirme puanı, yetenek sınavı puanının %70'i ile okul başarı puanının (OBP) %30'u toplanarak 100 üzerinden hesaplanır. Bu okulların başvuru, sınav, yerleştirme ve kayıt süreci, merkezî tercih ve yerleştirme başlamadan önce tamamlanır. Bu okullardan birine kesin kaydı yapılan öğrenci diğer okul türlerini tercih edemez; ancak kaydını iptal ettirirse diğer okul türleri için tercih yapabilir."]],
         kaynak: `${BELGE.altinordu}, s. 11`,
+      },
+      {
+        baslik: "Bu sitede yetenek sınavlı okullar",
+        metin: [["Güzel sanatlar ve spor liseleri e-Okul'un taban puan listesinde yer almadığı için bu sitede yok. Anadolu imam hatip liselerinin hafızlık, görsel sanatlar ve spor programları ise e-Okul listesinde olduğu için sitede görünür: görsel sanatlar ve spor programlarının hiçbirinde e-Okul'da taban puan yok; hafızlık programlarının bir kısmında var. 2026 takviminde yetenek sınavıyla öğrenci alan okulların işlemleri ve kayıtları 13-24 Temmuz arasında tamamlandı (Kocaeli İl MEM rehberinde 13-27 Temmuz). Kendi yılının tarihleri için o yılın kılavuzuna ve okulların duyurularına bak."]],
+        kaynak: `${BELGE.eokul}; ${BELGE.kilavuz}, tercih ve yerleştirme takvimi, s. 19; ${BELGE.kocaeli}, s. 3`,
       },
     ],
     ilgili: [["Liseleri türe göre ara", "/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"]],
+  },
+  {
+    slug: "lgs-sinav-gunu-sonuc-itiraz",
+    baslik: "LGS başvurusu, sınav günü, sonuç ve itiraz",
+    title: "LGS sınav günü kuralları, sonuç ve itiraz – Lise Yolu",
+    description: "LGS başvurusu, sınav giriş belgesi, sınava ne götürülür, geç kalınırsa ne olur, soru kitapçığı, sonuç ve itiraz. MEB 2026 kılavuzuna göre.",
+    ozet: "Başvurudan itiraza kadar velilerin en çok sorduğu kurallar, MEB'in 2026 kılavuzundan, her bölüm sayfa numarasıyla.",
+    bolumler: [
+      {
+        baslik: "Başvuru nasıl yapılır?",
+        metin: [["Sınava başvuru isteğe bağlıdır; 2026'da başvurular 23 Mart-10 Nisan arasında alındı. Resmî ve özel ortaokul öğrencilerinin başvurusunu veli e-Okul'dan yapar, sonra okul müdürlüğüne giderek başvuruyu onaylatır ve onay belgesinin çıktısını alır; okul müdürlüğünün onay için son günü 2026'da 13 Nisan'dı. Açık Öğretim Ortaokulu öğrencilerinin başvurusunu halk eğitimi merkezleri, yurt dışında e-Okul'a kayıtlı olmayan okulların öğrencilerininkini büyükelçilik ve başkonsolosluklar alır. Elektronik ortamdaki öğrenci bilgilerinde eksiklik, çelişki veya hata varsa ya da okul müdürlüğü başvuruyu onaylamamışsa başvuru geçersiz sayılır. İki oturum arasındaki beslenme paketi yalnızca başvuruda velisi talep eden öğrencilere verilir."]],
+        kaynak: `${BELGE.kilavuz}, md. 1, s. 3; md. 3.2-3.4, s. 4; md. 4 ve md. 5.4, s. 5`,
+      },
+      {
+        baslik: "Sınav giriş belgesi ve sınav yeri",
+        metin: [["Sınav binası, salon ve sıra numarası 2026'da 3 Haziran'da elektronik ortamda ilan edildi. Fotoğraflı sınav giriş belgesini okul müdürlüğü alır, mühürleyip onaylayarak öğrenciye teslim eder; belgeyi kaybeden öğrenciye yenisini yine okul müdürlüğü onaylayarak verir. Öğrenci, belgede yazan binada, salonda ve sırada sınava girer. Yurt dışında e-Okul'a kayıtlı olmayan okulların öğrencileri belgeyi sınava girecekleri il veya ilçe millî eğitim müdürlüğünden alıp onaylatır."]],
+        kaynak: `${BELGE.kilavuz}, md. 5.6, s. 5; md. 7.1-7.3 ve 7.6, s. 6`,
+      },
+      {
+        baslik: "Başka bir ilde sınava girmek gerekirse",
+        metin: [["Nakil, zorunlu ikamet değişikliği, mevsimlik işçilik, yurt dışından gelme veya tayin gibi mücbir sebeplerle başka bir ilde bulunan öğrencinin velisi, durumu anlatan dilekçe ve belgelerle sınava girmek istediği il veya ilçe millî eğitim müdürlüğüne başvurur (2026'da son gün 8 Haziran). Dilekçeyi Bölge Sınav Yürütme Komisyonu değerlendirir; başvurusu uygun görülen öğrenci o ilde sınava alınır."]],
+        kaynak: `${BELGE.kilavuz}, md. 7.4, s. 6`,
+      },
+      {
+        baslik: "Sınav günü: saat ve yanına alacakların",
+        metin: [["2026 sınavı 13 Haziran Cumartesi yapıldı: birinci oturum 09.30'da, ikinci oturum 11.30'da başladı. Öğrenci en geç 09.00'da sınav binasında olmalıdır. Yanında şunlar bulunmalıdır:"]],
+        liste: [["Fotoğraflı, onaylı sınav giriş belgesi"], ["Geçerlilik süresi dolmamış kimlik belgesi: nüfus cüzdanı, T.C. kimlik kartı ya da pasaport; KKTC vatandaşları için KKTC kimlik kartı, yabancı uyruklu öğrenciler için vizesi geçerli pasaport, mavi kart sahipleri için mavi kart (nüfus müdürlüğünün verdiği fotoğraflı, barkodlu-karekodlu geçici kimlik belgesi de kabul edilir)"], ["En az iki koyu siyah, yumuşak kurşun kalem, kalemtıraş ve leke bırakmayan yumuşak silgi"]],
+        kaynak: `${BELGE.kilavuz}, md. 10(a) ve 10(d), s. 10`,
+      },
+      {
+        baslik: "Kimlik veya giriş belgesi unutulursa",
+        metin: [["Geçerli kimlik belgesi ve fotoğraflı, onaylı sınav giriş belgesi yanında olmayan öğrenci sınava alınmaz."]],
+        kaynak: `${BELGE.kilavuz}, md. 10(d), s. 10`,
+      },
+      {
+        baslik: "Sınava neler götürülemez?",
+        metin: [["Kılavuzun yasak listesi uzundur; başlıcaları: çanta, cüzdan, kalemlik, cep telefonu, her türlü saat, anahtarlık, kulaklık, kolye, küpe, bilezik, yüzük, broş gibi takılar, banka ve kredi kartları, her türlü elektronik ve mekanik cihaz, her türlü plastik, metal ve cam eşya, cetvel, pergel, açıölçer, müsvedde kâğıt, kitap, defter, ders notu, yiyecek ve içecek. Bunlar sınav binasına alınmaz. Bunlardan biri sınav sırasında öğrencinin yanında bulunursa sınavı tutanakla geçersiz sayılır. Şunlar ise yanında olabilir: doktor raporuyla belirlenen cihazlar ve ilaçlar, anahtarlıksız basit anahtar, ulaşım kartı, kâğıt para, alyans, bandajı çıkarılmış şeffaf pet şişede su, şeffaf numaralı gözlük ve basit pirsing. Tip 1 diyabet hastası öğrenciler kutu meyve suyu ya da paketli karbonhidratlı yiyecek ve kan şekeri ölçüm cihazı bulundurabilir."]],
+        kaynak: `${BELGE.kilavuz}, md. 10(e), s. 10-11; md. 8.7(b), s. 9`,
+      },
+      {
+        baslik: "Geç kalırsa ya da bir oturumu kaçırırsa",
+        metin: [["Sınavın ilk 15 dakikası içinde binaya gelen ve bina sınav komisyonunca uygun görülen öğrenci sınava alınır ama ek süre verilmez; 15 dakikadan sonra gelen öğrenci sınava alınmaz. Sınavın ilk 30 ve son 15 dakikasında salondan çıkılamaz. Oturumlardan herhangi birine katılmayan ya da bir oturumda sınavı iptal edilen öğrenci için puan hesaplanmaz."]],
+        kaynak: `${BELGE.kilavuz}, md. 10(f), s. 11; md. 11(ı), s. 13`,
+      },
+      {
+        baslik: "Cevap kâğıdında dikkat edilecekler",
+        metin: [["Soru kitapçığının A, B, C ve D türleri vardır; öğrenci kullandığı türü cevap kâğıdında işaretler. Bir soruda birden fazla seçenek işaretlenirse ya da eski cevap tamamen silinmeden yeni işaretleme yapılırsa o soru yanlış sayılır. Örneğe uygun yapılmadığı için okunamayan işaretleme boş sayılır. Cevap kâğıdına işaretlenmeyen cevaplar değerlendirmeye alınmaz."]],
+        kaynak: `${BELGE.kilavuz}, md. 10(l), 10(n), 10(o) ve 10(ö), s. 11-12`,
+      },
+      {
+        baslik: "Soru kitapçığı geri alınabilir mi?",
+        metin: [["Talep edilirse soru kitapçığı sınavdan 1 gün sonra veliye ya da öğrenciye verilebilir. 1 hafta içinde talep edilmeyen kitapçıklar millî eğitim müdürlüklerince toplanır."]],
+        kaynak: `${BELGE.kilavuz}, md. 10(s), s. 12`,
+      },
+      {
+        baslik: "Sınav hangi durumlarda geçersiz sayılır?",
+        metin: [["Kılavuzda sayılan durumlardan bazıları:"]],
+        liste: [["Kopya çekmek ya da kopya vermek"], ["Geçerli kimlik belgesini ve fotoğraflı, onaylı sınav giriş belgesini gösterememek"], ["Öğrencinin yerine başkasının sınava girmesi ya da başka öğrencinin sınav evrakını kullanmak"], ["Sınav kurallarına aykırı davranmak, diğer öğrencilerin dikkatini dağıtmak ve uyarılara uymamak"], ["Gereksiz karalamalar yüzünden cevap kâğıdının optik okuyucuda okunamaması"], ["Soru kitapçığını ya da cevap kâğıdını yırtmak, teslim etmemek"]],
+        kaynak: `${BELGE.kilavuz}, md. 13, s. 16-17; md. 10(p), s. 12`,
+      },
+      {
+        baslik: "Sonuçlar nerede açıklanır?",
+        metin: [["2026 sonuçları 10 Temmuz'da meb.gov.tr adresinde ilan edildi. Sonuç belgesi öğrencilere posta ile gönderilmez."]],
+        kaynak: `${BELGE.kilavuz}, md. 12, s. 16`,
+      },
+      {
+        baslik: "Sorulara, cevap anahtarına ve sonuca itiraz",
+        metin: [["İtiraz, sorular, cevap anahtarları ve sonuçlar meb.gov.tr'de yayımlandıktan sonra en geç 5 takvim günü içinde ÖDSGM'nin sitesindeki (odsgm.meb.gov.tr) e-İtiraz bölümünden elektronik olarak yapılır. İtirazın incelenmesi için 2026'da KDV dâhil 75 TL ücret yatırılması gerekiyordu (Ziraat Bankası, Vakıfbank ya da Halkbank aracılığıyla veya odeme.meb.gov.tr adresinden kredi kartıyla). Faksla ve e-postayla yapılan itirazlar dikkate alınmaz. Süresi geçtikten sonra yapılan itirazlar dikkate alınmaz. İtiraz, dava açma süresini de durdurmaz: 10 günlük dava açma süresi, sorular ve cevap anahtarları için meb.gov.tr'de, sonuçlar için e-Okul'da ya da meb.gov.tr'de yayımlandıkları günden başlar."]],
+        kaynak: `${BELGE.kilavuz}, md. 14, s. 17`,
+      },
+      {
+        baslik: "Özel eğitim ihtiyacı olan öğrenciler",
+        metin: [["Okul müdürlüğü, sınav tedbir hizmeti alması gereken öğrencinin velisiyle görüşerek uygun hizmeti belirler ve bildirim formuyla rehberlik ve araştırma merkezine (RAM) gönderir; okul bu işlemleri 2026'da 10 Nisan'a kadar tamamlamalıydı. Açık Öğretim Ortaokulu öğrencileri aynı tarihe kadar Açık Öğretim Ortaokulu Müdürlüğüne başvurur. Hizmetler arasında 20 dakika ek süre, tek kişilik salon, okuyucu ve kodlayıcı ve 18 punto büyüklüğünde soru kitapçığı vardır; hangisinin uygulanacağı yetersizlik türüne göre değişir ve ek süre her oturuma ayrı ayrı uygulanır. Yabancı dil testinden muafiyet yalnızca işitme yetersizliği, zihinsel yetersizlik ya da otizm spektrum bozukluğu olan öğrenciler içindir. Verilecek hizmet sınav giriş belgesinde yazar."]],
+        kaynak: `${BELGE.kilavuz}, md. 5.7, 5.10 ve 5.12, s. 5; md. 7.7 ve md. 8, s. 6-7; md. 8.2-8.6, s. 8; EK-2/2, s. 22`,
+      },
+    ],
+    ilgili: [["LGS puanı nasıl hesaplanır?", "/rehber/lgs-puani-nasil-hesaplanir/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Netlerinden puanını hesapla", "/hesapla/"]],
   },
 ];
 

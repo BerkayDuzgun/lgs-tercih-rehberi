@@ -34,7 +34,7 @@ const SORULAR: [string, string, string?][] = [
   ["Nakil dönemleri ne zaman?",
     "2026 takviminde tercihler 13-24 Temmuz'da alındı, 1. nakil tercih başvuruları 5-7 Ağustos'ta, 2. nakil başvuruları 10-12 Ağustos'ta yapıldı. Takvim her yıl yeniden ilan edilir. Kendi tercih yılında MEB'in o yıl yayımladığı başvuru kılavuzunu esas al.", KILAVUZ],
   ["Güzel sanatlar ya da spor lisesini düşünüyorsam ne yapmalıyım?",
-    "Yetenek sınavıyla öğrenci alan okullar (güzel sanatlar, spor gibi) kendi süreçlerini tercih ve yerleştirmeden önce tamamlar. Bu okullardan birine kesin kaydın yapılırsa diğer okul türlerini tercih edemezsin. Bu yüzden karar vermeden önce okulun sınav duyurusunu ve takvimini takip et.", "Altınordu İlçe MEM LGS Planlama Defteri, s. 11"],
+    "Yetenek sınavıyla öğrenci alan okullar (güzel sanatlar, spor gibi) kendi süreçlerini tercih ve yerleştirmeden önce tamamlar. Bu okullardan birine kesin kaydın yapılırsa diğer okul türlerini tercih edemezsin; kaydını iptal ettirirsen tercih yapabilirsin. Bu yüzden karar vermeden önce okulun sınav duyurusunu ve takvimini takip et.", "Altınordu İlçe MEM LGS Planlama Defteri, s. 11"],
   ["Pansiyon bilgisi neden yok?",
     "Sitedeki okul verisini aldığımız e-Okul sayfasında pansiyon ve toplam kontenjan bilgisi bulunmuyor. Tahmin yürütmek yerine bu bilgileri boş bırakıyoruz. Pansiyonlu bir okul arıyorsan okulun kendi sayfasına veya MEB'in tercih dönemindeki duyurularına bak.", EOKUL],
   ["Lise Yolu'nu telefonuma uygulama gibi ekleyebilir miyim?",

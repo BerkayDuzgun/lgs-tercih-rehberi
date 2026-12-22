@@ -4,7 +4,7 @@ import { TURLER, type OkulTuru, type Program } from "@/lib/okul";
 import { puanYaz, yuzdeYaz } from "@/lib/bicim";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe } from "@/lib/store";
 import { YONLER, YON_RENK, okulDilimi, type Yon } from "@/lib/yon";
-import { hazirlikYaz, yer } from "./okulYardim";
+import { alanYaz, hazirlikYaz, yer } from "./okulYardim";
 import { YuzdelikSeridi } from "./YuzdelikSeridi";
 
 export function TurNoktasi({ tur }: { tur: OkulTuru }) {
@@ -62,6 +62,7 @@ export function OkulKarti({ p, ac, y, aday, bildir }: { p: Program; ac: () => vo
           {/* Başlık düğmesi kartın tamamını kaplar; alttaki düğmeler z-10 ile üstte kalır */}
           <button className="text-left after:absolute after:inset-0 after:content-[''] hover:text-cam focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-terra" onClick={ac}>{p.ad}</button>
         </h3>
+        {p.alan && <p className="text-sm font-medium text-murekkep" data-testid="kart-alan">{alanYaz(p.alan)}</p>}
         <dl className="mt-2 grid grid-cols-3 border-y border-cizgi py-1.5">
           <div><dt className="etiket">Taban</dt><dd className="sayi text-lg font-semibold">{puanYaz(p.taban)}</dd></div>
           <div><dt className="etiket">≈ Dilim</dt><dd className="sayi text-lg font-semibold">{dilim == null ? "—" : yuzdeYaz(dilim)}</dd></div>

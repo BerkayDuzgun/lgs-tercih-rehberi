@@ -7,7 +7,7 @@ import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/
 import { KAYNAK, yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
-import { YON_SIRASI, adaydanIyi, okulDilimi, yon, yonAciklama, type Yon } from "@/lib/yon";
+import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, yonAciklama, type Yon } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
 import { okulAlt, useOkulVerisi, yer } from "./okulYardim";
@@ -121,6 +121,8 @@ function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { 
         <p className="text-[10pt]">{bugun}</p>
       </div>
       <h2 className="mt-4 text-[14pt] font-bold">LGS tercih taslağı</h2>
+      {/* Elle doldurulacak boş satır: ad cihazda saklanmaz, yalnız kâğıtta yazılır */}
+      <p className="mt-2 text-[10pt]" data-testid="yazdir-ogrenci">Öğrenci: ______________________________</p>
       <p className="mt-1 text-[10pt]">
         Yüzdelik dilim: <span className="sayi">{dilim != null ? yuzdeYaz(dilim) : "—"}</span>
         {puan != null && <> · LGS puanı: <span className="sayi">{puanYaz(puan)}</span></>}
@@ -135,6 +137,8 @@ function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { 
             <th className={hucre}>İl/İlçe</th>
             <th className={`${hucre} text-right`}>Taban</th>
             <th className={`${hucre} text-right`}>≈ Dilim</th>
+            <th className={`${hucre} text-right`}>Boş yer</th>
+            {dilim != null && <th className={hucre}>Yön</th>}
           </tr>
         </thead>
         <tbody>
@@ -147,12 +151,14 @@ function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { 
               <td className={hucre}>{p ? yer(p) : "—"}</td>
               <td className={`${hucre} sayi text-right`}>{puanYaz(p?.taban)}</td>
               <td className={`${hucre} sayi text-right`}>{p ? yuzdeYaz(okulDilimi(p)) : "—"}</td>
+              <td className={`${hucre} sayi text-right`}>{p?.bosKontenjan ?? "—"}</td>
+              {dilim != null && <td className={hucre}>{(() => { const y = p ? yon(p, dilim) : null; return y ? YONLER[y].ad : "—"; })()}</td>}
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-3 text-[9.5pt]">Taslaktır; resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
-      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Lise Yolu · liseyolu.com.tr</p>
+      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Yön (İddialı · Hedef · Güçlü ihtimal) okulun dilimi ile senin dilimin kıyasıdır, yerleşme tahmini değildir. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır. Lise Yolu · liseyolu.com.tr</p>
     </div>
   );
 }
@@ -165,6 +171,8 @@ export function TercihListesi() {
   const [kopyaHata, setKopyaHata] = useState(false);
   const zaman = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (zaman.current) clearTimeout(zaman.current); }, []);
+  /** Temizlenen liste: tek dokunuşla geri alınabilsin (yalnız bu oturumda, bellekte) */
+  const [onceki, setOnceki] = useState<string[] | null>(null);
 
   const okulList = liste.map((id) => ({ id, p: veri?.harita.get(id) }));
   const bilinen = okulList.flatMap((o) => (o.p ? [o.p] : []));
@@ -210,6 +218,8 @@ export function TercihListesi() {
   if (!liste.length) return (
     <>
       {gelen}
+      {onceki && <p role="status" data-testid="geri-al" className="mb-4 flex flex-wrap items-center gap-x-3 border-l-2 border-cam pl-4">Taslak temizlendi ({onceki.length} okul).
+        <button type="button" className="dugme-sade" onClick={() => { yaz("liste", onceki); setOnceki(null); }}>Geri al</button></p>}
       {bozuk && <p role="status" data-testid="bozuk-kayit" className="mb-4 border-l border-terra-koyu pl-4">Bu cihazdaki tercih kaydı okunamadı (eski sürümden kalmış ya da bozulmuş). Boş taslakla başlıyoruz; okul ekleyince yeni kayıt oluşur.</p>}
       <div className="border border-l-4 border-cizgi border-l-cizgi-koyu bg-yuzey py-5 pr-4 pl-5">
         <h2 className="text-xl font-semibold">Taslağın henüz boş</h2>
@@ -254,7 +264,7 @@ export function TercihListesi() {
             {kopyalandi ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span aria-live="polite">{kopyalandi ? "Kopyalandı" : "Kopyala"}</span>
           </button>
           {paylasabilir && <button type="button" className="dugme-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>}
-          <button type="button" className="dugme-sade" onClick={() => window.confirm("Taslaktaki bütün okullar silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Temizle</button>
+          <button type="button" className="dugme-sade" onClick={() => { if (window.confirm("Taslaktaki bütün okullar silinsin mi?")) { setOnceki(liste); yaz("liste", []); } }}><Trash2 size={18} aria-hidden />Temizle</button>
         </div>
         <p aria-live="polite" data-testid="paylas-mesaj" className="text-[15px] text-cam empty:hidden">{paylasMesaj}</p>
         {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}

@@ -65,6 +65,9 @@ function DilimGirisi({ d, set }: { d: Arama; set: (p: Partial<Arama>) => void })
 }
 
 /** Canlı özet şeridi: sonuç sayısı ve yön sayıları; yön düğmeleri süzgeç olarak da çalışır */
+/** Sitede olmayan, yetenek sınavıyla öğrenci alan okul aramaları */
+const YETENEK = /güzel\s*sanat|spor\s*lise|yetenek|müzik|resim\s*lise|gsl\b/i;
+
 function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama>) => void; kume: Program[]; toplam: number }) {
   const sayac = useMemo(() => {
     const m: Record<Yon | "yok", number> = { iddiali: 0, hedef: 0, guclu: 0, yok: 0 };
@@ -80,6 +83,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
         </h2>
         {d.il && <p className="text-sm text-soluk" data-testid="yalniz-merkezi">Yalnız LGS puanıyla öğrenci alan okullar; adrese göre (yerel yerleştirmeyle) alan okullar burada çıkmaz.{" "}
           <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">Farkı nedir?</Link></p>}
+        <p className="text-sm text-soluk" data-testid="taban-emsal">Taban: e-Okul&apos;daki güncel emsal puan; nakillerle değişir, ilk yerleştirme tabanından farklı olabilir.</p>
         {d.dilim == null ? (
           <div className="mt-1 text-[15px] text-soluk">Dilimini yazınca okullar senin için <b className="text-murekkep">İddialı · Hedef · Güçlü ihtimal</b> diye ayrılır.{" "}
             <details className="inline"><summary className="inline cursor-pointer font-medium text-cam underline underline-offset-4">Neden yüzdelik?</summary>
@@ -99,6 +103,11 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
                 </button>
               ))}
             </div>
+            {toplam > 0 && sayac.hedef + sayac.guclu === 0 && (
+              <p className="mt-2 border-l-2 border-terra-koyu pl-3 text-[15px]" data-testid="denge-ipucu">Bu seçimde dilimine göre Hedef ya da Güçlü ihtimal okul yok.{" "}
+                {d.ilce.length > 0 && <><button type="button" className="font-medium text-cam underline underline-offset-4" onClick={() => set({ ilce: [] })}>İlçe seçimini kaldırıp ilin tamamına bak</button>{" "}ya da{" "}</>}
+                yerel yerleştirme (adrese göre) seçeneklerini de düşün: <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">nasıl yapılır?</Link></p>
+            )}
             <details className="mt-2 text-sm text-soluk">
               <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> programın tabanı belli olmadığı için etiketi yok</span>}</summary>
               <ul className="mt-1 grid gap-1 sm:grid-cols-3">
@@ -298,7 +307,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
 
       <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 pt-4 pb-10 md:grid-cols-[15rem_1fr] lg:grid-cols-[17rem_1fr] xl:grid-cols-[20rem_1fr]">
         {/* Yan reklam yalnız ≥1280 px'te, süzgeçlerin altında; süzgeç paneliyle birlikte kayar, kontrolleri örtmez */}
-        <div className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto pr-1 md:block">
+        <div className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto pt-3 pr-1 [mask-image:linear-gradient(to_bottom,transparent,#000_0.75rem)] md:block">
           <aside aria-label="Süzgeçler">
             <Filtreler d={d} set={set} ildeki={ildeki} yonKumesi={yonsuz} />
           </aside>
@@ -331,9 +340,10 @@ export function OkulArama({ okundu }: { okundu: string }) {
           ) : !veri ? (
             <ul className="grid gap-px border border-cizgi bg-cizgi sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <SatirIskeleti key={i} />)}</ul>
           ) : !sonuc.length ? (
-            <BosDurum cumle={d.q.trim() ? `“${d.q.trim()}” aramasına${d.il ? ` ${baslik(d.il)} içinde` : ""} uyan okul yok. Yazımı kontrol et ya da daha kısa bir sözcük dene.` : "Bu seçimlere uyan okul yok."} eylem={gevset?.[1]} eylemAd={gevset?.[0]}
+            <BosDurum cumle={d.q.trim() ? `“${d.q.trim()}” aramasına${d.il ? ` ${baslik(d.il)} içinde` : ""} uyan okul yok. ${YETENEK.test(d.q) ? "Güzel sanatlar ve spor liseleri yetenek sınavıyla öğrenci alır; bu sitede yer almaz." : "Yazımı kontrol et ya da daha kısa bir sözcük dene."}` : "Bu seçimlere uyan okul yok."} eylem={gevset?.[1]} eylemAd={gevset?.[0]}
               ek={d.yon.length ? <button className="dugme-sade" onClick={() => set({ yon: [] })}>Yön süzgecini kaldır</button> : undefined}
-              not={d.q.trim() ? <>Burada yalnız LGS puanıyla (merkezî sınavla) öğrenci alan okullar var. Sınavsız, yerel yerleştirmeyle (adrese göre) öğrenci alan okullar bu listede çıkmaz.{" "}
+              not={d.q.trim() && YETENEK.test(d.q) ? <Link prefetch={false} href="/rehber/lise-turleri/#yetenek-sinaviyla-ogrenci-alan-okullar" className="inline-flex min-h-11 items-center font-medium text-cam underline underline-offset-4">Yetenek sınavıyla öğrenci alan okullar</Link>
+                : d.q.trim() ? <>Burada yalnız LGS puanıyla (merkezî sınavla) öğrenci alan okullar var. Sınavsız, yerel yerleştirmeyle (adrese göre) öğrenci alan okullar bu listede çıkmaz.{" "}
                 <Link prefetch={false} href={YEREL_REHBER} className="inline-flex min-h-11 items-center font-medium text-cam underline underline-offset-4">Yerel ve merkezî yerleştirme farkı</Link></> : undefined} />
           ) : (
             <>

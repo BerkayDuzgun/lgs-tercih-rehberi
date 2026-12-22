@@ -4,6 +4,7 @@ import { baslik, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
 import { okulDilimi, yon } from "@/lib/yon";
 import { TurNoktasi, YonEtiketi } from "./OkulKarti";
+import { alanYaz } from "./okulYardim";
 
 /** genis: yalnız sm ve üstünde ayrı sütun. ikiz: sıralaması başka sütunla aynı (Dilim = Taban tersi); ok yalnız asıl sütunda görünür */
 type Sutun = { ad: string; artan: Siralama; azalan: Siralama; ilk: Siralama; sag?: boolean; genis?: boolean; ikiz?: boolean };
@@ -48,6 +49,7 @@ export function OkulTablosu({ liste, sira, sirala, ac, dilim }: {
                 <td className={`border-l-4 px-3 py-2 ${TURLER[p.tur].serit}`}>
                   <button className="min-h-11 text-left font-semibold hover:text-cam" onClick={(e) => { e.stopPropagation(); ac(p); }}>{p.ad}</button>
                   <span className="flex items-center gap-1.5 text-sm text-soluk"><TurNoktasi tur={p.tur} />{TURLER[p.tur].kisa}{p.hazirlik ? " · hazırlıklı" : ""}{p.dil ? ` · ${p.dil}` : ""}</span>
+                  {p.alan && <span className="block text-sm text-murekkep">{alanYaz(p.alan)}</span>}
                   <span className="block text-sm text-soluk sm:hidden">{baslik(p.ilce)} / {baslik(p.il)}</span>
                   {dilim != null && <span className="mt-1 block sm:hidden"><YonEtiketi y={yon(p, dilim)} /></span>}
                 </td>
