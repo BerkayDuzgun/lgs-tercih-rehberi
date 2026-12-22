@@ -74,14 +74,14 @@ export function Kabuk({ children }: { children: ReactNode }) {
     { href: "/hesapla/", ad: "Puan hesapla", sayi: 0 },
     { href: "/tercihlerim/", ad: "Tercihlerim", sayi: liste },
     { href: "/karsilastir/", ad: "Karşılaştır", sayi: kiyas },
-    { href: "/sss/", ad: "SSS", sayi: 0 },
+    { href: "/rehber/", ad: "Rehber", sayi: 0 },
   ];
   const alt: { href: string; ad: string; uzun: string; Ikon: LucideIcon; sayi: number }[] = [
     { href: "/", ad: "Ara", uzun: "Lise ara", Ikon: Search, sayi: 0 },
     { href: "/hesapla/", ad: "Hesapla", uzun: "Puan hesapla", Ikon: Calculator, sayi: 0 },
     { href: "/tercihlerim/", ad: "Tercihler", uzun: "Tercihlerim", Ikon: ListOrdered, sayi: liste },
     { href: "/karsilastir/", ad: "Kıyas", uzun: "Karşılaştır", Ikon: Columns3, sayi: kiyas },
-    { href: "/sss/", ad: "Rehber", uzun: "Sık sorulan sorular", Ikon: BookOpen, sayi: 0 },
+    { href: "/rehber/", ad: "Rehber", uzun: "LGS rehberi", Ikon: BookOpen, sayi: 0 },
   ];
 
   return (

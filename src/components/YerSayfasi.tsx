@@ -70,7 +70,9 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
-          Dilimler tabandan yaklaşık hesaplanır ({KAYNAK.yuzdelik}).
+          Dilimler tabandan yaklaşık hesaplanır ({KAYNAK.yuzdelik}).{" "}
+          <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}
+          <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/nakil-bos-kontenjan-emsal-puan/`}>Emsal puan ve boş kontenjan</a>
         </p>
 
         <AdSlot yer="sonuc" />

@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { SayfaBandi } from "@/components/Kabuk";
+import { Ld, kirinti } from "@/components/Ld";
+import { REHBER, rehberYolu } from "@/lib/rehber";
+import { pageMeta } from "@/lib/site";
+
+export const metadata = pageMeta(
+  "LGS tercih rehberi: puan, yüzdelik, nakil – Lise Yolu",
+  "LGS tercihi nasıl yapılır, puan nasıl hesaplanır, yüzdelik dilim nedir, nakil, emsal puan ve pansiyonlu okul: MEB'in 2026 belgelerine dayanan rehber.",
+  "/rehber/",
+);
+
+export default function Sayfa() {
+  return (
+    <main>
+      <Ld veri={kirinti([["Lise ara", "/"], ["Rehber", "/rehber/"]])} />
+      <SayfaBandi etiket="Rehber · resmî belgelere göre" baslik="LGS tercih rehberi" />
+      <div className="mx-auto max-w-2xl px-4 pt-6 pb-10">
+        <p>Tercih döneminde en çok sorulan konular, MEB&apos;in 2026 kılavuzu ve raporları ile il ve ilçe millî eğitim müdürlüklerinin rehberlerine dayanarak. Her bölümün altında kaynağı yazar.</p>
+        <ul className="mt-6 space-y-3">
+          {REHBER.map((s) => (
+            <li key={s.slug}>
+              <Link prefetch={false} href={rehberYolu(s)} className="block rounded-2xl border border-cizgi bg-yuzey p-4 shadow-sm hover:border-cam">
+                <span className="block text-lg font-semibold text-cam">{s.baslik}</span>
+                <span className="mt-1 block text-[15px] text-soluk">{s.ozet}</span>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link prefetch={false} href="/sss/" className="block rounded-2xl border border-cizgi bg-yuzey p-4 shadow-sm hover:border-cam">
+              <span className="block text-lg font-semibold text-cam">Sık sorulan sorular</span>
+              <span className="mt-1 block text-[15px] text-soluk">Kısa yanıtlar: kaç tercih, eşit puan, boş kontenjan, uygulama olarak ekleme.</span>
+            </Link>
+          </li>
+        </ul>
+      </div>
+    </main>
+  );
+}

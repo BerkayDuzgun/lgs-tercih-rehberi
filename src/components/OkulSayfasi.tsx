@@ -7,7 +7,7 @@ import { Baglantilar, SayfaYolu } from "./YerSayfasi";
 import { alanYaz } from "@/lib/alan";
 import { puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { KAYNAK } from "@/lib/hesap";
-import { TURLER, type Program } from "@/lib/okul";
+import { TURLER, gecmisi, type Program } from "@/lib/okul";
 import { okulYolu } from "@/lib/okulSlug";
 import { SITE } from "@/lib/site";
 import { okulDilimi } from "@/lib/yon";
@@ -48,6 +48,21 @@ function OkulTablosu({ l, testId }: { l: Okul[]; testId: string }) {
         );
       })}</tbody>
     </table>
+  );
+}
+
+/** Önceki yıllar: veri hattı gecmis alanını eklerse tek satır; yoksa hiçbir şey çizilmez */
+function Egilim({ p }: { p: Program }) {
+  const g = gecmisi(p);
+  if (!g.length) return null;
+  return (
+    <p className="mt-2 text-[15px]" data-testid="okul-egilim">
+      <span className="text-soluk">Önceki yıllar ({p.turAdi}): </span>
+      {g.map((y, i) => (
+        <span key={y.yil}>{i > 0 && " → "}<span className="sayi">{y.yil}</span>: <span className="sayi">{[y.taban != null ? puanYaz(y.taban) : null, y.yuzdelik != null ? yuzdeYaz(y.yuzdelik) : null].filter(Boolean).join(" · ")}</span></span>
+      ))}
+      {VERI.gecmisKaynak && <span className="block text-sm text-soluk">Kaynak: {VERI.gecmisKaynak}. Yerleştirme tabanı, e-Okul'daki güncel tabandan farklıdır.</span>}
+    </p>
   );
 }
 
@@ -96,6 +111,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
           {ana.taban != null && si.n > 1 && <>Bu taban, {yerAd} ilçesinde tabanı oluşan {sayiYaz(si.n)} okul arasında {sayiYaz(si.k)}., {il.ad} genelinde {sayiYaz(sl.n)} okul arasında {sayiYaz(sl.k)}. sırada.{" "}</>}
           {bos != null && <>Şu an {sayiYaz(bos)} güncel boş yer görünüyor.</>}
         </p>
+        {l.map((p) => <Egilim key={p.id} p={p} />)}
         <a rel="nofollow" href={`${SITE.base}/?ayrinti=${ana.id}`} className="dugme-ana mt-4">Ayrıntı ve tercih listesine ekle</a>
 
         <h2 className="mt-10 text-xl font-semibold">Taban puanı, yüzdelik dilim ve boş yer</h2>
@@ -111,7 +127,9 @@ export function OkulSayfasi({ o }: { o: Okul }) {
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
-          Dilimler tabandan yaklaşık hesaplanır ({KAYNAK.yuzdelik}).
+          Dilimler tabandan yaklaşık hesaplanır ({KAYNAK.yuzdelik}).{" "}
+          <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}
+          <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/nakil-bos-kontenjan-emsal-puan/`}>Emsal puan ve boş kontenjan</a>
         </p>
 
         <h2 className="mt-10 text-xl font-semibold">Okul bilgileri</h2>

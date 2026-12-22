@@ -79,11 +79,6 @@ export function HesapPaneli() {
           <h2 id="net-baslik" className="text-xl font-semibold">Netlerin</h2>
           <p className="mt-1 text-[15px] text-soluk">Her ders için doğru ve yanlış sayını yaz; boş ve net kendiliğinden hesaplanır.</p>
 
-          <div role="group" aria-label="Muafiyet" className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="secim" aria-pressed={!!muaf.din} data-testid="muaf-din" onClick={() => muafDegis("din")}>Din kültüründen muafım</button>
-            <button type="button" className="secim" aria-pressed={!!muaf.dil} data-testid="muaf-dil" onClick={() => muafDegis("dil")}>Yabancı dilden muafım</button>
-          </div>
-
           {OTURUMLAR.map((o) => {
             const oz = oturumOzeti(o, c, muaf);
             return (
@@ -132,6 +127,15 @@ export function HesapPaneli() {
               </section>
             );
           })}
+
+          {/* Muafiyet çoğu öğrenciyi ilgilendirmez: girişlerin altında */}
+          <div role="group" aria-labelledby="muaf-baslik" className="mt-4">
+            <p id="muaf-baslik" className="text-[15px] text-soluk">Muafiyetin varsa seç; o dersin puanı diğer derslerine göre hesaplanır.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className="secim" aria-pressed={!!muaf.din} data-testid="muaf-din" onClick={() => muafDegis("din")}>Din kültüründen muafım</button>
+              <button type="button" className="secim" aria-pressed={!!muaf.dil} data-testid="muaf-dil" onClick={() => muafDegis("dil")}>Yabancı dilden muafım</button>
+            </div>
+          </div>
 
           <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
             <p className="max-w-[26rem] flex-1 text-sm text-soluk">3 yanlış 1 doğruyu götürür (net = doğru − yanlış ÷ 3). Kaynak: {KAYNAK.net}. Oturum düzeni: {KAYNAK.oturum}.</p>

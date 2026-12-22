@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SayfaBandi } from "@/components/Kabuk";
+import { BulunamadiOneri } from "@/components/BulunamadiOneri";
 import { SITE } from "@/lib/site";
+import { ILLER } from "@/lib/yerVerisi";
 
 export const metadata: Metadata = {
   title: `Sayfa bulunamadı – ${SITE.name}`,
@@ -14,9 +16,11 @@ export default function Bulunamadi() {
     <main>
       <SayfaBandi etiket="404" baslik="Bu sayfa yok" />
       <div className="metin">
-        <p>Adres taşınmış ya da yanlış yazılmış olabilir. Lise aramaya buradan dönebilirsin.</p>
+        <p>Adres taşınmış ya da yanlış yazılmış olabilir. Aradığın okulu ya da ilçeyi buradan bulabilirsin.</p>
+        <BulunamadiOneri iller={ILLER.map((x): [string, string] => [x.slug, x.ad])} />
         <p className="mt-6">
-          <Link href="/" className="dugme-ana !text-white !no-underline">Lise aramaya dön</Link>
+          Ya da <Link prefetch={false} href="/il/">illere göre taban puanlarına</Link>, <Link prefetch={false} href="/rehber/">LGS rehberine</Link> bak
+          veya <Link href="/">lise aramaya dön</Link>.
         </p>
       </div>
     </main>

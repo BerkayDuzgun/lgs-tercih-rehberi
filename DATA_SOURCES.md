@@ -47,7 +47,7 @@ Lise Yolu yalnızca resmî veya kamuya açık kaynaklardaki verileri kullanır. 
 | `altinordu2026_lgs_planlama.pdf` | Altınordu İlçe MEM LGS Planlama Defteri: yüzdelik eğrisinin noktaları (s. 12); yerel tercih kuralları ve yetenek sınavıyla öğrenci alan okulların süreci (s. 11) |
 | `lgs2026_meb_yerlestirme_raporu.pdf` | MEB 2026 İlk Yerleştirme Sonuç Raporu: tercih kuralları (10 merkezî tercih, 5 yerel tercih ve kısıtları, eşitlik durumunda sıralama) ve `public/data/yerlesim.json` istatistikleri (bkz. 3. bölüm). Dosya “tüm hakları MEB'e aittir” ibaresi taşıdığı için depoya eklenmez (`.gitignore`); meb.gov.tr'den indirilir. |
 | `lgs2026_basvuru_kilavuzu.pdf` | 2026 başvuru kılavuzu: tercih ve nakil takvimi (tercih sayısı kuralı bu kılavuzda yer almaz); net kuralı md. 11(b), muafiyet md. 11(f), oturum düzeni md. 9 Tablo-1 ve md. 10 |
-| `kocaeli2026_tercih_rehberi.pdf` | Tercih rehberi metinlerinin gözden geçirilmesinde yardımcı kaynak; veri dosyalarına aktarılmaz |
+| `kocaeli2026_tercih_rehberi.pdf` | Kocaeli İl MEM 2026 LGS Tercih Rehberi: rehber sayfalarında (`src/lib/rehber.ts`) tercih ekranları, pansiyonlu okul tercihi, eşitlik sırası, nakilde yeniden tercih ve Rota Maarif bilgileri, sayfa numarasıyla; veri dosyalarına aktarılmaz |
 | `eokul_okullar.jsonl`, `eokul_tamam.json` | e-Okul ham okuma çıktısı ve tamamlanma işareti (bkz. 1. bölüm) |
 
 ### Kullanılmayan veya yayımlanmayan dosyalar
