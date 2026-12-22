@@ -292,7 +292,7 @@ export const REHBER: RehberSayfasi[] = [
         kaynak: `${BELGE.eokul}; ${BELGE.kilavuz}, tercih ve yerleştirme takvimi, s. 19; ${BELGE.kocaeli}, s. 3`,
       },
     ],
-    ilgili: [["Liseleri türe göre ara", "/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"]],
+    ilgili: [["Liseleri türe göre ara", "/"], ["Okul türlerine göre taban puanları", "/tur/"], ["LGS tercihi nasıl yapılır?", "/rehber/lgs-tercih-nasil-yapilir/"], ["Yüzdelik dilim nedir?", "/rehber/yuzdelik-dilim-nedir/"]],
   },
   {
     slug: "lgs-sinav-gunu-sonuc-itiraz",

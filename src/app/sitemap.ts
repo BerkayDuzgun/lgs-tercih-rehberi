@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { ICERIK_TARIHI, PAGES, SITE } from "@/lib/site";
 import { REHBER_SAYFALARI, REHBER_TARIHI } from "@/lib/rehber";
 import { OKUL_SAYFALARI, VERI, YER_SAYFALARI } from "@/lib/yerVerisi";
+import { TUR_SAYFALARI } from "@/lib/turVerisi";
 
 export const dynamic = "force-static";
 
@@ -10,6 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...PAGES.map((p) => ({ url: SITE.url + p, lastModified: ICERIK_TARIHI })),
     ...REHBER_SAYFALARI.map((p) => ({ url: SITE.url + p, lastModified: REHBER_TARIHI })),
-    ...[...YER_SAYFALARI, ...OKUL_SAYFALARI].map((p) => ({ url: SITE.url + p, lastModified: VERI.okundu })),
+    ...[...YER_SAYFALARI, ...TUR_SAYFALARI, ...OKUL_SAYFALARI].map((p) => ({ url: SITE.url + p, lastModified: VERI.okundu })),
   ];
 }

@@ -26,6 +26,10 @@ export default function Sayfa() {
       <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik="İllere göre LGS taban puanları 2026" />
       <div className="mx-auto max-w-4xl px-4 pt-6 pb-10">
         <p className="max-w-2xl">Türkiye genelinde {ILLER.length} ilde {sayiYaz(VERI.programlar.length)} sınavlı lise programı var. İlini seç; okulların e-Okul&apos;daki güncel tabanını, yaklaşık yüzdelik dilimini ve boş yerini gör.</p>
+        <p className="mt-3 flex flex-wrap gap-2" data-testid="il-tur-baglanti">
+          <a className="secim" href={`${SITE.base}/tur/`}>Okul türlerine göre</a>
+          <a className="secim" href={`${SITE.base}/en-yuksek-taban-puanli-liseler/`}>En yüksek tabanlı 100 lise</a>
+        </p>
         <TabloSuzgeci hedef="iller" etiket="İl ara" ornek="ör. Eskişehir" />
         <nav aria-label="Harf dizini" className="mt-2">
           <ul className="flex flex-wrap gap-1">

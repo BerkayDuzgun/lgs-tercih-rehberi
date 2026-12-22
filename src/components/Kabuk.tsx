@@ -13,6 +13,8 @@ const yol = (p: string | null) => (p && p !== "/" ? p.replace(/\/+$/, "") || "/"
 
 const YASAL = [
   { href: "/il/", ad: "İllere göre taban puanları" },
+  { href: "/tur/", ad: "Okul türlerine göre" },
+  { href: "/en-yuksek-taban-puanli-liseler/", ad: "En yüksek tabanlı 100 lise" },
   { href: "/hakkinda/", ad: "Hakkında" },
   { href: "/sss/", ad: "SSS" },
   { href: "/iletisim/", ad: "İletişim" },

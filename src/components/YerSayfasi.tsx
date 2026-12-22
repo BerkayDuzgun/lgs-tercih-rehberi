@@ -7,6 +7,7 @@ import { puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/bicim";
 import { yuzdelik } from "@/lib/hesap";
 import { TURLER, type OkulTuru, type Program } from "@/lib/okul";
 import { SITE } from "@/lib/site";
+import { ilTurAdresi } from "@/lib/turVerisi";
 import { ILLER, SATIR_SINIRI, VERI, ilYolu, ilceAdi, ilceYolu, programOkulYolu, type Il, type Ilce, VERI_ETIKETI } from "@/lib/yerVerisi";
 
 /** Bu sayıdan az programı olan ilde başka illere ve pansiyona yönlendiren bölüm çıkar */
@@ -53,7 +54,8 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
           <thead><tr><th scope="col">Tür</th><th scope="col">Program</th><th scope="col">En yüksek</th><th scope="col">En düşük</th></tr></thead>
           <tbody>{turler.map(([t, x]) => {
             const u = uclar(x);
-            return <tr key={t}><th scope="row">{TURLER[t].ad}</th><td>{x.length}</td><td>{puanYaz(u.ust?.taban)}</td><td>{puanYaz(u.alt?.taban)}</td></tr>;
+            const a = ilce ? undefined : ilTurAdresi(il, t);
+            return <tr key={t}><th scope="row">{a ? <a href={SITE.base + a}>{TURLER[t].ad}</a> : TURLER[t].ad}</th><td>{x.length}</td><td>{puanYaz(u.ust?.taban)}</td><td>{puanYaz(u.alt?.taban)}</td></tr>;
           })}</tbody>
         </table></div>
 
