@@ -8,7 +8,7 @@
     "build": "next build && node scripts/postbuild.mjs",
     "typecheck": "tsc --noEmit",
     "start": "npx --yes serve@14 out",
-    "test": "node --experimental-strip-types --test tests/hesap.test.ts",
+    "test": "node --experimental-strip-types --import ./tests/uzanti.mjs --test tests/*.test.ts",
     "update-data": "node scripts/update-data.mjs",
     "validate-data": "node scripts/update-data.mjs --validate-only"
   },
