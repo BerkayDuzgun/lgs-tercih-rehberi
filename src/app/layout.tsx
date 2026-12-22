@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   applicationName: SITE.name,
   title: { default: SITE.name, template: "%s" },
   icons: {
-    icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }],
+    icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }, { url: `${SITE.base}/favicon-48.png`, sizes: "48x48", type: "image/png" }, { url: `${SITE.base}/favicon.ico`, sizes: "16x16 32x32 48x48" }],
     apple: `${SITE.base}/apple-touch-icon.png`,
   },
   // iOS ana ekran uygulaması; durum çubuğu içeriğin üstüne binmesin diye "default"
