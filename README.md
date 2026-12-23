@@ -64,7 +64,37 @@ Akış:
 
 `public/data/yuzdelik-2026.json` (puan → yüzdelik eğrisi) betiklerle üretilmez. Kaynak belgelerden derlenmiştir ve kaynağı dosyanın `kaynak` alanında yazar. Ayrıntılar: [DATA_SOURCES.md](DATA_SOURCES.md).
 
-**Yeni yılda:** `yuzdelik-2026.json` ve `src/lib/hesap.ts` içindeki ders parametreleri yeni yılın MEB raporlarına göre güncellenmeli; tercih kuralları ve takvim geçen metinler (`/sss/` vb.) yeni başvuru kılavuzuna göre gözden geçirilmelidir.
+## Yeni yıl verisi geldiğinde
+
+Örnek: LGS 2027. Kural: uydurma veri yok. Yeni yılın resmî belgesi gelmeden ilgili adım yapılmaz; e-Okul okuması yalnız koordinatör oturumunda yapılır.
+
+Yıllar tek yerde, `src/lib/yil.ts` içindedir:
+
+| Sabit | Ne | Nerede görünür |
+|---|---|---|
+| `VERI_YILI` | e-Okul tabanlarının yerleştirme yılı | Sayfa başlıkları ("… taban puanları 2026"), il sayfasındaki Dataset `temporalCoverage` |
+| `EGRI_YILI` | puan → yüzdelik eğrisinin yılı; eğri dosyasının `yil` alanından okunur | "2026 dağılımıyla" geçen bütün metinler |
+| `KAYNAK_YILI` | genel metinlerde adı geçen MEB belgelerinin yılı | Hakkında, kullanım koşulları, hesaplama bandı, tercih listesi notu, SSS girişi |
+
+Adımlar:
+
+1. **Ham dosyalar** (`data/raw/`): belgeleri yıl önekiyle koy, eskileri silme. Örnekler: `lgs2027_basvuru_kilavuzu.pdf`, `lgs2027_meb_merkezi_sinav_raporu.pdf`, `lgs2027_meb_yerlestirme_raporu.pdf`. e-Okul okuması (`eokul_okullar.jsonl`, `eokul_tamam.json`) yıl öneki taşımaz; yeni yerleştirme dönemi açılınca koordinatör `fetch_data.py --force` ile baştan okur. `parse_and_build.py` okuma tarihini (`okundu`) dosyanın değişiklik tarihinden alır: dosyayı kopyalarken tarihi koru (`cp -p`). Denemek için `--raw`, `--done`, `--out` ile geçici bir yola yazdırılabilir.
+2. **Okul verisi:** `npm run update-data`, ardından `npm run validate-data` (koordinatör).
+3. **Yüzdelik eğrisi:** yeni yılın resmî puan–yüzdelik tablosundan `public/data/yuzdelik-2027.json` hazırlanır (`yil`, `kaynak`, `noktalar`), sonra `scripts/yuzdelik_hata.py` ile `hata` alanı yazılır. Dosya adı yalnız iki yerde geçer: `src/lib/hesap.ts` ve `src/lib/yil.ts` içe aktarmaları (ayrıca betiklerde: `yuzdelik_hata.py`, `validate_data.py`).
+4. **Yıl sabitleri:** `src/lib/yil.ts` içinde `VERI_YILI` ve `KAYNAK_YILI`. `EGRI_YILI` eğri dosyasından gelir.
+5. **Alıntılar (elle):** `src/lib/rehber.ts` bölümleri, `/sss/` yanıtları ve `src/lib/hesap.ts` `KAYNAK` / `DERSLER` (madde güçlüğü, güvenirlik) yeni belgelerle sayfa numarasına kadar yeniden doğrulanır. Bunlar bilerek sabite bağlanmadı: "2026 takviminde tercihler 13-24 Temmuz'da" gibi cümleler yalnız yıl değiştirilerek doğru kalmaz. `TERCIH_SINIRI` (`src/lib/store.ts`) yeni yerleştirme raporuna göre denetlenir.
+6. **Yerleştirme raporu** (`public/data/yerlesim.json`, koordinatör):
+   - Komut: `py -3 scripts/rapor_build.py --yil 2027 --url <MEB PDF adresi> --ay 'Ağustos 2027'`.
+   - PDF varsayılan olarak `data/raw/lgs<yil>_meb_yerlestirme_raporu.pdf` yolundan okunur; başka bir yol `--pdf` ile verilir.
+   - Rapordaki yıllar `--yil` ile uyuşmazsa ya da sayfa düzeni değiştiyse betik durur ve çıktı yazmaz.
+   - Sayfa numaraları betikteki `SAYFALAR` sabitindedir.
+   - `scripts/validate_data.py` içindeki 2026 rapor sayılarını (190.473, 43.850, %76,48, 1.193; satır 33–34 ve 86–88) yeni rapordan güncelle. `yuzdelik_hata.py` ve `validate_data.py` içindeki eğri dosya adını da değiştir.
+7. **Denetim:** `npx tsc --noEmit`, `npm test`, `npm run build`.
+   - `tests/yil.test.ts`, `src/` içinde sabit yazılmış yeni bir yılı ve kaynak yılıyla uyuşmayan rehber/SSS dosyasını yakalar.
+   - `tests/hesap.test.ts` eğriyi ve puan hesabını sınar.
+   - `tests/tur.test.ts` sayfa eşiklerini ham veriden yeniden hesaplar.
+   - Değişen il/ilçe/tür sayfaları için `_redirects` gerekirse koordinatöre bildirilir.
+8. Hukuki sayfalardaki "Son güncelleme" tarihi yalnız metin değişirse güncellenir.
 
 ## Ortam değişkenleri
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { girdiOku, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import { DERSLER, KAYNAK, TOPLAM_SORU, bosMu, cevapKodla, net, puanHesapla, puanNetten, toplamNetten, yuzdelik, yuzdelikHatasi, type Cevap, type DersId, type Netler } from "@/lib/hesap";
+import { EGRI_YILI, KAYNAK_YILI } from "@/lib/yil";
 
 const BOS = Object.fromEntries(DERSLER.map((d) => [d.id, { d: 0, y: 0 }])) as Record<DersId, Cevap>;
 const netYaz = (n: number) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -94,7 +95,7 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
               <p data-testid="dilim" className="sayi text-3xl leading-tight font-semibold text-cam sm:text-4xl">{yuzdeYaz(dilim)}</p>
               {hata && <p className="sayi text-sm text-soluk" data-testid="dilim-araligi">yaklaşık {yuzdeYaz(hata.alt)} – {yuzdeYaz(hata.ust)}</p>}
               {mod === "puan"
-                ? <p className="text-[15px] text-soluk"><span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puanın 2026 dağılımındaki yeri</p>
+                ? <p className="text-[15px] text-soluk"><span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puanın {EGRI_YILI} dağılımındaki yeri</p>
                 : <p className="text-[15px] text-soluk">≈ <span data-testid="puan" className="sayi">{puanYaz(puan)}</span> puan · tahmindir, resmî puan farklı olabilir</p>}
             </div>
             <button className="dugme-ana" onClick={() => kullan(Math.round(dilim * 100) / 100, Math.round(puan * 100) / 100)}>Bu dilimle okulları göster</button>
@@ -111,8 +112,8 @@ export function Hesaplayici({ ilkMod = "net", kullan }: { ilkMod?: HesapModu; ku
       <p className="mt-4 text-sm text-soluk">Yaklaşık hesaptır; resmî puan ve dilim MEB&apos;in sonuç belgesindekidir.</p>
       <details className="mt-1 text-sm text-soluk">
         <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl hesaplanıyor, kaynaklar</summary>
-        <p>{mod !== "puan" && <>Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar 2026 sınav raporundaki güçlük ve güvenirlikten kestirilir. </>}
-        Dilim, Altınordu İlçe Millî Eğitim Müdürlüğü&apos;nün yayımladığı 2026 puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
+        <p>{mod !== "puan" && <>Üç yanlış bir doğruyu götürür ({KAYNAK.net}); Türkçe, matematik ve fen 4, diğer dersler 1 katsayılıdır ({KAYNAK.katsayi}). MEB standart sapmaları yayımlamadığı için bunlar {KAYNAK_YILI} sınav raporundaki güçlük ve güvenirlikten kestirilir. </>}
+        Dilim, Altınordu İlçe Millî Eğitim Müdürlüğü&apos;nün yayımladığı {EGRI_YILI} puan–yüzdelik tablosundan hesaplanır. Dilim aralığı eğrinin resmî tablo noktalarından ölçülen sapmasıdır; {EGRI_YILI + 1} dağılımı farklı olabilir.</p>
       </details>
     </div>
   );

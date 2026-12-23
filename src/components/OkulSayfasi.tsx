@@ -12,6 +12,7 @@ import { okulYolu } from "@/lib/okulSlug";
 import { SITE } from "@/lib/site";
 import { okulDilimi } from "@/lib/yon";
 import { OKULLAR, VERI, ilYolu, ilceAdi, ilceYolu, sira, type Okul, VERI_ETIKETI } from "@/lib/yerVerisi";
+import { EGRI_YILI, VERI_YILI } from "@/lib/yil";
 
 const BENZER_ILCE = 10, BENZER_IL = 6;
 const dilim = (p: Program) => yuzdeYaz(okulDilimi(p));
@@ -77,7 +78,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
   const benzer = ilde.filter((x) => x.ilce !== ilce && x.programlar.some((p) => turler.has(p.tur))).sort(yakinlik(o.taban)).slice(0, BENZER_IL);
   const ld = {
     "@graph": [kirinti(yol), {
-      "@type": "HighSchool", name: o.ad, url: SITE.url + okulYolu(o.slug),
+      "@type": "HighSchool", "@id": `${SITE.url}${okulYolu(o.slug)}#okul`, name: o.ad, mainEntityOfPage: SITE.url + okulYolu(o.slug),
       address: { "@type": "PostalAddress", addressLocality: ilce.ad, addressRegion: il.ad, addressCountry: "TR" },
       identifier: { "@type": "PropertyValue", propertyID: "MEB kurum kodu", value: o.kod },
     }],
@@ -85,7 +86,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
   return (
     <main>
       <Ld veri={ld} />
-      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${o.ad} taban puanı 2026`} />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${o.ad} taban puanı ${VERI_YILI}`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
         <SayfaYolu yol={yol} />
         <dl className="mt-3 grid grid-cols-3 divide-x divide-cizgi rounded-2xl border border-cizgi bg-yuzey" data-testid="okul-sayilar">
@@ -135,7 +136,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
-          Dilimler, 2026 puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
+          Dilimler, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
           <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}
           <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/nakil-bos-kontenjan-emsal-puan/`}>Emsal puan ve boş kontenjan</a>
         </p>

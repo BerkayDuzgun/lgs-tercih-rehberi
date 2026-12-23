@@ -10,13 +10,14 @@ import { okulYolu } from "@/lib/okulSlug";
 import { SITE, pageMeta } from "@/lib/site";
 import { EN_YUKSEK, EN_YUKSEK_N, EN_YUKSEK_YOLU, TUR_GRUPLARI, cumleBasi, turYolu } from "@/lib/turVerisi";
 import { VERI_ETIKETI, ilYolu } from "@/lib/yerVerisi";
+import { VERI_YILI } from "@/lib/yil";
 
 const l = EN_YUKSEK, ust = l[0]!.okul, alt = l.at(-1)!.okul;
 /** Türe ve ile göre dağılım: sayfadaki listeden sayılır */
 const say = <K,>(f: (o: (typeof l)[number]) => K) => { const m = new Map<K, number>(); for (const x of l) m.set(f(x), (m.get(f(x)) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
 const turDag = say((x) => x.okul.programlar[0]!.tur as OkulTuru), ilDag = say((x) => x.okul.il);
 
-export const metadata = pageMeta(`En yüksek taban puanlı ${EN_YUKSEK_N} lise – LGS 2026 – Lise Yolu`,
+export const metadata = pageMeta(`En yüksek taban puanlı ${EN_YUKSEK_N} lise – LGS ${VERI_YILI} – Lise Yolu`,
   `e-Okul'daki güncel LGS taban puanı en yüksek ${sayiYaz(l.length)} lise: tabanlar ${puanYaz(alt.taban)}–${puanYaz(ust.taban)}. ${turDag[0]![1]} tanesi ${TURLER[turDag[0]![0]].ad.toLocaleLowerCase("tr")}, ${ilDag[0]![1]} tanesi ${ilDag[0]![0].ad} ilinde.`, EN_YUKSEK_YOLU);
 
 const yol: [string, string][] = [["Lise ara", "/"], ["Okul türleri", "/tur/"], [`En yüksek tabanlı ${EN_YUKSEK_N} lise`, EN_YUKSEK_YOLU]];
@@ -25,7 +26,7 @@ export default function Sayfa() {
   return (
     <main>
       <Ld veri={kirinti(yol)} />
-      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`En yüksek taban puanlı ${EN_YUKSEK_N} lise (LGS 2026)`} />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`En yüksek taban puanlı ${EN_YUKSEK_N} lise (LGS ${VERI_YILI})`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
         <SayfaYolu yol={yol} />
         <p className="mt-3 max-w-2xl" data-testid="en-yuksek-olcut">

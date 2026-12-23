@@ -28,6 +28,7 @@ export default function Sayfa() {
           <li><strong>lgs:kiyas</strong>: karşılaştırmak için seçtiğin okullar,</li>
           <li><strong>lgs:puan</strong>, <strong>lgs:yuzdelik</strong>: girdiğin puan ve yüzdelik dilim,</li>
           <li><strong>lgs:denemeler</strong>: kaydettiğin deneme sonuçları,</li>
+          <li><strong>lgs:gorunum</strong>: arama sonuçlarında seçtiğin görünüm (Kart ya da Tablo),</li>
           <li><strong>lgs:cerez</strong>: çerez bildirimindeki tercihin.</li>
         </ul>
         <p>

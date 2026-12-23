@@ -11,6 +11,7 @@ import { YONLER, YON_SIRASI, adaydanIyi, bosYonSayaci, cokZorCogu, okulDilimi, y
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
 import { BOS_YOK, okulAlt, useOkulVerisi, yer } from "./okulYardim";
+import { EGRI_YILI, KAYNAK_YILI } from "@/lib/yil";
 
 const yuvarla = (n: number) => Math.round(n * 100) / 100;
 const bos = () => () => {};
@@ -75,7 +76,7 @@ function DilimAlani({ dilim, puan }: { dilim: number | null; puan: number | null
           </label>
           <button type="submit" className="dugme-sade">Dilime çevir</button>
         </form>
-        <p className="mt-1 text-sm text-soluk">Puan, 2026 dağılımıyla yaklaşık dilime çevrilir (kaynak: {KAYNAK.yuzdelik}).</p>
+        <p className="mt-1 text-sm text-soluk">Puan, {EGRI_YILI} dağılımıyla yaklaşık dilime çevrilir (kaynak: {KAYNAK.yuzdelik}).</p>
       </details>
       <p aria-live="polite" className="mt-2 min-h-6 text-[15px] text-terra-koyu">{hata}</p>
       <p id="dilim-not" className="text-[15px] text-soluk">
@@ -328,8 +329,8 @@ export function TercihListesi() {
 
         <section aria-labelledby="not-baslik" className="mt-8 border-t border-cizgi pt-4 text-[15px] text-soluk">
           <h2 id="not-baslik" className="etiket">Bilmen gerekenler</h2>
-          <p className="mt-2">MEB 2026 yerleştirme raporuna göre merkezî sınavla öğrenci alan okullardan en fazla {TERCIH_SINIRI} tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. “Boş yer”, e-Okul’daki güncel boş kontenjandır; toplam kontenjan değildir.</p>
-          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır. Sınırlar sitenin yorumudur, MEB&apos;in bir sınıflandırması değildir: “Çok zor” için okulun dilimi seninkinin yarısından küçük olmalı; bu, İddialı sınırının (0,7 kat) bir adım ötesidir (0,7 × 0,7 ≈ 0,5).</p>
+          <p className="mt-2">MEB {KAYNAK_YILI} yerleştirme raporuna göre merkezî sınavla öğrenci alan okullardan en fazla {TERCIH_SINIRI} tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. “Boş yer”, e-Okul’daki güncel boş kontenjandır; toplam kontenjan değildir.</p>
+          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan {EGRI_YILI} dağılımıyla yaklaşık hesaplanır. Sınırlar sitenin yorumudur, MEB&apos;in bir sınıflandırması değildir: “Çok zor” için okulun dilimi seninkinin yarısından küçük olmalı; bu, İddialı sınırının (0,7 kat) bir adım ötesidir (0,7 × 0,7 ≈ 0,5).</p>
           <dl className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {YON_SIRASI.map((y) => (
               <div key={y} className="flex flex-wrap items-baseline gap-x-2">

@@ -4,6 +4,7 @@ import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
 import { tarihYaz } from "@/lib/bicim";
 import { VERI } from "@/lib/yerVerisi";
+import { EGRI_YILI, KAYNAK_YILI } from "@/lib/yil";
 
 export const metadata = pageMeta(
   "Hakkında – Lise Yolu",
@@ -40,9 +41,9 @@ export default function Sayfa() {
         <h2>Veriler nereden geliyor?</h2>
         <ul>
           <li>Okul, program, taban puan ve boş kontenjan bilgileri MEB e-Okul&apos;daki herkese açık “Ortaöğretim Kurumları Taban Puan Bilgileri” sayfasından okunur.</li>
-          <li>Yüzdelik dilim eğrisi Altınordu İlçe MEM LGS Planlama Defteri ile MEB 2026 Merkezî Sınav Raporu&apos;na dayanır.</li>
-          <li>Puan hesabı için MEB 2026 Merkezî Sınav Raporu&apos;ndaki soru güçlüğü ve güvenirlik değerleri kullanılır.</li>
-          <li>Tercih sayısı kuralları MEB&apos;in 2026 İlk Yerleştirme Sonuç Raporu&apos;ndan, tercih ve nakil tarihleri 2026 başvuru kılavuzundan alınmıştır.</li>
+          <li>Yüzdelik dilim eğrisi Altınordu İlçe MEM LGS Planlama Defteri ile MEB {EGRI_YILI} Merkezî Sınav Raporu&apos;na dayanır.</li>
+          <li>Puan hesabı için MEB {KAYNAK_YILI} Merkezî Sınav Raporu&apos;ndaki soru güçlüğü ve güvenirlik değerleri kullanılır.</li>
+          <li>Tercih sayısı kuralları MEB&apos;in {KAYNAK_YILI} İlk Yerleştirme Sonuç Raporu&apos;ndan, tercih ve nakil tarihleri {KAYNAK_YILI} başvuru kılavuzundan alınmıştır.</li>
         </ul>
         <p data-testid="guncelleme">
           Okul verisi e-Okul&apos;dan yeniden okunarak güncellenir; düzenli bir takvim sözü vermiyoruz. Son okuma: <strong>{tarihYaz(VERI.okundu)}</strong>.

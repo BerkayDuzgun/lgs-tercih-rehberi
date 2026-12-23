@@ -3,20 +3,25 @@ import { SayfaBandi } from "@/components/Kabuk";
 import { Ld, kirinti } from "@/components/Ld";
 import { REHBER, rehberYolu } from "@/lib/rehber";
 import { pageMeta } from "@/lib/site";
+import { KAYNAK_YILI } from "@/lib/yil";
+import { SayfaYolu } from "@/components/YerSayfasi";
 
 export const metadata = pageMeta(
   "LGS tercih rehberi: puan, yüzdelik, nakil – Lise Yolu",
-  "LGS tercihi nasıl yapılır, puan nasıl hesaplanır, yüzdelik dilim nedir, nakil, emsal puan ve pansiyonlu okul: MEB'in 2026 belgelerine dayanan rehber.",
+  `LGS tercihi nasıl yapılır, puan nasıl hesaplanır, yüzdelik dilim nedir, nakil, emsal puan ve pansiyonlu okul: MEB'in ${KAYNAK_YILI} belgelerine dayanan rehber.`,
   "/rehber/",
 );
+
+const YOL: [string, string][] = [["Lise ara", "/"], ["Rehber", "/rehber/"]];
 
 export default function Sayfa() {
   return (
     <main>
-      <Ld veri={kirinti([["Lise ara", "/"], ["Rehber", "/rehber/"]])} />
+      <Ld veri={kirinti(YOL)} />
       <SayfaBandi etiket="Rehber · resmî belgelere göre" baslik="LGS tercih rehberi" />
-      <div className="mx-auto max-w-2xl px-4 pt-6 pb-10">
-        <p>Tercih döneminde en çok sorulan konular, MEB&apos;in 2026 kılavuzu ve raporları ile il ve ilçe millî eğitim müdürlüklerinin rehberlerine dayanarak. Her bölümün altında kaynağı yazar.</p>
+      <div className="mx-auto max-w-2xl px-4 pt-4 pb-10">
+        <SayfaYolu yol={YOL} />
+        <p className="mt-3">Tercih döneminde en çok sorulan konular, MEB&apos;in {KAYNAK_YILI} kılavuzu ve raporları ile il ve ilçe millî eğitim müdürlüklerinin rehberlerine dayanarak. Her bölümün altında kaynağı yazar.</p>
         <ul className="mt-6 space-y-3">
           {REHBER.map((s) => (
             <li key={s.slug}>

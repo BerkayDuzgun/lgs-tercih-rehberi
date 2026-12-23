@@ -4,6 +4,7 @@ import type { OkulTuru, Program } from "./okul";
 import { pageMeta } from "./site";
 import { sigdir } from "./yerMeta";
 import { ILLER, OKULLAR, VERI, type Il, type Okul } from "./yerVerisi";
+import { VERI_YILI } from "./yil";
 
 /**
  * YALNIZ DERLEMEDE: okul türü sayfaları (ülke geneli ve il × tür) ile "en yüksek tabanlı 100 lise".
@@ -83,7 +84,7 @@ export function turMeta(g: TurGrubu, il?: Il) {
   const l = il ? g.iller.find((x) => x.il === il)!.programlar : g.programlar;
   const yer = il ? `${il.ad} ` : "";
   const ad = yer + g.cogul, kisa = yer + g.kisaCogul;
-  const baslik = sigdir([`${ad} taban puanları 2026 – Lise Yolu`, `${ad} taban puanları 2026`, `${kisa} taban puanları 2026 – Lise Yolu`, `${kisa} taban puanları 2026`, `${kisa} taban puanları`].map(cumleBasi), 60);
+  const baslik = sigdir([`${ad} taban puanları ${VERI_YILI} – Lise Yolu`, `${ad} taban puanları ${VERI_YILI}`, `${kisa} taban puanları ${VERI_YILI} – Lise Yolu`, `${kisa} taban puanları ${VERI_YILI}`, `${kisa} taban puanları`].map(cumleBasi), 60);
   const d = l.filter((p) => p.taban != null);
   const sayi = `${sayiYaz(new Set(l.map((p) => p.kod)).size)} okul, ${sayiYaz(l.length)} program`;
   const aralik = d.length > 1 ? ` Tabanlar ${puanYaz(d.at(-1)!.taban)}–${puanYaz(d[0]!.taban)}.` : "";

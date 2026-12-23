@@ -11,6 +11,7 @@ import { alanYaz, bosYerYaz, hazirlikYaz } from "./okulYardim";
 import { Pencere } from "./Pencere";
 import { GecmisTaban } from "./GecmisTaban";
 import { YuzdelikSeridi } from "./YuzdelikSeridi";
+import { EGRI_YILI } from "@/lib/yil";
 
 const BENZER_SINIRI = 12;
 /** Benzerleri: okulun diliminin bu katları arasındaki okullar */
@@ -132,7 +133,7 @@ export function OkulAyrinti({ p, veri, dilim, kapat, sec, bildir }: {
           <Kutu ad="Güncel boş yer" deger={bosYerYaz(p.bosKontenjan)} not="toplam kontenjan değil" />
         </dl>
         <p className="mt-2 text-sm text-soluk">
-          Taban, e-Okul emsal puanıdır ve nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir. ≈ Dilim tabandan 2026 puan dağılımıyla hesaplanır, resmî değildir.
+          Taban, e-Okul emsal puanıdır ve nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir. ≈ Dilim tabandan {EGRI_YILI} puan dağılımıyla hesaplanır, resmî değildir.
         </p>
 
         {dilim != null && (

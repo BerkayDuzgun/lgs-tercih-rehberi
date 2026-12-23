@@ -4,9 +4,13 @@ import { Ld, kirinti } from "@/components/Ld";
 import { puanYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { SITE, pageMeta } from "@/lib/site";
 import { ILLER, VERI, ilYolu, VERI_ETIKETI } from "@/lib/yerVerisi";
+import { VERI_YILI } from "@/lib/yil";
+import { SayfaYolu } from "@/components/YerSayfasi";
 
 const ACIKLAMA = "81 ilde merkezî sınavla öğrenci alan liselerin e-Okul'daki güncel LGS taban puanları, yaklaşık yüzdelik dilimleri ve boş kontenjanları.";
-export const metadata = pageMeta("İllere göre LGS taban puanları 2026 – Lise Yolu", ACIKLAMA, "/il/");
+export const metadata = pageMeta(`İllere göre LGS taban puanları ${VERI_YILI} – Lise Yolu`, ACIKLAMA, "/il/");
+
+const YOL: [string, string][] = [["Lise ara", "/"], ["İller", "/il/"]];
 
 /** Harf dizini: her harfin ilk ili çapa alır */
 const ILK = new Map<string, string>();
@@ -16,16 +20,17 @@ const HARFLER = [...ILK.values()].map((x) => x.slice(5));
 export default function Sayfa() {
   return (
     <main>
-      <Ld veri={kirinti([["Lise ara", "/"], ["İller", "/il/"]])} />
+      <Ld veri={kirinti(YOL)} />
       <Ld veri={{
         "@type": "Dataset", name: "İllere göre LGS taban puanları (e-Okul)", description: ACIKLAMA, url: `${SITE.url}/il/`, inLanguage: "tr",
-        dateModified: VERI.okundu, isBasedOn: "https://e-okul.meb.gov.tr/OrtaOgretim/OKL/OOK06006.aspx", spatialCoverage: "Türkiye",
+        dateModified: VERI.okundu, temporalCoverage: String(VERI_YILI), isAccessibleForFree: true, isBasedOn: "https://e-okul.meb.gov.tr/OrtaOgretim/OKL/OOK06006.aspx", spatialCoverage: "Türkiye",
         creator: { "@type": "Organization", name: SITE.name, url: `${SITE.url}/` },
         distribution: { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE.url}/data/okullar.json` },
       }} />
-      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik="İllere göre LGS taban puanları 2026" />
-      <div className="mx-auto max-w-4xl px-4 pt-6 pb-10">
-        <p className="max-w-2xl">Türkiye genelinde {ILLER.length} ilde {sayiYaz(VERI.programlar.length)} sınavlı lise programı var. İlini seç; okulların e-Okul&apos;daki güncel tabanını, yaklaşık yüzdelik dilimini ve boş yerini gör.</p>
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`İllere göre LGS taban puanları ${VERI_YILI}`} />
+      <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
+        <SayfaYolu yol={YOL} />
+        <p className="mt-3 max-w-2xl">Türkiye genelinde {ILLER.length} ilde {sayiYaz(VERI.programlar.length)} sınavlı lise programı var. İlini seç; okulların e-Okul&apos;daki güncel tabanını, yaklaşık yüzdelik dilimini ve boş yerini gör.</p>
         <p className="mt-3 flex flex-wrap gap-2" data-testid="il-tur-baglanti">
           <a className="secim" href={`${SITE.base}/tur/`}>Okul türlerine göre</a>
           <a className="secim" href={`${SITE.base}/en-yuksek-taban-puanli-liseler/`}>En yüksek tabanlı 100 lise</a>

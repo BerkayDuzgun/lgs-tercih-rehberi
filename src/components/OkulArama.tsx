@@ -5,7 +5,7 @@ import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from
 import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, type Siralama } from "@/lib/arama";
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
-import { usePuan, useYuzdelik, yaz } from "@/lib/store";
+import { useGorunum, usePuan, useYuzdelik, yaz } from "@/lib/store";
 import { yuzdelik } from "@/lib/hesap";
 import { bekleyenleriYaz, useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
 import { YONLER, YON_RENK, YON_SIRASI, bosYonSayaci, yon, yonAciklama, type Yon } from "@/lib/yon";
@@ -150,6 +150,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
   const [d, setD, hazir] = useUrlDurum<Arama>(ARAMA_ILK, ARAMA_URL);
   const set = (p: Partial<Arama>) => setD((x) => ({ ...x, ...p }));
   const kayitli = useYuzdelik();
+  const kayitliGorunum = useGorunum();
   const filtreAcik = useFiltreAcik();
   const aramaRef = useRef<HTMLInputElement>(null);
   useAramaKisayolu(aramaRef);
@@ -176,7 +177,14 @@ export function OkulArama({ okundu }: { okundu: string }) {
   const ilkYukleme = useRef(true);
   useEffect(() => {
     if (!hazir) return;
-    if (ilkYukleme.current) { ilkYukleme.current = false; if (d.dilim == null && kayitli != null) { set({ dilim: kayitli }); return; } }
+    if (ilkYukleme.current) {
+      ilkYukleme.current = false;
+      // Adreste görünüm yoksa bu cihazda en son seçilen görünüm (varsayılan Kart değişmez)
+      const ek: Partial<Arama> = {};
+      if (d.dilim == null && kayitli != null) ek.dilim = kayitli;
+      if (kayitliGorunum === "tablo" && !new URLSearchParams(location.search).has("gorunum")) ek.gorunum = "tablo";
+      if (Object.keys(ek).length) { set(ek); if (ek.dilim != null) return; }
+    }
     if (d.dilim !== kayitli) yaz<number | null>("yuzdelik", d.dilim);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hazir, d.dilim]);
@@ -334,7 +342,8 @@ export function OkulArama({ okundu }: { okundu: string }) {
             <h2 id="sonuc-baslik" className="sr-only">Sonuçlar</h2>
             <div role="group" aria-label="Görünüm" className="inline-flex border border-cizgi-koyu">
               {([["kart", "Kart", LayoutGrid], ["tablo", "Tablo", Table2]] as const).map(([g, ad, Ikon]) => (
-                <button key={g} aria-pressed={d.gorunum === g} onClick={() => set({ gorunum: g })}
+                <button key={g} aria-pressed={d.gorunum === g} onClick={() => { set({ gorunum: g }); yaz("gorunum", g); }}
+                  title={g === "tablo" ? "Daha çok okulu bir bakışta gör; seçimin bu cihazda hatırlanır" : "Okulları kart olarak gör; seçimin bu cihazda hatırlanır"}
                   className={`inline-flex min-h-11 items-center gap-1.5 px-2.5 text-[15px] font-semibold transition-colors sm:px-3 duration-150 ${d.gorunum === g ? "bg-marka text-white" : "bg-yuzey text-murekkep hover:bg-cam-acik"}`}>
                   <Ikon size={16} aria-hidden />{ad}
                 </button>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
+import { KAYNAK_YILI } from "@/lib/yil";
 
 export const metadata = pageMeta(
   "Kullanım koşulları – Lise Yolu",
@@ -29,7 +30,7 @@ export default function Sayfa() {
           <li>Okul verileri MEB e-Okul&apos;daki herkese açık taban puan sayfasından, okunduğu tarihteki hâliyle alınır. Sonradan değişmiş olabilir.</li>
           <li>Puan hesaplayıcının sonucu ve yüzdelik dilimler yaklaşıktır; resmî sonucun yerine geçmez.</li>
           <li>Sitedeki boş kontenjan, e-Okul&apos;daki güncel boş yer sayısıdır; toplam kontenjan değildir.</li>
-          <li>Tercih kuralları ve tarihler MEB&apos;in 2026 belgelerine göre yazılmıştır. Her yıl yeni kılavuz yayımlanır; o yılın kılavuzu esas alınmalıdır.</li>
+          <li>Tercih kuralları ve tarihler MEB&apos;in {KAYNAK_YILI} belgelerine göre yazılmıştır. Her yıl yeni kılavuz yayımlanır; o yılın kılavuzu esas alınmalıdır.</li>
         </ul>
         <p>
           Tercih listeni kesinleştirmeden önce bilgileri e-Okul&apos;dan ve MEB duyurularından kontrol etmek senin sorumluluğundadır.

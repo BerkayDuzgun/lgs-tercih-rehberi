@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
+import { KAYNAK_YILI } from "@/lib/yil";
 
 export const metadata = pageMeta(
   "LGS tercihi: sık sorulan sorular – Lise Yolu",
@@ -10,8 +11,8 @@ export const metadata = pageMeta(
   "/sss/",
 );
 
-const RAPOR = "MEB ÖDSGM, 2026 LGS Kapsamında İlk Yerleştirme Sonuç Raporu";
-const KILAVUZ = "MEB 2026 Merkezî Sınav Başvuru ve Uygulama Kılavuzu, sınav takvimi";
+const RAPOR = `MEB ÖDSGM, ${KAYNAK_YILI} LGS Kapsamında İlk Yerleştirme Sonuç Raporu`;
+const KILAVUZ = `MEB ${KAYNAK_YILI} Merkezî Sınav Başvuru ve Uygulama Kılavuzu, sınav takvimi`;
 const EOKUL = "MEB e-Okul, Ortaöğretim Kurumları Taban Puan Bilgileri";
 /** [soru, yanıt, kaynak]: sayı ya da kural içeren her yanıtın altında kaynağı yazar */
 const SORULAR: [string, string, string?][] = [
@@ -53,7 +54,7 @@ export default function Sayfa() {
       <SayfaBandi etiket="Rehber" baslik="Sık sorulan sorular" />
       <div className="metin">
         <p>
-          Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in 2026 belgelerine göre yazdık; her yanıtın altında kaynağı var. Kullandığımız belgelerin listesi <Link href="/hakkinda/">hakkında</Link> sayfasında.
+          Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in {KAYNAK_YILI} belgelerine göre yazdık; her yanıtın altında kaynağı var. Kullandığımız belgelerin listesi <Link href="/hakkinda/">hakkında</Link> sayfasında.
           Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Lise aramak için <Link href="/">ana sayfadaki aramayı</Link> kullanabilirsin.
         </p>
         {SORULAR.map(([q, a, k], i) => (

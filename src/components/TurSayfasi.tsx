@@ -10,6 +10,7 @@ import type { Program } from "@/lib/okul";
 import { SITE } from "@/lib/site";
 import { DILIM_BANTLARI, EN_YUKSEK_YOLU, IL_TUR_SATIR, TUR_GRUPLARI, TUR_SATIR, bantSay, cumleBasi, ilTurYolu, turYolu, type TurGrubu } from "@/lib/turVerisi";
 import { ILLER, VERI, VERI_ETIKETI, ilYolu, ilceYolu, programOkulYolu, type Il } from "@/lib/yerVerisi";
+import { EGRI_YILI, VERI_YILI } from "@/lib/yil";
 
 const dilim = (p: Program) => (p.taban == null ? "—" : yuzdeYaz(yuzdelik(p.taban)));
 const okulSayisi = (l: Program[]) => new Set(l.map((p) => p.kod)).size;
@@ -20,7 +21,7 @@ export function KaynakNotu() {
     <p className="mt-3 text-sm text-soluk">
       Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
       Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
-      Dilimler, 2026 puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
+      Dilimler, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
       <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}
       <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/nakil-bos-kontenjan-emsal-puan/`}>Emsal puan ve boş kontenjan</a>
     </p>
@@ -50,7 +51,7 @@ export function TurSayfasi({ g, il }: { g: TurGrubu; il?: Il }) {
   return (
     <main>
       <Ld veri={kirinti(yol)} />
-      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${cumleBasi(ad)} taban puanları 2026`} />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${cumleBasi(ad)} taban puanları ${VERI_YILI}`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
         <SayfaYolu yol={yol} />
         <p className="mt-3 max-w-2xl" data-testid="tur-ozet">

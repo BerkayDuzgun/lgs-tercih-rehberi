@@ -6,8 +6,9 @@ import { puanYaz, sayiYaz } from "@/lib/bicim";
 import { SITE, pageMeta } from "@/lib/site";
 import { EN_YUKSEK_YOLU, IL_TUR_ESIGI, IL_TUR_ILCE_PAY, IL_TUR_OKUL_ESIGI, IL_TUR_PAY, IL_TUR_TABAN_ESIGI, TUR_GRUPLARI, cumleBasi, ilTurYolu, turYolu } from "@/lib/turVerisi";
 import { VERI, VERI_ETIKETI } from "@/lib/yerVerisi";
+import { VERI_YILI } from "@/lib/yil";
 
-export const metadata = pageMeta("Okul türlerine göre LGS taban puanları 2026 – Lise Yolu",
+export const metadata = pageMeta(`Okul türlerine göre LGS taban puanları ${VERI_YILI} – Lise Yolu`,
   "Fen, sosyal bilimler, Anadolu, Anadolu imam hatip ve mesleki ve teknik Anadolu liselerinin e-Okul'daki güncel LGS taban puanları; türe ve ile göre.", "/tur/");
 
 const yol: [string, string][] = [["Lise ara", "/"], ["Okul türleri", "/tur/"]];
@@ -16,7 +17,7 @@ export default function Sayfa() {
   return (
     <main>
       <Ld veri={kirinti(yol)} />
-      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik="Okul türlerine göre LGS taban puanları 2026" />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`Okul türlerine göre LGS taban puanları ${VERI_YILI}`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
         <SayfaYolu yol={yol} />
         <p className="mt-3 max-w-2xl" data-testid="tur-hub-ozet">

@@ -8,6 +8,7 @@ import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useBozukKayi
 import { okulDilimi, yon } from "@/lib/yon";
 import { alanYaz, bosYerYaz, useOkulVerisi } from "./okulYardim";
 import { YonEtiketi } from "./OkulKarti";
+import { EGRI_YILI } from "@/lib/yil";
 
 type Satir = { ad: string; deger: (p: Program) => ReactNode; not?: string; enIyi?: (p: Program) => number | null; sayi?: boolean };
 
@@ -15,7 +16,7 @@ const SATIRLAR: Satir[] = [
   { ad: "Okul türü", deger: (p) => p.turAdi },
   { ad: "İl / ilçe", deger: (p) => `${baslik(p.il)} / ${baslik(p.ilce)}` },
   { ad: "Taban (emsal) puan", deger: (p) => puanYaz(p.taban), sayi: true, not: "Nakillerle güncellenir; çizgi, tabanın oluşmadığını gösterir.", enIyi: (p) => p.taban },
-  { ad: "Yaklaşık dilim", deger: (p) => (p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`), sayi: true, not: "Tabandan 2026 dağılımıyla hesaplanır; resmî değildir." },
+  { ad: "Yaklaşık dilim", deger: (p) => (p.taban == null ? "—" : `≈ ${yuzdeYaz(okulDilimi(p))}`), sayi: true, not: `Tabandan ${EGRI_YILI} dağılımıyla hesaplanır; resmî değildir.` },
   { ad: "Güncel boş yer", deger: (p) => bosYerYaz(p.bosKontenjan), sayi: true, not: "e-Okul'daki şu anki boş yer; toplam kontenjan değildir.", enIyi: (p) => p.bosKontenjan },
   { ad: "Hazırlık sınıfı", deger: (p) => (p.hazirlik ? "Var" : "Yok") },
   { ad: "Yabancı dil", deger: (p) => p.dil ?? "—" },
@@ -139,7 +140,7 @@ export function Karsilastirma() {
         </section>
       )}
       <p className="mt-6 text-[15px] text-soluk">Çam renkli kalın değer, o satırdaki en yüksek taban ya da en çok boş kontenjandır; yüksek taban daha iyi okul demek değildir. Ulaşım, okulun programı ve senin ilgi alanın da en az puan kadar önemlidir.</p>
-      {veri && <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {veri.d.kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, 2026 puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>}
+      {veri && <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {veri.d.kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>}
     </>
   );
 }

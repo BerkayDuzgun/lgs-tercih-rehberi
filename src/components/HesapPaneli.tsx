@@ -17,6 +17,7 @@ import { TurNoktasi, YonEtiketi } from "./OkulKarti";
 import { useOkulVerisi, yer } from "./okulYardim";
 import { AdSlot } from "./AdSlot";
 import { YerlesimGercekleri } from "./YerlesimGercekleri";
+import { EGRI_YILI } from "@/lib/yil";
 
 /** Sayfanın tüm durumu; adres çubuğuna yazılır: ?n=15-3.12-2.…&muaf=din,dil&il=Konya&hedef=750641-1 */
 type Durum = { c: Cevaplar; muaf: Muaf; il: string | null; hedef: string | null };
@@ -193,7 +194,7 @@ function Sonuc({ c, muaf, puan, dilim, il }: { c: Cevaplar; muaf: Muaf; puan: nu
           </dl>
         )}
       </div>
-      <p className="mt-3 text-[15px]">MEB standart sapmaları yayımlamadığı için puan birkaç puan sapabilir. Dilim aralığı, eğrinin resmî tablo noktalarından ölçülen sapmasıdır; 2027 dağılımı farklı olabilir.</p>
+      <p className="mt-3 text-[15px]">MEB standart sapmaları yayımlamadığı için puan birkaç puan sapabilir. Dilim aralığı, eğrinin resmî tablo noktalarından ölçülen sapmasıdır; {EGRI_YILI + 1} dağılımı farklı olabilir.</p>
       <p className="mt-2 text-xs text-soluk">Kaynaklar: katsayılar {KAYNAK.katsayi}; standart sapma kestirimi {KAYNAK.sapma}; yüzdelik {KAYNAK.yuzdelik}</p>
 
       {puan != null && dilim != null && (

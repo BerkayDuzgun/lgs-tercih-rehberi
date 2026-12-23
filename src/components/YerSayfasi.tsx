@@ -9,6 +9,7 @@ import { TURLER, type OkulTuru, type Program } from "@/lib/okul";
 import { SITE } from "@/lib/site";
 import { ilTurAdresi } from "@/lib/turVerisi";
 import { ILLER, SATIR_SINIRI, VERI, ilYolu, ilceAdi, ilceYolu, programOkulYolu, type Il, type Ilce, VERI_ETIKETI } from "@/lib/yerVerisi";
+import { EGRI_YILI, VERI_YILI } from "@/lib/yil";
 
 /** Bu sayıdan az programı olan ilde başka illere ve pansiyona yönlendiren bölüm çıkar */
 const AZ_PROGRAM = 10;
@@ -35,7 +36,7 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
   return (
     <main>
       <Ld veri={kirinti(yol)} />
-      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${ad} liseleri taban puanları 2026`} />
+      <SayfaBandi genislik="max-w-4xl" etiket={VERI_ETIKETI} baslik={`${ad} liseleri taban puanları ${VERI_YILI}`} />
       <div className="mx-auto max-w-4xl px-4 pt-4 pb-10">
         <SayfaYolu yol={yol} />
 
@@ -74,7 +75,7 @@ export function YerSayfasi({ il, ilce }: { il: Il; ilce?: Ilce }) {
         <p className="mt-3 text-sm text-soluk">
           Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
           Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
-          Dilimler, 2026 puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
+          Dilimler, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
           <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}
           <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/nakil-bos-kontenjan-emsal-puan/`}>Emsal puan ve boş kontenjan</a>
         </p>
