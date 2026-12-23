@@ -27,7 +27,7 @@ export const REKLAM = {
 export const REKLAM_ACIK = Boolean(REKLAM.istemci) || REKLAM.onizleme;
 
 /** Metin ve araç sayfalarının son içerik değişikliği (site haritası lastmod); içerik değişince güncelleyin */
-export const ICERIK_TARIHI = "2026-12-21";
+export const ICERIK_TARIHI = "2026-12-24";
 /** Site haritasına girecek sabit sayfalar; il ve ilçe sayfaları src/lib/yerVerisi.ts'ten eklenir (/okullar/ artık ana sayfaya yönlenir, haritada yok); yeni sayfa eklerken buraya da ekleyin */
 export const PAGES = ["/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
