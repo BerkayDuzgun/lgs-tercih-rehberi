@@ -14,6 +14,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "eokul_okullar.jsonl"
 DONE = ROOT / "data" / "raw" / "eokul_tamam.json"
 OUT = ROOT / "public" / "data" / "okullar.json"
+# Kuru çalıştırma / yeni yıl denemesi: --raw, --done, --out ile yollar değiştirilebilir (varsayılanlar yukarıda)
+for _ad in ("raw", "done", "out"):
+    if f"--{_ad}" in sys.argv:
+        globals()[_ad.upper()] = pathlib.Path(sys.argv[sys.argv.index(f"--{_ad}") + 1])
 
 
 def sayi(s: str | None) -> float | None:
