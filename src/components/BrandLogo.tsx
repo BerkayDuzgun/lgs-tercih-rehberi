@@ -6,13 +6,13 @@
  */
 export const AMBLEM_VIEWBOX = "0 0 32 32";
 export const AMBLEM_PATHS = [
-  { d: "M3 11L9.5 9L14.5 27H8Z", rol: "ana" }, // sol sayfa: çam (koyu zeminde fildişi)
-  { d: "M22.5 5L29 3L24 27H17.5Z", rol: "vurgu" }, // sağ sayfa: terracotta
+  { d: "M3 11L9.5 9L14.5 27H8Z", rol: "ana" }, // sol sayfa: teal (koyu zeminde fildişi)
+  { d: "M22.5 5L29 3L24 27H17.5Z", rol: "vurgu" }, // sağ sayfa: amber
 ] as const;
 
 const RENK = {
-  acik: { ana: "#1B5E4B", vurgu: "#C85A32" },
-  koyu: { ana: "#FBF9F4", vurgu: "#EE9473" },
+  acik: { ana: "#115E59", vurgu: "#D97706" },
+  koyu: { ana: "#FBF9F4", vurgu: "#F59E0B" },
 } as const;
 
 type Ozellik = {

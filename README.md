@@ -139,7 +139,7 @@ Konmayan yerler: üst bant, arama ve puan/net giriş panelleri, süzgeçler, pen
   - Bağlantılar: altbilgi (her sayfa), `/il/`, il sayfasındaki tür tablosu (sayfası olan tür), lise türleri rehberi. Testler: `tests/tur.test.ts`.
 - Site haritasında `lastmod`: il/ilçe sayfalarında verinin okunduğu gün, diğerlerinde `src/lib/site.ts` içindeki `ICERIK_TARIHI`. Metin değişince bu tarihi güncelleyin.
 - Hizmet çalışanının kaynağı `src/pwa/sw.js`. `src/app/sw.js/route.ts` her derlemede sürüm damgası ekleyip `/sw.js` olarak yazar. Sayfalar önce ağdan, veri önce önbellekten gelir; başka kökenler (reklam) hiç önbelleğe alınmaz. Yeni sürüm, açık sekmeler kapanınca devreye girer.
-- `public/og-v2.png` (paylaşım görseli; ad ve amblem ortadaki 630×630 karede, WhatsApp kare kırpar), `icon-*.png`, `apple-touch-icon.png`, `ekran/*.png` ve manifest kısayol simgeleri `kisayol-*.png` (96×96; Bubblewrap simgesiz kısayolu atlar) hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir.
+- `public/og-v2.png` (paylaşım görseli; ad ve amblem ortadaki 630×630 karede, WhatsApp kare kırpar), `icon-*.png`, `apple-touch-icon.png`, `ekran/*.png` ve manifest kısayol simgeleri `kisayol-*.png` (96×96; Bubblewrap simgesiz kısayolu atlar) hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir. Yenileme 15d (24.12.2026): amblem teal zemin üzerinde fildişi + amber (#115E59, #FBF9F4, #F59E0B); `icon-maskable-512.png` amblemi merkezden %35 yarıçapta (güvenli alan %40); `favicon.ico` 16 ve 32 px PNG girdili.
 - Google Play (TWA) için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanırsa derleme `/.well-known/assetlinks.json` üretir. Uygulama siteyi Chrome üzerinden açar; gizlilik politikasında “Android uygulaması” bölümü vardır.
 
 ## Yayınlama
