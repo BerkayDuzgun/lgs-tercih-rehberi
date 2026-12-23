@@ -18,6 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     screenshots: [
       { src: `${b}/ekran/arama.png`, type: "image/png", sizes: "1080x1920", form_factor: "narrow", label: "Yüzdelik dilimine göre lise arama" },
+      { src: `${b}/ekran/okul.png`, type: "image/png", sizes: "1080x1920", form_factor: "narrow", label: "Okul ayrıntısı: taban, yaklaşık dilim ve boş yer" },
       { src: `${b}/ekran/hesapla.png`, type: "image/png", sizes: "1080x1920", form_factor: "narrow", label: "Netten puan ve yüzdelik hesaplama" },
       { src: `${b}/ekran/tercihler.png`, type: "image/png", sizes: "1080x1920", form_factor: "narrow", label: "Tercih listesi taslağı" },
     ],
