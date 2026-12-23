@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { yuzdeYaz } from "@/lib/bicim";
 import type { Program } from "@/lib/okul";
 import { TERCIH_SINIRI, kiyasDegistir, KIYAS_SINIRI, listeDegistir, useKiyas, useListe, useYuzdelik } from "@/lib/store";
-import { YONLER, YON_RENK, yon } from "@/lib/yon";
+import { YONLER, yon } from "@/lib/yon";
+import { YonEtiketi } from "./YonEtiketi";
 
 /** Okul sayfasındaki adalar arasında tek bildirim alanı: düğmeler olay yollar, OkulEylem gösterir */
 const OLAY = "lgs-okul-bildir";
@@ -26,7 +27,7 @@ export function OkulEylem({ l }: { l: Program[] }) {
     return () => window.removeEventListener(OLAY, f);
   }, []);
   return (
-    <section aria-label="Tercih listesi" className="mt-4 rounded-2xl border border-cizgi bg-yuzey px-4 py-3" data-testid="okul-eylem">
+    <section aria-label="Tercih listesi" className="mt-4 rounded-2xl border border-cizgi bg-yuzey px-4 py-3 shadow-sm" data-testid="okul-eylem">
       <ul className="divide-y divide-cizgi">
         {l.map((p) => {
           const listede = liste.includes(p.id), kiyasta = kiyas.includes(p.id), y = yon(p, dilim);
@@ -34,7 +35,7 @@ export function OkulEylem({ l }: { l: Program[] }) {
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
               {l.length > 1 && <span className="min-w-0 flex-1 basis-40 text-[15px] leading-snug font-medium">{p.turAdi}<small className="block text-sm font-normal text-soluk">{[p.hazirlik ? "hazırlıklı" : null, p.dil].filter(Boolean).join(" · ")}</small></span>}
               <span className="flex flex-1 flex-wrap gap-2 sm:flex-none">
-                <button className={`${listede ? "dugme-ana" : "dugme-sade"} flex-1 px-3 whitespace-nowrap`} aria-pressed={listede} onClick={() => listeyeEkle(p, listede)}>
+                <button className={`${listede ? "dugme-sade border-cam text-cam" : "dugme-ana"} flex-1 px-3 whitespace-nowrap`} aria-pressed={listede} onClick={() => listeyeEkle(p, listede)}>
                   {listede ? <Check size={17} aria-hidden /> : <Plus size={17} aria-hidden />}{listede ? "Listede" : "Listeye ekle"}
                 </button>
                 <button className={`dugme-sade px-3 ${kiyasta ? "border-cam text-cam" : ""}`} aria-pressed={kiyasta}
@@ -49,8 +50,8 @@ export function OkulEylem({ l }: { l: Program[] }) {
       <p className="mt-1 text-[15px] text-soluk" data-testid="okul-yon">
         {dilim == null
           ? <>Dilimini hesaplarsan bu okulun sana göre Çok zor, İddialı, Hedef ya da Güçlü ihtimal olduğunu gösteririz. <Link prefetch={false} href="/hesapla/" className="flex min-h-11 w-fit items-center font-medium text-cam underline underline-offset-4">Netlerden dilimi hesapla</Link></>
-          : <span className="inline-flex min-h-11 flex-wrap items-center gap-x-2">Kayıtlı dilimin <b className="sayi text-murekkep">{yuzdeYaz(dilim)}</b>:
-            {l.length === 1 && (yon(l[0]!, dilim) ? <span className={`border-l-[3px] pl-1.5 font-semibold text-murekkep ${YON_RENK[yon(l[0]!, dilim)!].serit}`}>{YONLER[yon(l[0]!, dilim)!].ad}</span> : "taban oluşmadığı için yön yok")}
+          : <span className="inline-flex min-h-11 flex-wrap items-center gap-x-2"><span>Kayıtlı dilimine (<b className="sayi text-murekkep">{yuzdeYaz(dilim)}</b>) göre bu okul</span>
+            {l.length === 1 && (yon(l[0]!, dilim) ? <YonEtiketi y={yon(l[0]!, dilim)} /> : "taban oluşmadığı için yön yok")}
             {l.length > 1 && <span>{l.map((p) => yon(p, dilim)).filter(Boolean).map((y) => YONLER[y!].ad).join(", ") || "taban oluşmadığı için yön yok"}</span>}
           </span>}
       </p>

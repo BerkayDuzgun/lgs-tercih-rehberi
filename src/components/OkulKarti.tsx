@@ -3,7 +3,7 @@ import { Check, Plus } from "lucide-react";
 import { TURLER, type OkulTuru, type Program } from "@/lib/okul";
 import { puanYaz, yuzdeYaz } from "@/lib/bicim";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe } from "@/lib/store";
-import { YONLER, YON_RENK, okulDilimi, type Yon } from "@/lib/yon";
+import { okulDilimi, type Yon } from "@/lib/yon";
 import { BOS_YOK, alanYaz, hazirlikYaz, yer } from "./okulYardim";
 import { YuzdelikSeridi } from "./YuzdelikSeridi";
 
@@ -11,15 +11,8 @@ export function TurNoktasi({ tur }: { tur: OkulTuru }) {
   return <i aria-hidden className={`inline-block size-2.5 shrink-0 rounded-full ${TURLER[tur].zemin}`} />;
 }
 
-/** Yön etiketi: ince renkli sol şerit + metin (renk tek başına anlam taşımaz) */
-export function YonEtiketi({ y, buyuk }: { y: Yon | null; buyuk?: boolean }) {
-  if (!y) return null;
-  return (
-    <span className={`inline-flex items-center border-l-[3px] pl-1.5 font-semibold whitespace-nowrap text-murekkep ${buyuk ? "text-[15px]" : "text-[13px]"} ${YON_RENK[y].serit}`}>
-      {YONLER[y].ad}
-    </span>
-  );
-}
+import { YonEtiketi } from "./YonEtiketi";
+export { YonEtiketi };
 
 const doluMesaj = `Tercih taslağın dolu (${TERCIH_SINIRI}/${TERCIH_SINIRI}). Yeni okul için önce Tercihler'den birini çıkar.`;
 /** Listeye ekle / çıkar; sınır dolunca bildir() ile söyler */
@@ -72,12 +65,12 @@ export function OkulKarti({ p, ac, y, aday, puan, bildir }: { p: Program; ac: ()
           <span className="font-medium text-murekkep">{TURLER[p.tur].kisa}</span>
           {p.dil && <><span aria-hidden>·</span><span className="font-medium text-murekkep">{p.dil}</span></>}
           <span aria-hidden>·</span><span>{yer(p)}</span>
-          <span className="ml-auto"><YonEtiketi y={y} /></span>
         </p>
         <h3 className="mt-1 text-[17px] leading-snug font-semibold">
           {/* Başlık düğmesi kartın tamamını kaplar; alttaki düğmeler z-10 ile üstte kalır */}
           <button className="text-left after:absolute after:inset-0 after:content-[''] hover:text-cam focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-terra" onClick={ac}>{p.ad}</button>
         </h3>
+        {y && <p className="mt-1"><YonEtiketi y={y} /></p>}
         {p.alan && <p className="text-sm font-medium text-murekkep" data-testid="kart-alan">{alanYaz(p.alan)}</p>}
         <dl className="mt-2 grid grid-cols-3 border-y border-cizgi py-1.5">
           <div><dt className="etiket">Taban</dt><dd className="sayi text-lg font-semibold">{puanYaz(p.taban)}</dd></div>

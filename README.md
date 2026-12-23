@@ -130,7 +130,7 @@ Konmayan yerler: üst bant, arama ve puan/net giriş panelleri, süzgeçler, pen
 
 - İl/ilçe sayfaları derlemede `src/lib/yerVerisi.ts` ile `okullar.json`dan üretilir. İlçe sayfası eşiği 5 program (tamamı il sayfasına sığmayan ilde 3) ve ilin en çok %70'idir; daha küçük ilçeler yalnız il tablosunda görünür, böylece aynı içerik iki sayfada tekrarlanmaz.
 - İnce sayfa ölçütü: noindex sayfa yok; az veriyle sayfa üretilmez. İlçe sayfası yukarıdaki eşikle; il sayfası 81 ilin hepsinde ("<il> liseleri" aramasının tam yanıtı), 10 programdan azı olan ilde ayrıca pansiyon ve Türkiye geneli aramaya yönlendiren bölüm çıkar (`AZ_PROGRAM`, `YerSayfasi.tsx`). Okul sayfası her kurum kodu için üretilir; her birinde en az bir taban ya da boş yer değeri bulunur (2026-12-23: 1444/1444). Bu oran düşerse taban ve boş yeri olmayan okullar haritadan çıkarılıp noindex yapılmalı.
-- Yapılandırılmış veri yalnız sayfada görünen bilgiyle kurulur: BreadcrumbList (görünür sayfa yoluyla aynı), HighSchool (ad, ilçe/il, MEB kurum kodu), /il/ Dataset, ana sayfada WebSite ve Organization, SSS FAQPage (Google bu sonucu artık yalnız resmî sağlık/kamu sitelerinde gösteriyor; işaretleme zararsız).
+- Yapılandırılmış veri yalnız sayfada görünen bilgiyle kurulur: BreadcrumbList (görünür sayfa yoluyla aynı), HighSchool (ad, ilçe/il, MEB kurum kodu; `@id` = sayfa#okul ve `mainEntityOfPage`, `url` okulun kendi sitesi olmadığı için yok), /il/ Dataset (`temporalCoverage` = `VERI_YILI`; e-Okul verisinin lisansı belirsiz olduğu için `license` yok), ana sayfada WebSite ve Organization, SSS FAQPage (Google bu sonucu artık yalnız resmî sağlık/kamu sitelerinde gösteriyor; işaretleme zararsız).
 - **Arama niyeti sayfaları** (`src/lib/turVerisi.ts`, ölçütler oradaki sabitlerle aynı; değişirse ikisini birlikte değiştirin). Ölçüt altındaki sayfa üretilmez (noindex değil) ve haritaya girmez:
   - `/tur/`: okul türleri merkezi (5 tür, sayılar ve taban aralığı).
   - `/tur/<tür>/` ("fen liseleri taban puanları"): veride programı olan her tür için açılır (5 tür). Türkiye’de tabanı en yüksek 20 program, illere göre tablo (ilin en yüksek tabanlı okulu ile), yaklaşık dilim bantlarına göre program sayısı, tamamı süzgeçli aramada (`/?tur=…`); il dağılımı tablosu.
@@ -139,8 +139,8 @@ Konmayan yerler: üst bant, arama ve puan/net giriş panelleri, süzgeçler, pen
   - Bağlantılar: altbilgi (her sayfa), `/il/`, il sayfasındaki tür tablosu (sayfası olan tür), lise türleri rehberi. Testler: `tests/tur.test.ts`.
 - Site haritasında `lastmod`: il/ilçe sayfalarında verinin okunduğu gün, diğerlerinde `src/lib/site.ts` içindeki `ICERIK_TARIHI`. Metin değişince bu tarihi güncelleyin.
 - Hizmet çalışanının kaynağı `src/pwa/sw.js`. `src/app/sw.js/route.ts` her derlemede sürüm damgası ekleyip `/sw.js` olarak yazar. Sayfalar önce ağdan, veri önce önbellekten gelir; başka kökenler (reklam) hiç önbelleğe alınmaz. Yeni sürüm, açık sekmeler kapanınca devreye girer.
-- `public/og-v2.png` (paylaşım görseli; ad ve amblem ortadaki 630×630 karede, WhatsApp kare kırpar), `icon-*.png`, `apple-touch-icon.png` ve `ekran/*.png` hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir.
-- Google Play (TWA) için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanırsa derleme `/.well-known/assetlinks.json` üretir.
+- `public/og-v2.png` (paylaşım görseli; ad ve amblem ortadaki 630×630 karede, WhatsApp kare kırpar), `icon-*.png`, `apple-touch-icon.png`, `ekran/*.png` ve manifest kısayol simgeleri `kisayol-*.png` (96×96; Bubblewrap simgesiz kısayolu atlar) hazır görsellerdir. Amblem ya da ekranlar değişirse yeniden üretilmelidir.
+- Google Play (TWA) için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanırsa derleme `/.well-known/assetlinks.json` üretir. Uygulama siteyi Chrome üzerinden açar; gizlilik politikasında “Android uygulaması” bölümü vardır.
 
 ## Yayınlama
 

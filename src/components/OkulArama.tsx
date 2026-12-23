@@ -2,6 +2,7 @@
 import { LayoutGrid, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { ARAMA_ILK, ARAMA_URL, SIRALAR, anahtar, suz, suzgecSayisi, type Arama, type Siralama } from "@/lib/arama";
 import { baslik, girdiOku, girdiYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
 import { TURLER, type Program } from "@/lib/okul";
@@ -98,8 +99,8 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
               {YON_SIRASI.map((y) => (
                 <button key={y} aria-pressed={d.yon.includes(y)} title={yonAciklama(y, d.dilim)}
                   onClick={() => set({ yon: d.yon.includes(y) ? d.yon.filter((x) => x !== y) : [...d.yon, y] })}
-                  className={`flex min-h-12 flex-col justify-center border border-l-4 border-cizgi-koyu px-3 py-1 text-left transition-colors duration-150 sm:min-w-36 ${YON_RENK[y].serit} ${d.yon.includes(y) ? "bg-cam-acik ring-1 ring-cam" : "bg-yuzey hover:bg-cam-acik/50"}`}>
-                  <span className="text-sm leading-tight font-semibold">{YONLER[y].ad}</span>
+                  className={`flex min-h-12 flex-col justify-center rounded-md border border-cizgi-koyu px-3 py-1 text-left transition-colors duration-150 sm:min-w-36 ${d.yon.includes(y) ? "bg-cam-acik ring-1 ring-cam" : "bg-yuzey hover:bg-cam-acik/50"}`}>
+                  <span className="yon-nokta text-sm leading-tight font-semibold" style={{ "--yon": YON_RENK[y].css } as CSSProperties}>{YONLER[y].ad}</span>
                   <Sayac n={sayac[y]} className="text-xl leading-tight font-semibold" />
                 </button>
               ))}
@@ -112,7 +113,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
             <details className="mt-2 text-sm text-soluk">
               <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> programın tabanı belli olmadığı için etiketi yok</span>}</summary>
               <ul className="mt-1 grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
-                {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {yonAciklama(y, d.dilim)}.</li>)}
+                {YON_SIRASI.map((y) => <li key={y}><b className="yon-nokta text-murekkep" style={{ "--yon": YON_RENK[y].css } as CSSProperties}>{YONLER[y].ad}:</b> {yonAciklama(y, d.dilim)}.</li>)}
               </ul>
               <p className="mt-1">Yerleşme tahmini değildir: okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir. Sınırlar (özellikle “Çok zor”: okulun dilimi seninkinin yarısından küçük) sitenin yorumudur, MEB&apos;in bir sınıflandırması değildir. “Boş yer” bugün nakil için kalan yerdir; gelecek yılın kontenjanı değildir; 0 görmek, okulun gelecek yıl öğrenci almayacağı anlamına gelmez.</p>
             </details>
@@ -288,7 +289,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
             )}
             <p className={`col-span-2 text-sm text-white/85 md:self-center ${d.il ? "md:col-span-3 xl:col-span-1" : "md:col-span-1"}`}>
               <span className="hidden sm:inline">Dilimini bilmiyor musun? </span>
-              <button className="inline-flex min-h-11 items-center rounded-md border border-white/70 bg-white/10 px-3 font-semibold text-white hover:bg-white/20" onClick={() => setHesap("netler")}>Netlerden hesapla</button>
+              <button className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("netler")}>Netlerden hesapla</button>
               <button className="ml-3 inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4" onClick={() => setHesap("puan")}>Puandan çevir</button>
             </p>
           </div>

@@ -94,7 +94,7 @@ export function OkulSayfasi({ o }: { o: Okul }) {
             <div key={a} className="min-w-0 px-3 py-3 sm:px-4">
               <dt className="etiket leading-tight">{a}</dt>
               <dd className="sayi mt-1 text-[22px] leading-none font-semibold sm:text-3xl">{d}</dd>
-              <dd className="mt-1.5 text-xs leading-snug text-soluk">{n}</dd>
+              <dd className="mt-1.5 text-[13px] leading-snug text-soluk">{n}</dd>
             </div>
           ))}
         </dl>

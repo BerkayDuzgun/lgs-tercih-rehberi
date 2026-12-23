@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link2, Printer } from "lucide-react";
 import { baslik, girdiYaz, puanYaz, yuzdeYaz } from "@/lib/bicim";
 import {
@@ -313,8 +314,8 @@ function UygunOkullar({ dilim, il, iller, setIl, hedef, setHedef, programlar, ta
         <>
           <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Yöne göre okul sayısı" data-testid="yon-sayaclari">
             {YON_SIRASI.map((y) => (
-              <li key={y} className={`border-l-4 bg-krem px-2 py-2 sm:px-3 ${YON_RENK[y].serit}`} data-yon={y} data-sayi={sonuc.sayilar[y]}>
-                <span className="block text-sm font-semibold">{YONLER[y].ad}</span>
+              <li key={y} className="rounded-md border border-cizgi bg-krem px-2 py-2 sm:px-3" data-yon={y} data-sayi={sonuc.sayilar[y]}>
+                <span className="yon-nokta text-sm font-semibold" style={{ "--yon": YON_RENK[y].css } as CSSProperties}>{YONLER[y].ad}</span>
                 <span className="sayi text-2xl font-semibold">{sonuc.sayilar[y].toLocaleString("tr-TR")}</span>
                 <span className="block text-xs text-soluk">okul</span>
               </li>

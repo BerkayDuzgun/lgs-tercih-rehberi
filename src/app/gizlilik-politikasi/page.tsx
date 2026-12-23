@@ -77,6 +77,15 @@ export default function Sayfa() {
           teknik zorunluluk nedeniyle IP adresi ve tarayıcı bilgisi gibi erişim kayıtlarını tutabilir.
         </p>
 
+        <h2>Android uygulaması</h2>
+        <p data-testid="android-uygulama">
+          Lise Yolu&apos;nun Google Play&apos;deki Android uygulaması ayrı bir program değildir: bu siteyi telefonundaki Chrome tarayıcısı
+          üzerinden (Trusted Web Activity ile) tam ekran açar. Uygulama kendi başına veri toplamaz ve bize ek bir bilgi göndermez.
+          Tercih taslağın, puanın ve diğer kayıtların bu sayfada anlatıldığı gibi tarayıcının yerel depolama alanında kalır. Çerez ve
+          reklam tercihlerin de sitedekiyle aynıdır; uygulamada yaptığın seçim sitedeki çerez bildirimiyle aynı şekilde işler.
+          Uygulamayı indirmen ve güncellemenle ilgili bilgiler Google Play&apos;in kendi koşullarına tabidir.
+        </p>
+
         <h2>KVKK kapsamındaki hakların</h2>
         <p>
           6698 sayılı Kişisel Verilerin Korunması Kanunu&apos;nun 11. maddesi uyarınca kişisel verilerinin işlenip işlenmediğini öğrenme,
@@ -89,7 +98,7 @@ export default function Sayfa() {
         <p>
           Siteye yeni bir hizmet eklenirse bu metni güncelleriz. Önemli bir değişiklik olduğunda çerez tercihini yeniden sorabiliriz.
         </p>
-        <p data-testid="son-guncelleme">Son güncelleme: 22 Aralık 2026.</p>
+        <p data-testid="son-guncelleme">Son güncelleme: 24 Aralık 2026.</p>
       </div>
     </main>
   );

@@ -32,7 +32,7 @@ const Rozet = ({ sayi, ust }: { sayi: number; ust?: boolean }) =>
 /** Bant üzerindeki rozet: sabit çam zemin üzerinde beyaz kapsül, çam rakam (her iki temada aynı) */
 const BantRozet = ({ sayi }: { sayi: number }) =>
   sayi > 0 ? (
-    <span aria-hidden="true" data-n={sayi} className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FBF9F4] px-1.5 font-mono text-xs leading-none font-semibold text-marka tabular-nums after:content-[attr(data-n)]" />
+    <span aria-hidden="true" data-n={sayi} className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber px-1.5 font-mono text-xs leading-none font-semibold text-[#1f2422] tabular-nums after:content-[attr(data-n)]" />
   ) : null;
 
 /**

@@ -278,10 +278,8 @@ export function TercihListesi() {
                   <span className="sayi w-6 shrink-0 pt-0.5 text-right text-lg font-semibold text-soluk">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     {p ? <>
-                      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                        <p className="min-w-0 text-lg leading-snug font-semibold break-words hyphens-auto">{p.ad}</p>
-                        {y && <YonEtiketi y={y} />}
-                      </div>
+                      <p className="min-w-0 text-lg leading-snug font-semibold break-words hyphens-auto">{p.ad}</p>
+                      {y && <p className="mt-1"><YonEtiketi y={y} /></p>}
                       <p className="mt-0.5 text-[15px] break-words"><span aria-hidden="true" className={`mr-1.5 inline-block size-2 rounded-full align-middle ${TURLER[p.tur].zemin}`} /><span className="font-medium">{okulAlt(p)}</span><span className="text-soluk"> · {yer(p)}</span></p>
                       <dl className="mt-2 grid grid-cols-3 gap-x-2 text-[15px]">
                         <div className="min-w-0"><dt className="etiket">Taban</dt><dd className="sayi">{puanYaz(p.taban)}</dd></div>
@@ -321,9 +319,9 @@ export function TercihListesi() {
             {kopyalandi ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span aria-live="polite">{kopyalandi ? "Kopyalandı" : "Kopyala"}</span>
           </button>
           {paylasabilir && <button type="button" className="dugme-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>}
-          <button type="button" className="dugme-sade" onClick={() => { if (window.confirm("Taslaktaki bütün okullar silinsin mi?")) { setOnceki(liste); yaz("liste", []); } }}><Trash2 size={18} aria-hidden />Temizle</button>
         </div>
-        <p className="mt-2 text-sm text-soluk" data-testid="coklu-ogrenci">Birden çok öğrenci için: listeyi Kopyala ya da Paylaş ile bağlantı olarak kaydet, sonra Temizle.</p>
+        <p className="mt-3"><button type="button" className="dugme -ml-4 text-terra-koyu" onClick={() => { if (window.confirm("Taslaktaki bütün okullar silinsin mi?")) { setOnceki(liste); yaz("liste", []); } }}><Trash2 size={18} aria-hidden />Taslağı temizle</button></p>
+        <p className="mt-2 text-sm text-soluk" data-testid="coklu-ogrenci">Birden çok öğrenci için: listeyi Kopyala ya da Paylaş ile bağlantı olarak kaydet, sonra taslağı temizle.</p>
         <p aria-live="polite" data-testid="paylas-mesaj" className="text-[15px] text-cam empty:hidden">{paylasMesaj}</p>
         {kopyaHata && <p role="alert" className="mt-2 text-[15px] text-terra-koyu">Tarayıcın kopyalamaya izin vermedi; listeyi elle seçip kopyalayabilirsin.</p>}
 

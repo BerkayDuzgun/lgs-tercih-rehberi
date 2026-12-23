@@ -31,8 +31,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1B5E4B" },
-    { media: "(prefers-color-scheme: dark)", color: "#1B5E4B" },
+    { media: "(prefers-color-scheme: light)", color: "#115E59" },
+    { media: "(prefers-color-scheme: dark)", color: "#115E59" },
   ],
 };
 export default function Yerlesim({ children }: { children: ReactNode }) {

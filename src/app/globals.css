@@ -1,12 +1,14 @@
 @import "tailwindcss";
-/* Lise Yolu: fildişi zemin, beyaz yüzey, çam vurgu, terracotta ikinci vurgu, kum çizgi. Hiyerarşi tipografi ve 1 px çizgiyle kurulur. */
+/* Lise Yolu: fildişi zemin, beyaz yüzey, teal vurgu, amber ikinci vurgu, kum çizgi. Renk belirteçleri yalnız burada (Yenileme 15). Hiyerarşi tipografi ve 1 px çizgiyle kurulur. */
 @theme {
-  /* Marka yüzeyi: bant ve araç paneli (her iki temada aynı koyu çam) */
-  --color-marka: #1b5e4b; --color-marka-koyu: #134638;
+  /* Marka yüzeyi: bant ve araç paneli (her iki temada aynı koyu teal; beyaz metinle 7,6:1) */
+  --color-marka: #115e59; --color-marka-koyu: #134e4a;
   --color-krem: #fbf9f4; --color-yuzey: #ffffff; --color-murekkep: #1f2422; --color-soluk: #5b605d; --color-cizgi: #e7e2d8; --color-cizgi-koyu: #cfc8b9;
   /* cam: etkileşim metni/çerçevesi (koyu temada açılır); dolu düğmeler bg-marka kullanır */
-  --color-cam: #1b5e4b; --color-cam-koyu: #134638; --color-cam-acik: #e9f0ec;
-  --color-terra: #c85a32; --color-terra-koyu: #a3461f; --color-terra-acik: #f8ebe3;
+  --color-cam: #0f766e; --color-cam-koyu: #115e59; --color-cam-acik: #e6f2ef;
+  /* terra: ikinci vurgu (amber ailesi): uyarı çizgisi, odak halkası, rozet. Metinde terra-koyu (beyazda 7:1) */
+  --color-terra: #b45309; --color-terra-koyu: #92400e; --color-terra-acik: #fdf1e1;
+  --color-amber: #f59e0b;
   /* Yön renkleri: her yerde aynı dört renk, her zaman metinle birlikte (src/lib/yon.ts) */
   --color-yon-cokzor: #8b1e2d; --color-yon-iddiali: #c85a32; --color-yon-hedef: #b8860b; --color-yon-guclu: #2f8f5b;
   /* Okul türü şeritleri: yön renkleriyle karışmasın diye ayrı, soğuk aile */
@@ -19,8 +21,8 @@
   :root {
     color-scheme: dark;
     --color-krem: #0f1513; --color-yuzey: #161e1b; --color-murekkep: #e8e6e0; --color-soluk: #a3aaa6; --color-cizgi: #27312d; --color-cizgi-koyu: #3a4641;
-    --color-cam: #6cc3a0; --color-cam-koyu: #8fd6b8; --color-cam-acik: #1c3329;
-    --color-terra: #e07a52; --color-terra-koyu: #f0a07e; --color-terra-acik: #3a221a;
+    --color-cam: #5ccfbf; --color-cam-koyu: #8fe0d4; --color-cam-acik: #14302d;
+    --color-terra: #f0a43a; --color-terra-koyu: #f7c172; --color-terra-acik: #3a2a14;
     --color-yon-cokzor: #f2a0aa; --color-yon-iddiali: #e07a52; --color-yon-hedef: #e0b04a; --color-yon-guclu: #5cc08a;
     --color-tur-fen: #4aa3c0; --color-tur-anadolu: #7f9be0; --color-tur-sosyal: #c9a56a; --color-tur-ihl: #93b86a; --color-tur-mesleki: #9aa6ae; --color-tur-diger: #8a8f8b;
   }
@@ -70,6 +72,12 @@
   .secim { @apply inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-cizgi-koyu bg-yuzey px-3 text-[15px] font-medium text-murekkep hover:border-cam; }
   .secim[aria-pressed="true"] { @apply border-marka bg-marka text-white; }
   /* Küçük mono etiket: bölüm başlıkları, sütun adları */
+  /* Yön etiketi: renkli nokta + metin, yönün renginde hafif zemin (--yon satır içinde verilir) */
+  .yon-hap { @apply inline-flex max-w-full items-center gap-1.5 rounded-full px-2 py-0.5 leading-tight font-semibold text-murekkep; background: color-mix(in srgb, var(--yon) 13%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yon) 40%, transparent); }
+  .yon-hap::before { content: ""; @apply size-2 shrink-0 rounded-full; background: var(--yon); }
+  /* Yön sayacı/açıklaması: yön hapıyla aynı renkli nokta (şerit yalnız okul türü için) */
+  .yon-nokta { @apply inline-flex items-center gap-1.5; }
+  .yon-nokta::before { content: ""; @apply size-2.5 shrink-0 rounded-full; background: var(--yon); }
   .etiket { @apply font-mono text-xs font-medium tracking-wider text-soluk uppercase; }
   /* Sayılar: mono, eşit genişlik */
   .sayi { @apply font-mono tabular-nums; }
