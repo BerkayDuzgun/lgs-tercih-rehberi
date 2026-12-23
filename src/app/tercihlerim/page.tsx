@@ -6,7 +6,7 @@ import { VERI_ETIKETI } from "@/lib/yerVerisi";
 
 export const metadata = pageMeta(
   "LGS tercih listesi taslağı (10 okul) – Lise Yolu",
-  "10 okulluk LGS tercih taslağını hazırla ve sırala, İddialı / Hedef / Güçlü ihtimal dengesini gör; listeni yazdır veya WhatsApp ile paylaş.",
+  "10 okulluk LGS tercih taslağını hazırla ve sırala, Çok zor / İddialı / Hedef / Güçlü ihtimal dengesini gör; listeni yazdır veya WhatsApp ile paylaş.",
   "/tercihlerim/",
 );
 

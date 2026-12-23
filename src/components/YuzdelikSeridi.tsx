@@ -1,5 +1,5 @@
 import { yuzdeYaz } from "@/lib/bicim";
-import { YON_RENK, YON_SINIRLARI, type Yon } from "@/lib/yon";
+import { YON_RENK, oranYonu, type Yon } from "@/lib/yon";
 
 /**
  * Yüzdelik şeridi: okulun ≈ dilimi ile adayın dilimini 0–100 genel yüzdelik ölçeğinde gösterir.
@@ -15,8 +15,7 @@ const yx = (v: number) => `${x(v).toFixed(3)}%`;
 /** yon() ile aynı sınırlar; burada Program yerine iki dilim değeri var */
 function yonDilim(okul: number, aday: number): Yon | null {
   if (aday <= 0) return null;
-  const oran = okul / aday;
-  return oran < YON_SINIRLARI.iddiali ? "iddiali" : oran < YON_SINIRLARI.guclu ? "hedef" : "guclu";
+  return oranYonu(okul / aday);
 }
 
 const CENTIKLER = [1, 5, 10, 25, 50, 100];

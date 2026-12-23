@@ -7,8 +7,8 @@
   /* cam: etkileşim metni/çerçevesi (koyu temada açılır); dolu düğmeler bg-marka kullanır */
   --color-cam: #1b5e4b; --color-cam-koyu: #134638; --color-cam-acik: #e9f0ec;
   --color-terra: #c85a32; --color-terra-koyu: #a3461f; --color-terra-acik: #f8ebe3;
-  /* Yön renkleri: her yerde aynı üç renk, her zaman metinle birlikte (src/lib/yon.ts) */
-  --color-yon-iddiali: #c85a32; --color-yon-hedef: #b8860b; --color-yon-guclu: #2f8f5b;
+  /* Yön renkleri: her yerde aynı dört renk, her zaman metinle birlikte (src/lib/yon.ts) */
+  --color-yon-cokzor: #8b1e2d; --color-yon-iddiali: #c85a32; --color-yon-hedef: #b8860b; --color-yon-guclu: #2f8f5b;
   /* Okul türü şeritleri: yön renkleriyle karışmasın diye ayrı, soğuk aile */
   --color-tur-fen: #0e4d64; --color-tur-anadolu: #3b5ba9; --color-tur-sosyal: #8a6d3b; --color-tur-ihl: #4d6b2f; --color-tur-mesleki: #5e6a73; --color-tur-diger: #8a8f8b;
   --font-sans: var(--font-dm), system-ui, sans-serif; --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -21,7 +21,7 @@
     --color-krem: #0f1513; --color-yuzey: #161e1b; --color-murekkep: #e8e6e0; --color-soluk: #a3aaa6; --color-cizgi: #27312d; --color-cizgi-koyu: #3a4641;
     --color-cam: #6cc3a0; --color-cam-koyu: #8fd6b8; --color-cam-acik: #1c3329;
     --color-terra: #e07a52; --color-terra-koyu: #f0a07e; --color-terra-acik: #3a221a;
-    --color-yon-iddiali: #e07a52; --color-yon-hedef: #e0b04a; --color-yon-guclu: #5cc08a;
+    --color-yon-cokzor: #f2a0aa; --color-yon-iddiali: #e07a52; --color-yon-hedef: #e0b04a; --color-yon-guclu: #5cc08a;
     --color-tur-fen: #4aa3c0; --color-tur-anadolu: #7f9be0; --color-tur-sosyal: #c9a56a; --color-tur-ihl: #93b86a; --color-tur-mesleki: #9aa6ae; --color-tur-diger: #8a8f8b;
   }
 }

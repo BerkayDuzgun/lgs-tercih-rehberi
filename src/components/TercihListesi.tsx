@@ -7,7 +7,7 @@ import { girdiOku, girdiYaz, puanYaz, sayiYaz, tarihYaz, yuzdeYaz } from "@/lib/
 import { KAYNAK, yuzdelik } from "@/lib/hesap";
 import { TURLER, type Program } from "@/lib/okul";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, tasi, useBozukKayit, useKiyas, useListe, usePuan, useYuzdelik, yaz } from "@/lib/store";
-import { YONLER, YON_SIRASI, adaydanIyi, okulDilimi, yon, yonAciklama, type Yon } from "@/lib/yon";
+import { YONLER, YON_SIRASI, adaydanIyi, bosYonSayaci, cokZorCogu, okulDilimi, yon, yonAciklama } from "@/lib/yon";
 import { BrandLogo } from "./BrandLogo";
 import { YonEtiketi } from "./OkulKarti";
 import { BOS_YOK, okulAlt, useOkulVerisi, yer } from "./okulYardim";
@@ -158,7 +158,7 @@ function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { 
         </tbody>
       </table>
       <p className="mt-3 text-[9.5pt]">Taslaktır; resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
-      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Yön (İddialı · Hedef · Güçlü ihtimal) okulun dilimi ile senin dilimin kıyasıdır, yerleşme tahmini değildir. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır. Lise Yolu · liseyolu.com.tr</p>
+      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Yön (Çok zor · İddialı · Hedef · Güçlü ihtimal) okulun dilimi ile senin dilimin kıyasıdır, yerleşme tahmini değildir. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır. Lise Yolu · liseyolu.com.tr</p>
     </div>
   );
 }
@@ -179,12 +179,14 @@ export function TercihListesi() {
   const tabanli = bilinen.filter((p) => p.taban != null);
 
   // Yön dağılımı (yalnızca dilim varken)
-  const dagilim: Record<Yon, number> = { iddiali: 0, hedef: 0, guclu: 0 };
+  const dagilim = bosYonSayaci();
   if (dilim != null) for (const p of bilinen) { const y = yon(p, dilim); if (y) dagilim[y]++; }
   const tabansiz = bilinen.length - tabanli.length;
 
   // Denge uyarıları: en az 3 bilinen okul varken
   const riskli = dilim != null && bilinen.length >= 3 && tabanli.length > 0 && tabanli.every((p) => adaydanIyi(p, dilim));
+  // "Listenin çoğu Çok zor": tabanı olan okulların yarısından fazlası
+  const cokZor = dilim != null && bilinen.length >= 3 && cokZorCogu(dagilim, tabanli.length);
   const tekTur = bilinen.length >= 3 && new Set(bilinen.map((p) => p.tur)).size === 1 ? TURLER[bilinen[0]!.tur].ad : null;
 
   const metin = [
@@ -249,10 +251,11 @@ export function TercihListesi() {
         <p className="mt-2 text-[15px]" data-testid="yerel-hatirlatma"><b>Unutma:</b> e-Okul&apos;da önce yerel yerleştirme (adrese göre) tercihini yapman gerekir; bu taslak LGS puanıyla yapılan merkezî tercihler içindir.{" "}
           <Link className="text-cam underline underline-offset-4" href="/rehber/yerel-yerlestirme-nasil-yapilir/">Nasıl yapılır?</Link></p>
 
-        {bilinen.length >= 3 && (riskli || tekTur || dilim == null) && (
+        {bilinen.length >= 3 && (riskli || cokZor || tekTur || dilim == null) && (
           <div role="status" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
+            {cokZor && <Uyari><span data-testid="cok-zor-uyari">Listenin çoğu <b>Çok zor</b>: {dagilim.cokzor} okulun dilimi seninkinin yarısından küçük.</span> Bu okulları istiyorsan listede tutabilirsin; ama yanlarına Hedef ve Güçlü ihtimal okullar eklemek açıkta kalma riskini azaltır.</Uyari>}
             {riskli && <Uyari>Listendeki okulların hepsi, senin diliminden daha iyi dilimden öğrenci almış. Bu tabanlar değişebilir; ama listenin sonuna diliminin gerisinde kalan, gerçekten gitmek isteyeceğin birkaç okul eklemek açıkta kalma riskini azaltır.</Uyari>}
-            {dilim == null && <Uyari>Dilimini girersen listenin dengesini gösteririz: hangi okulların iddialı, hangilerinin güçlü ihtimal olduğunu.</Uyari>}
+            {dilim == null && <Uyari>Dilimini girersen listenin dengesini gösteririz: hangi okulların çok zor ya da iddialı, hangilerinin güçlü ihtimal olduğunu.</Uyari>}
             {tekTur && <Uyari>Listendeki okulların hepsi {tekTur}. Başka türden birkaç okul eklemek yerleşme şansını artırır.</Uyari>}
           </div>
         )}
@@ -285,7 +288,7 @@ export function TercihListesi() {
                         <div className="min-w-0"><dt className="etiket"><abbr title="Güncel boş kontenjan" className="no-underline">Boş yer</abbr></dt><dd className="sayi">{sayiYaz(p.bosKontenjan)}{p.bosKontenjan === 0 && <span className="block text-xs leading-tight text-soluk">{BOS_YOK}</span>}</dd></div>
                       </dl>
                       {puan != null && p.taban != null && (
-                        <p className="mt-1 text-sm text-soluk">Kayıtlı puanın tabandan ≈ <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}{puan < p.taban && y === "hedef" ? ": Hedef, yani ulaşılabilir ama garanti değil." : puan < p.taban && y === "iddiali" ? ": iddialı bir tercih." : ""}</p>
+                        <p className="mt-1 text-sm text-soluk">Kayıtlı puanın tabandan ≈ <span className="sayi text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> {puan >= p.taban ? "yüksek" : "düşük"}{puan < p.taban && y === "hedef" ? ": Hedef, yani ulaşılabilir ama garanti değil." : puan < p.taban && y === "iddiali" ? ": iddialı bir tercih." : puan < p.taban && y === "cokzor" ? ": çok zor bir tercih." : ""}</p>
                       )}
                     </> : veri || hata
                       ? <p className="text-[15px]">Kodu <span className="sayi">{id}</span> olan okulun bilgisi bulunamadı{veri && !veri.d.tamam ? " (veri okuması sürüyor)" : ""}. Listeden çıkarabilirsin.</p>
@@ -326,7 +329,7 @@ export function TercihListesi() {
         <section aria-labelledby="not-baslik" className="mt-8 border-t border-cizgi pt-4 text-[15px] text-soluk">
           <h2 id="not-baslik" className="etiket">Bilmen gerekenler</h2>
           <p className="mt-2">MEB 2026 yerleştirme raporuna göre merkezî sınavla öğrenci alan okullardan en fazla {TERCIH_SINIRI} tercih yapılır ve önce yerel yerleştirme tercihi yapmak zorunludur. Resmî tercihini MEB&apos;in açtığı tercih ekranından yap; taban puanlar nakillerle değişebilir. “Boş yer”, e-Okul’daki güncel boş kontenjandır; toplam kontenjan değildir.</p>
-          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır.</p>
+          <p className="mt-2">Yön etiketi bir tahmin değildir; okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilimle seninkini kıyaslayan bir yön göstergesidir. Okul dilimleri puandan 2026 dağılımıyla yaklaşık hesaplanır. Sınırlar sitenin yorumudur, MEB&apos;in bir sınıflandırması değildir: “Çok zor” için okulun dilimi seninkinin yarısından küçük olmalı; bu, İddialı sınırının (0,7 kat) bir adım ötesidir (0,7 × 0,7 ≈ 0,5).</p>
           <dl className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {YON_SIRASI.map((y) => (
               <div key={y} className="flex flex-wrap items-baseline gap-x-2">

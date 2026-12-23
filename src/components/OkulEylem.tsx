@@ -48,7 +48,7 @@ export function OkulEylem({ l }: { l: Program[] }) {
       </ul>
       <p className="mt-1 text-[15px] text-soluk" data-testid="okul-yon">
         {dilim == null
-          ? <>Dilimini hesaplarsan bu okulun sana göre İddialı, Hedef ya da Güçlü ihtimal olduğunu gösteririz. <Link prefetch={false} href="/hesapla/" className="flex min-h-11 w-fit items-center font-medium text-cam underline underline-offset-4">Netlerden dilimi hesapla</Link></>
+          ? <>Dilimini hesaplarsan bu okulun sana göre Çok zor, İddialı, Hedef ya da Güçlü ihtimal olduğunu gösteririz. <Link prefetch={false} href="/hesapla/" className="flex min-h-11 w-fit items-center font-medium text-cam underline underline-offset-4">Netlerden dilimi hesapla</Link></>
           : <span className="inline-flex min-h-11 flex-wrap items-center gap-x-2">Kayıtlı dilimin <b className="sayi text-murekkep">{yuzdeYaz(dilim)}</b>:
             {l.length === 1 && (yon(l[0]!, dilim) ? <span className={`border-l-[3px] pl-1.5 font-semibold text-murekkep ${YON_RENK[yon(l[0]!, dilim)!].serit}`}>{YONLER[yon(l[0]!, dilim)!].ad}</span> : "taban oluşmadığı için yön yok")}
             {l.length > 1 && <span>{l.map((p) => yon(p, dilim)).filter(Boolean).map((y) => YONLER[y!].ad).join(", ") || "taban oluşmadığı için yön yok"}</span>}

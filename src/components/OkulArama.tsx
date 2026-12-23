@@ -8,7 +8,7 @@ import { TURLER, type Program } from "@/lib/okul";
 import { usePuan, useYuzdelik, yaz } from "@/lib/store";
 import { yuzdelik } from "@/lib/hesap";
 import { bekleyenleriYaz, useAramaKisayolu, useUrlDurum } from "@/lib/urlDurum";
-import { YONLER, YON_RENK, YON_SIRASI, yon, yonAciklama, type Yon } from "@/lib/yon";
+import { YONLER, YON_RENK, YON_SIRASI, bosYonSayaci, yon, yonAciklama, type Yon } from "@/lib/yon";
 import { AdSlot } from "./AdSlot";
 import { filtreAc, useFiltreAcik } from "./aramaDurumu";
 import { BosDurum } from "./BosDurum";
@@ -71,7 +71,7 @@ const YETENEK = /güzel\s*sanat|spor\s*lise|yetenek|müzik|resim\s*lise|gsl\b/i;
 
 function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama>) => void; kume: Program[]; toplam: number }) {
   const sayac = useMemo(() => {
-    const m: Record<Yon | "yok", number> = { iddiali: 0, hedef: 0, guclu: 0, yok: 0 };
+    const m: Record<Yon | "yok", number> = { ...bosYonSayaci(), yok: 0 };
     for (const p of kume) m[yon(p, d.dilim) ?? "yok"]++;
     return m;
   }, [kume, d.dilim]);
@@ -86,7 +86,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
           <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">Farkı nedir?</Link></p>}
         <p className="text-sm text-soluk" data-testid="taban-emsal">Taban: e-Okul&apos;daki güncel emsal puan; nakillerle değişir, ilk yerleştirme tabanından farklı olabilir.</p>
         {d.dilim == null ? (
-          <div className="mt-1 text-[15px] text-soluk">Dilimini yazınca okullar senin için <b className="text-murekkep">İddialı · Hedef · Güçlü ihtimal</b> diye ayrılır.{" "}
+          <div className="mt-1 text-[15px] text-soluk">Dilimini yazınca okullar <b className="text-murekkep">Çok zor · İddialı · Hedef · Güçlü ihtimal</b> diye ayrılır.{" "}
             <details className="inline"><summary className="inline cursor-pointer font-medium text-cam underline underline-offset-4">Neden yüzdelik?</summary>
               <span className="mt-1 block">Sınavın zorluğu her yıl değiştiği için aynı puan farklı yıllarda farklı başarıyı gösterir. Yüzdelik dilim ise o yıl sınava girenler arasındaki yerini gösterir; okulları kıyaslamak için daha sağlam bir ölçüdür.</span>
             </details>
@@ -94,7 +94,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
         ) : (
           <>
             <p className="mt-1 text-sm text-soluk">Kutuya dokun: yalnız o okulları göster.</p>
-            <div role="group" aria-label="Yön göstergesi" className="mt-1.5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            <div role="group" aria-label="Yön göstergesi" className="mt-1.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {YON_SIRASI.map((y) => (
                 <button key={y} aria-pressed={d.yon.includes(y)} title={yonAciklama(y, d.dilim)}
                   onClick={() => set({ yon: d.yon.includes(y) ? d.yon.filter((x) => x !== y) : [...d.yon, y] })}
@@ -111,10 +111,10 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
             )}
             <details className="mt-2 text-sm text-soluk">
               <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-cam">Nasıl ayırıyoruz?{sayac.yok > 0 && <span className="ml-2 font-normal text-soluk">· tabanı oluşmamış <span data-testid="tabansiz" className="sayi">{sayiYaz(sayac.yok)}</span> programın tabanı belli olmadığı için etiketi yok</span>}</summary>
-              <ul className="mt-1 grid gap-1 sm:grid-cols-3">
+              <ul className="mt-1 grid gap-1 sm:grid-cols-2 lg:grid-cols-4">
                 {YON_SIRASI.map((y) => <li key={y} className={`border-l-[3px] pl-2 ${YON_RENK[y].serit}`}><b className="text-murekkep">{YONLER[y].ad}:</b> {yonAciklama(y, d.dilim)}.</li>)}
               </ul>
-              <p className="mt-1">Yerleşme tahmini değildir: okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir. “Boş yer” bugün nakil için kalan yerdir; gelecek yılın kontenjanı değildir; 0 görmek, okulun gelecek yıl öğrenci almayacağı anlamına gelmez.</p>
+              <p className="mt-1">Yerleşme tahmini değildir: okulun e-Okul&apos;daki güncel tabanına karşılık gelen yaklaşık dilim seninkiyle kıyaslanır. Tabanlar nakillerle ve yıldan yıla değişir. Sınırlar (özellikle “Çok zor”: okulun dilimi seninkinin yarısından küçük) sitenin yorumudur, MEB&apos;in bir sınıflandırması değildir. “Boş yer” bugün nakil için kalan yerdir; gelecek yılın kontenjanı değildir; 0 görmek, okulun gelecek yıl öğrenci almayacağı anlamına gelmez.</p>
             </details>
           </>
         )}

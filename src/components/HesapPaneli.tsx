@@ -10,7 +10,7 @@ import {
 import type { Program } from "@/lib/okul";
 import { yaz } from "@/lib/store";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
-import { YONLER, YON_RENK, YON_SIRASI, okulDilimi, yon, type Yon } from "@/lib/yon";
+import { YONLER, YON_RENK, YON_SIRASI, bosYonSayaci, okulDilimi, yon, type Yon } from "@/lib/yon";
 import { DenemeTakibi, muafOku, muafYaz, uzunTarih, bugun } from "./DenemeTakibi";
 import { HedefNet, artisYaz, netYaz } from "./HedefNet";
 import { TurNoktasi, YonEtiketi } from "./OkulKarti";
@@ -275,7 +275,7 @@ function UygunOkullar({ dilim, il, iller, setIl, hedef, setHedef, programlar, ta
 }) {
   const sonuc = useMemo(() => {
     if (!programlar || dilim == null) return null;
-    const gruplar: Record<Yon, { p: Program; od: number }[]> = { iddiali: [], hedef: [], guclu: [] };
+    const gruplar: Record<Yon, { p: Program; od: number }[]> = { cokzor: [], iddiali: [], hedef: [], guclu: [] };
     for (const p of programlar) {
       if (il && p.il !== il) continue;
       const y = yon(p, dilim);
@@ -284,7 +284,9 @@ function UygunOkullar({ dilim, il, iller, setIl, hedef, setHedef, programlar, ta
     const yakin = (l: { p: Program; od: number }[]) => [...l].sort((a, b) => Math.abs(a.od - dilim) - Math.abs(b.od - dilim));
     const idd = yakin(gruplar.iddiali).slice(0, 2), guc = yakin(gruplar.guclu).slice(0, 2);
     const hed = yakin(gruplar.hedef).slice(0, 8 - idd.length - guc.length);
-    return { sayilar: { iddiali: gruplar.iddiali.length, hedef: gruplar.hedef.length, guclu: gruplar.guclu.length }, liste: [...hed, ...idd, ...guc] };
+    const sayilar = bosYonSayaci();
+    for (const y of YON_SIRASI) sayilar[y] = gruplar[y].length;
+    return { sayilar, liste: [...hed, ...idd, ...guc] };
   }, [programlar, dilim, il]);
   const dilimYaz = dilim == null ? "" : girdiYaz(yuvarla(dilim));
 
@@ -308,7 +310,7 @@ function UygunOkullar({ dilim, il, iller, setIl, hedef, setHedef, programlar, ta
         <p className="mt-3 text-[15px] text-soluk">Okul verisi yükleniyor…</p>
       ) : (
         <>
-          <ul className="mt-4 grid grid-cols-3 gap-2" aria-label="Yöne göre okul sayısı" data-testid="yon-sayaclari">
+          <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Yöne göre okul sayısı" data-testid="yon-sayaclari">
             {YON_SIRASI.map((y) => (
               <li key={y} className={`border-l-4 bg-krem px-2 py-2 sm:px-3 ${YON_RENK[y].serit}`} data-yon={y} data-sayi={sonuc.sayilar[y]}>
                 <span className="block text-sm font-semibold">{YONLER[y].ad}</span>
