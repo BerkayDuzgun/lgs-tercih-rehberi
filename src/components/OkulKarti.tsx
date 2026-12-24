@@ -78,7 +78,7 @@ export function OkulKarti({ p, ac, y, aday, puan, bildir }: { p: Program; ac: ()
           <div><dt className="etiket">Boş yer</dt><dd className="sayi text-lg font-semibold">{p.bosKontenjan ?? "—"}{p.bosKontenjan === 0 && <span className="block text-xs leading-tight font-normal text-soluk">{BOS_YOK}</span>}</dd></div>
         </dl>
         {puan != null && p.taban != null && (
-          <p className="mt-1.5 text-sm text-soluk" data-testid="puan-farki">Girdiğin puan ({puanYaz(puan)}) tabandan <span className="sayi font-semibold text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> puan {puan >= p.taban ? "yüksek" : "düşük"}</p>
+          <p className="mt-1.5 text-sm text-soluk" data-testid="puan-farki">Puanın ({puanYaz(puan)}) tabandan <span className="sayi font-semibold text-murekkep">{puanYaz(Math.abs(puan - p.taban))}</span> puan {puan >= p.taban ? "yüksek" : "düşük"}</p>
         )}
         <YuzdelikSeridi okul={dilim} aday={aday} kucuk className="mt-2" />
         <p className="mt-2 text-sm text-soluk">

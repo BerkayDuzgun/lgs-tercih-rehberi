@@ -46,7 +46,7 @@ export function Karsilastirma() {
   const satirlar: Satir[] = [
     ...SATIRLAR.slice(0, 4),
     ...(dilim != null ? [{
-      ad: "Yön", not: "Geçmiş tabana göre yön göstergesi; tahmin değildir.",
+      ad: "Yön", not: "e-Okul'daki güncel tabana göre yön göstergesi; tahmin değildir.",
       deger: (p: Program) => { const y = yon(p, dilim); return y ? <YonEtiketi y={y} /> : "—"; },
     }] : []),
     ...(puan != null ? [{
