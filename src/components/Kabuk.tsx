@@ -45,8 +45,18 @@ const SayiEki = ({ n }: { n: number }) => (n > 0 ? <span className="sr-only">, {
  * Sayfa başlık bandı: marka bandının hemen altında, aynı çam yüzeyde beyaz h1 (sayfanın tek h1'i).
  * Kâğıtta arka plan basılmadığı için siyah metne döner; gizlenmesi istenirse yazdirmadaGizle.
  */
-/** Kardeş siteler: sabit https alan adları */
-const KARDES: [string, string, string][] = [["Üniversite Yolu", "https://universiteyolu.com", "YKS"], ["Kadro Yolu", "https://kadroyolu.com.tr", "KPSS"]];
+/** Kardeş siteler: aynı ekibin diğer sınav rehberleri (sabit https alan adları) */
+const KARDES: { url: string; ad: string; tur: string; yayinda: boolean }[] = [
+  { url: "https://universiteyolu.com", ad: "Üniversite Yolu", tur: "YKS tercih rehberi", yayinda: true },
+  { url: "https://kadroyolu.com.tr", ad: "Kadro Yolu", tur: "KPSS tercih rehberi", yayinda: true },
+  { url: "https://lisansustuyolu.com", ad: "Lisansüstü Yolu", tur: "ALES rehberi", yayinda: false },
+  { url: "https://uzmanlikyolu.com", ad: "Uzmanlık Yolu", tur: "TUS tercih rehberi", yayinda: false },
+  { url: "https://disuzmanyolu.com", ad: "Diş Uzman Yolu", tur: "DUS tercih rehberi", yayinda: false },
+];
+/* Yayında olmayan site gösterilmez (kırık bağlantı yayımlanmaz). Açmak için yayinda: true yap
+   ya da derleme ortamında NEXT_PUBLIC_KARDES_YAYINDA="lisansustuyolu.com,uzmanlikyolu.com" gibi alan adlarını ver. */
+const ACIK = (process.env.NEXT_PUBLIC_KARDES_YAYINDA ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const KARDES_GORUNEN = KARDES.filter((k) => k.yayinda || ACIK.includes(new URL(k.url).hostname));
 
 export function SayfaBandi({ etiket, baslik, genislik = "max-w-2xl", yazdirmadaGizle, children }: {
   etiket?: string; baslik: string; genislik?: string; yazdirmadaGizle?: boolean; children?: ReactNode;
@@ -150,10 +160,10 @@ export function Kabuk({ children }: { children: ReactNode }) {
           <nav aria-labelledby="kardes-baslik" className="mt-2" data-testid="kardes">
             <p id="kardes-baslik" className="pt-2">Diğer rehberler</p>
             <ul className="-ml-2 flex flex-wrap">
-              {KARDES.map(([ad, url, not]) => (
+              {KARDES_GORUNEN.map(({ ad, url, tur }) => (
                 <li key={url}>
                   <a href={url} className="inline-flex min-h-11 items-center px-2 text-murekkep underline-offset-4 hover:underline">
-                    {ad}<span className="ml-1 text-soluk">· {not} tercih rehberi</span>
+                    {ad}<span className="ml-1 text-soluk">· {tur}</span>
                   </a>
                 </li>
               ))}
