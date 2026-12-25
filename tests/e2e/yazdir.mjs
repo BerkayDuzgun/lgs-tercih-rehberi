@@ -19,7 +19,7 @@ const tum = DUS ? JSON.parse(readFileSync(`${OUT}/data/programlar.json`, "utf8")
   : JSON.parse(readFileSync(`${OUT}/data/okullar.json`, "utf8")).programlar.map((p) => p.id);
 const SINIR = DUS ? 30 : 10;
 const liste = tum.slice(0, SINIR), baska = tum.slice(SINIR, SINIR + 3);
-const KESIN = /kesin değil/i, KAYNAK = /Kaynak:/, TARIH = /\b\d{1,2} (Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık) 20\d\d\b/;
+const KESIN = /kesin değil/i, KAYNAK = /Kaynak( belge)?:/, TARIH = /\b\d{1,2} (Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık) 20\d\d\b/;
 const SITE_AD = DUS ? "Diş Uzman Yolu" : "Lise Yolu";
 
 const s = createServer((q, r) => sun(q, r, { public: OUT, trailingSlash: true }));

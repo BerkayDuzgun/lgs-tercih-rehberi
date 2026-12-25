@@ -1,4 +1,5 @@
 import { Ld } from "@/components/Ld";
+import { JsGerekli } from "@/components/JsGerekli";
 import { OkulArama } from "@/components/OkulArama";
 import { Baglantilar } from "@/components/YerSayfasi";
 import { SITE, pageMeta } from "@/lib/site";
@@ -20,6 +21,7 @@ export default function Sayfa() {
           potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } },
         { "@type": "Organization", "@id": `${SITE.url}/#kurum`, name: SITE.name, url: `${SITE.url}/`, logo: `${SITE.url}/icon-512.png` },
       ] }} />
+      <div className="mx-auto max-w-6xl px-4"><JsGerekli arac="Lise arama aracı" /></div>
       <OkulArama okundu={VERI.okundu} />
       <div className="yazdirma mx-auto max-w-6xl px-4">
         <Baglantilar baslik="İllere göre LGS taban puanları" liste={[...buyuk.map((x): [string, string] => [x.ad, ilYolu(x)]), ["Bütün iller", "/il/"]]} />

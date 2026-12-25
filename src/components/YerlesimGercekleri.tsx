@@ -143,7 +143,7 @@ export function YerlesimGercekleri({ dilim }: { dilim: number | null }) {
         {dilim != null && dilim <= 5 && <Dilim5 dilim={dilim} />}
       </div>
       <p className="mt-4 border-t border-cizgi pt-2 text-xs text-soluk" data-testid="yerlesim-kaynak">
-        Kaynak: <a className="underline underline-offset-2 hover:text-cam" href={Y.url} target="_blank" rel="noopener noreferrer">{Y.kaynak}</a>. Oranlar ilk yerleştirmeye aittir; nakil ve ek yerleştirme dahil değildir.
+        Kaynak belge: <a className="underline underline-offset-2 hover:text-cam" href={Y.url} target="_blank" rel="noopener noreferrer">{Y.kaynak}</a>, yayım tarihi: —. Oranlar ilk yerleştirmeye aittir; nakil ve ek yerleştirme dahil değildir.
       </p>
     </section>
   );

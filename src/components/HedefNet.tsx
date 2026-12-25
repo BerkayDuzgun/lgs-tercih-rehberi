@@ -52,7 +52,7 @@ export function HedefNet({ c, muaf, hedef, setHedef, programlar, harita, hata, y
           {hata ? (
             <p className="mt-2 text-[15px]">Okul verisi yüklenemedi. <button type="button" className="dugme px-2 text-cam underline underline-offset-4" onClick={yeniden}>Tekrar dene</button></p>
           ) : !programlar ? (
-            <p className="mt-2 text-[15px] text-soluk">Okul verisi yükleniyor…</p>
+            <p className="js-gerek mt-2 text-[15px] text-soluk">Okul verisi yükleniyor…</p>
           ) : terimler.length > 0 && aramaAnahtari(q).length >= 2 && oneriler.length === 0 ? (
             <p className="mt-2 text-[15px]" aria-live="polite">Bu aramayla eşleşen okul yok.</p>
           ) : oneriler.length > 0 && (
@@ -76,7 +76,7 @@ export function HedefNet({ c, muaf, hedef, setHedef, programlar, harita, hata, y
         </div>
       )}
 
-      {hedef && !programlar && !hata && <p className="mt-4 text-[15px] text-soluk">Okul verisi yükleniyor…</p>}
+      {hedef && !programlar && !hata && <p className="js-gerek mt-4 text-[15px] text-soluk">Okul verisi yükleniyor…</p>}
       {hedef && hata && <p className="mt-4 text-[15px]">Okul verisi yüklenemedi. <button type="button" className="dugme px-2 text-cam underline underline-offset-4" onClick={yeniden}>Tekrar dene</button></p>}
       {hedef && programlar && !p && (
         <div className="mt-4">

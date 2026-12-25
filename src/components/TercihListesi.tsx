@@ -159,9 +159,19 @@ function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { 
         </tbody>
       </table>
       <p className="mt-3 text-[9.5pt]">Taslaktır, kesin değildir: yerleşme sonucunu göstermez. Resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
-      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Yön (Çok zor · İddialı · Hedef · Güçlü ihtimal) okulun dilimi ile senin dilimin kıyasıdır, yerleşme tahmini değildir. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır. Lise Yolu · liseyolu.com.tr</p>
+      <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak belge: {kaynak ?? "MEB e-Okul"}{okundu && <> (son okuma {tarihYaz(okundu)})</>}, yayım tarihi: —. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Yön (Çok zor · İddialı · Hedef · Güçlü ihtimal) okulun dilimi ile senin dilimin kıyasıdır, yerleşme tahmini değildir. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır. Lise Yolu · liseyolu.com.tr</p>
     </div>
   );
+}
+
+/** Taşır ve odağı taşınan satırla götürür: düğme uca varıp devre dışı kalınca odak sayfaya düşmesin (klavye) */
+function tasiOdakla(id: string, i: number, j: number, yon: "y" | "a") {
+  tasi(i, j);
+  requestAnimationFrame(() => {
+    const bul = (y: "y" | "a") => document.querySelector<HTMLButtonElement>(`[data-tasi="${y}-${CSS.escape(id)}"]`);
+    const hedef = bul(yon);
+    (hedef && !hedef.disabled ? hedef : bul(yon === "y" ? "a" : "y"))?.focus();
+  });
 }
 
 export function TercihListesi() {
@@ -255,7 +265,7 @@ export function TercihListesi() {
         {bilinen.length >= 3 && (riskli || cokZor || tekTur || dilim == null) && (
           <div role="status" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
             {cokZor && <Uyari><span data-testid="cok-zor-uyari">Listenin çoğu <b>Çok zor</b>: {dagilim.cokzor} okulun dilimi seninkinin yarısından küçük.</span> Bu okulları istiyorsan listede tutabilirsin; ama yanlarına Hedef ve Güçlü ihtimal okullar eklemek açıkta kalma riskini azaltır.</Uyari>}
-            {riskli && <Uyari>Listendeki okulların hepsi, senin diliminden daha iyi dilimden öğrenci almış. Bu tabanlar değişebilir; ama listenin sonuna diliminin gerisinde kalan, gerçekten gitmek isteyeceğin birkaç okul eklemek açıkta kalma riskini azaltır.</Uyari>}
+            {riskli && !cokZor && <Uyari>Listendeki okulların hepsi, senin diliminden daha iyi dilimden öğrenci almış. Bu tabanlar değişebilir; ama listenin sonuna diliminin gerisinde kalan, gerçekten gitmek isteyeceğin birkaç okul eklemek açıkta kalma riskini azaltır.</Uyari>}
             {dilim == null && <Uyari>Dilimini girersen listenin dengesini gösteririz: hangi okulların çok zor ya da iddialı, hangilerinin güçlü ihtimal olduğunu.</Uyari>}
             {tekTur && <Uyari>Listendeki okulların hepsi {tekTur}. Başka türden birkaç okul eklemek yerleşme şansını artırır.</Uyari>}
           </div>
@@ -295,9 +305,9 @@ export function TercihListesi() {
                   </div>
                 </div>
                 <div className="flex items-center justify-end gap-1 border-t border-cizgi px-1 py-1">
-                  {i > 1 && <button type="button" className="dugme px-0" onClick={() => tasi(i, 0)} aria-label={`${i + 1}. tercihi en üste taşı`} title="En üste taşı"><ArrowUpToLine size={20} /></button>}
-                  <button type="button" className="dugme px-0" disabled={i === 0} onClick={() => tasi(i, i - 1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} /></button>
-                  <button type="button" className="dugme px-0" disabled={i === liste.length - 1} onClick={() => tasi(i, i + 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} /></button>
+                  {i > 1 && <button type="button" className="dugme px-0" onClick={() => tasiOdakla(id, i, 0, "y")} aria-label={`${i + 1}. tercihi en üste taşı`} title="En üste taşı"><ArrowUpToLine size={20} /></button>}
+                  <button type="button" className="dugme px-0" data-tasi={`y-${id}`} disabled={i === 0} onClick={() => tasiOdakla(id, i, i - 1, "y")} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={20} /></button>
+                  <button type="button" className="dugme px-0" data-tasi={`a-${id}`} disabled={i === liste.length - 1} onClick={() => tasiOdakla(id, i, i + 1, "a")} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={20} /></button>
                   <button type="button" className="secim disabled:opacity-45" aria-pressed={kiyas.includes(id)}
                     disabled={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI}
                     title={!kiyas.includes(id) && kiyas.length >= KIYAS_SINIRI ? `En fazla ${KIYAS_SINIRI} okul kıyaslanabilir` : undefined} onClick={() => kiyasDegistir(id)}>

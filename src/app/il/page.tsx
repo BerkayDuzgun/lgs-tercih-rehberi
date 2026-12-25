@@ -1,4 +1,5 @@
 import { SayfaBandi } from "@/components/Kabuk";
+import { okulKaynakNotu } from "@/lib/kaynakNotu";
 import { TabloSuzgeci } from "@/components/TabloSuzgeci";
 import { Ld, kirinti } from "@/components/Ld";
 import { puanYaz, sayiYaz, tarihYaz } from "@/lib/bicim";
@@ -48,7 +49,7 @@ export default function Sayfa() {
             return <tr key={il.slug} data-ad={il.ad} id={ILK.get(il.slug)} className="scroll-mt-4"><th scope="row"><a href={SITE.base + ilYolu(il)}>{il.ad}</a></th><td>{il.programlar.length}</td><td>{puanYaz(d[0]?.taban)}</td><td>{puanYaz(d.at(-1)?.taban)}</td></tr>;
           })}</tbody>
         </table></div>
-        <p className="mt-3 text-sm text-soluk">Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir.</p>
+        <p className="mt-3 max-w-[75ch] text-sm text-soluk">{okulKaynakNotu(VERI.kaynak, VERI.okundu)} Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir.</p>
       </div>
     </main>
   );

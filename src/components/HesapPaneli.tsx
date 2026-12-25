@@ -256,7 +256,7 @@ function Nasil({ c, muaf, puan, dilim }: { c: Cevaplar; muaf: Muaf; puan: number
         <h3 className="mt-4 font-semibold">2. Puan</h3>
         <p className="mt-1">MSP = 100 + 400 × (katkı toplamı ÷ en çok toplamı)</p>
         <p className="sayi mt-1 break-words" data-testid="formul">= 100 + 400 × ({iki(pay)} ÷ {iki(payda)}) ≈ {puanYaz(puan)}</p>
-        <p className="mt-1 text-sm text-soluk">Kaynak: {KAYNAK.olcek}</p>
+        <p className="mt-1 text-sm text-soluk">Kaynak belge: {KAYNAK.olcek}, yayım tarihi: —</p>
 
         <h3 className="mt-4 font-semibold">3. Yüzdelik dilim</h3>
         <p className="mt-1">MEB ulusal puan–yüzdelik tablosu yayımlamadığı için yerleştirme sonuçlarındaki taban puan/yüzdelik çiftlerinden ara değer hesaplanır.</p>
@@ -264,7 +264,7 @@ function Nasil({ c, muaf, puan, dilim }: { c: Cevaplar; muaf: Muaf; puan: number
           Puanın iki tablo noktası arasında: <span className="sayi">{puanYaz(alt[0])} puan → {yuzdeYaz(alt[1])}</span> ve <span className="sayi">{puanYaz(ust[0])} puan → {yuzdeYaz(ust[1])}</span>.
           Aradaki değer, noktalardan geçen ve hiç ters dönmeyen bir eğriyle tahmin edildi: <span className="sayi">≈ {yuzdeYaz(dilim)}</span>.
         </p>
-        <p className="mt-1 text-sm text-soluk">Kaynak: {KAYNAK.yuzdelik}</p>
+        <p className="mt-1 text-sm text-soluk">Kaynak belge: {KAYNAK.yuzdelik}, yayım tarihi: —</p>
       </div>
     </details>
   );
@@ -309,7 +309,7 @@ function UygunOkullar({ dilim, il, iller, setIl, hedef, setHedef, programlar, ta
       ) : dilim == null ? (
         <p className="mt-3 text-[15px] text-soluk">Netlerini girdiğinde dilimine göre okulları burada göreceksin.</p>
       ) : !sonuc ? (
-        <p className="mt-3 text-[15px] text-soluk">Okul verisi yükleniyor…</p>
+        <p className="js-gerek mt-3 text-[15px] text-soluk">Okul verisi yükleniyor…</p>
       ) : (
         <>
           <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Yöne göre okul sayısı" data-testid="yon-sayaclari">

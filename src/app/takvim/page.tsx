@@ -67,9 +67,9 @@ export default function Sayfa() {
 
         <h2 className="mt-10 text-xl font-semibold">Kaynak</h2>
         <p className="mt-2 text-[15px]">
-          {K.ad}, {SINAV.satir}. satır (belge tarihi {tarihYaz(K.belgeTarihi)}).{" "}
-          <a href={K.url} rel="noopener" className="inline-flex min-h-11 items-center font-medium text-cam underline underline-offset-4">Belgeyi MEB&apos;de aç (PDF)</a>
+          Kaynak belge: {K.ad}, {SINAV.satir}. satır; yayım tarihi: — (belge tarihi {tarihYaz(K.belgeTarihi)}).
         </p>
+        <p><a href={K.url} rel="noopener" className="inline-flex min-h-11 items-center font-medium text-cam underline underline-offset-4">Belgeyi MEB&apos;de aç (PDF)</a></p>
         <p className="mt-2 text-[15px] text-soluk">
           Belgeyi {tarihYaz(K.indirildi)} tarihinde indirdik. Lise Yolu MEB ile resmî bağı olmayan bağımsız bir rehberdir; kesin tarih için MEB duyurularını esas al.
         </p>

@@ -1,4 +1,5 @@
 "use client";
+import { okulKaynakNotu } from "@/lib/kaynakNotu";
 import { Check, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -26,7 +27,7 @@ const SATIRLAR: Satir[] = [
 ];
 
 /** @param kaynak veri kaynağının adı (sunucuda okunur: not, veri inmeden de görünür) */
-export function Karsilastirma({ kaynak }: { kaynak: string }) {
+export function Karsilastirma({ kaynak, okundu }: { kaynak: string; okundu?: string }) {
   const kiyas = useKiyas(), liste = useListe(), puan = usePuan(), dilim = useYuzdelik();
   const bozuk = useBozukKayit("kiyas");
   // Karşılaştırma da taslak da boşsa okul verisi (büyük JSON) hiç indirilmez
@@ -145,7 +146,7 @@ export function Karsilastirma({ kaynak }: { kaynak: string }) {
         </section>
       )}
       <p className="mt-6 text-[15px] text-soluk">Çam renkli kalın değer, o satırdaki en yüksek taban ya da en çok boş kontenjandır; yüksek taban daha iyi okul demek değildir. Ulaşım, okulun programı ve senin ilgi alanın da en az puan kadar önemlidir.</p>
-      <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>
+      <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">{okulKaynakNotu(kaynak, okundu)} Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>
     </>
   );
 }

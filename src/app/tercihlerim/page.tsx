@@ -1,4 +1,5 @@
 import { SayfaBandi } from "@/components/Kabuk";
+import { JsGerekli } from "@/components/JsGerekli";
 import { BantDilimi, TercihListesi } from "@/components/TercihListesi";
 import { YerlesimGercekleriKayitli } from "@/components/YerlesimGercekleri";
 import { pageMeta } from "@/lib/site";
@@ -17,6 +18,7 @@ export default function Sayfa() {
         <BantDilimi />
       </SayfaBandi>
       <div className="mx-auto max-w-3xl px-4 pt-5 pb-6 md:pt-6 md:pb-10">
+        <JsGerekli arac="Tercih taslağı" />
         <TercihListesi />
         <div className="yazdirma mt-8"><YerlesimGercekleriKayitli /></div>
       </div>

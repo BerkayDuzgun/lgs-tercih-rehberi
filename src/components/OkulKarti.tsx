@@ -34,17 +34,18 @@ export function ListeDugmesi({ p, bildir }: { p: Program; bildir: (m: string) =>
 }
 
 /** Listeye ekle / Kıyasla; sınır dolunca bildir() ile söyler */
-export function OkulDugmeleri({ p, bildir, buyuk }: { p: Program; bildir: (m: string) => void; buyuk?: boolean }) {
+/** aciklayan: düğmelerin hangi okula ait olduğunu ekran okuyucuya söyleyen öğenin id'si (kartta okul adı) */
+export function OkulDugmeleri({ p, bildir, buyuk, aciklayan }: { p: Program; bildir: (m: string) => void; buyuk?: boolean; aciklayan?: string }) {
   const liste = useListe(), kiyas = useKiyas();
   const listede = liste.includes(p.id), kiyasta = kiyas.includes(p.id), dolu = !listede && liste.length >= TERCIH_SINIRI;
   const boy = buyuk ? "flex-1 whitespace-nowrap px-3" : "px-3 text-[15px]";
   return (
     <>
-      <button className={`${listede ? "dugme-ana" : "dugme-sade"} ${boy}`} aria-pressed={listede}
+      <button className={`${listede ? "dugme-ana" : "dugme-sade"} ${boy}`} aria-pressed={listede} aria-describedby={aciklayan}
         onClick={() => listeTikla(p, listede, bildir)}>
         {listede ? <Check size={17} aria-hidden /> : <Plus size={17} aria-hidden />}{listede ? "Listede" : dolu ? `Liste dolu (${TERCIH_SINIRI}/${TERCIH_SINIRI})` : "Listeye ekle"}
       </button>
-      <button className={`dugme-sade ${boy} ${kiyasta ? "border-cam text-cam" : ""}`} aria-pressed={kiyasta}
+      <button className={`dugme-sade ${boy} ${kiyasta ? "border-cam text-cam" : ""}`} aria-pressed={kiyasta} aria-describedby={aciklayan}
         onClick={() => {
           if (!kiyasDegistir(p.id)) bildir(`En fazla ${KIYAS_SINIRI} okulu karşılaştırabilirsin.`);
           else bildir(kiyasta ? `${p.ad} karşılaştırmadan çıkarıldı.` : `${p.ad} karşılaştırmaya eklendi.`);
@@ -68,7 +69,7 @@ export function OkulKarti({ p, ac, y, aday, puan, bildir }: { p: Program; ac: ()
         </p>
         <h3 className="mt-1 text-[17px] leading-snug font-semibold">
           {/* Başlık düğmesi kartın tamamını kaplar; alttaki düğmeler z-10 ile üstte kalır. -my-3 py-3: düğmenin kendi kutusu da ≥44 px (yerleşim kaymaz) */}
-          <button className="-my-3 py-3 text-left after:absolute after:inset-0 after:content-[''] hover:text-cam focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-terra" onClick={ac}>{p.ad}</button>
+          <button className="-my-3 py-3 text-left after:absolute after:inset-0 after:content-[''] hover:text-cam focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-terra" id={`kart-${p.id}`} onClick={ac}>{p.ad}</button>
         </h3>
         {y && <p className="mt-1"><YonEtiketi y={y} /></p>}
         {p.alan && <p className="text-sm font-medium text-murekkep" data-testid="kart-alan">{alanYaz(p.alan)}</p>}
@@ -86,7 +87,7 @@ export function OkulKarti({ p, ac, y, aday, puan, bildir }: { p: Program; ac: ()
         </p>
       </div>
       <div className="relative z-10 flex justify-end gap-2 px-4 pt-2 pb-3">
-        <OkulDugmeleri p={p} bildir={bildir} />
+        <OkulDugmeleri p={p} bildir={bildir} aciklayan={`kart-${p.id}`} />
       </div>
     </li>
   );

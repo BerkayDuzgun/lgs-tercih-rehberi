@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { okulKaynakNotu } from "@/lib/kaynakNotu";
 import { AdSlot } from "./AdSlot";
 import { SayfaBandi } from "./Kabuk";
 import { Ld, kirinti } from "./Ld";
@@ -18,8 +19,8 @@ const okulSayisi = (l: Program[]) => new Set(l.map((p) => p.kod)).size;
 /** Tablo altındaki kaynak ve tanım satırı: il ve tür sayfalarında aynı */
 export function KaynakNotu() {
   return (
-    <p className="mt-3 text-sm text-soluk">
-      Kaynak: {VERI.kaynak}, {tarihYaz(VERI.okundu)}. Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
+    <p className="mt-3 max-w-[75ch] text-sm text-soluk">
+      {okulKaynakNotu(VERI.kaynak, VERI.okundu)} Taban, e-Okul&apos;daki güncel emsal puandır ve nakillerle değişir; ilk yerleştirme tabanından farklı olabilir.
       Çizgi (—), puan oluşmadığını ya da bilginin kaynakta olmadığını gösterir. Boş yer güncel boş kontenjandır, toplam kontenjan değildir.
       Dilimler, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.{" "}
       <a className="text-cam underline underline-offset-4" href={`${SITE.base}/rehber/yuzdelik-dilim-nedir/`}>Yüzdelik dilim nedir?</a>{" · "}

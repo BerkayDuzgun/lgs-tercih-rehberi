@@ -1,4 +1,5 @@
 "use client";
+import { okulKaynakNotu } from "@/lib/kaynakNotu";
 import { LayoutGrid, Search, SlidersHorizontal, Table2, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -95,7 +96,7 @@ function OzetSeridi({ d, set, kume, toplam }: { d: Arama; set: (p: Partial<Arama
           </div>
         ) : (
           <>
-            <p className="mt-1 text-sm text-soluk">Kutuya dokun: yalnız o okulları göster.</p>
+            <p className="mt-1 text-sm text-soluk">Bir kutuyu seç: yalnız o okullar gösterilir.</p>
             <div role="group" aria-label="Yön göstergesi" className="mt-1.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {YON_SIRASI.map((y) => (
                 <button key={y} aria-pressed={d.yon.includes(y)} title={yonAciklama(y, d.dilim)}
@@ -425,7 +426,7 @@ export function OkulArama({ okundu }: { okundu: string }) {
           )}
           {/* Bildirim açıkken son satırlar bildirimin üstüne kaydırılabilsin */}
           {mesaj && <div aria-hidden="true" className="h-24 md:h-20" />}
-          {veri && <p className="mt-6 text-sm text-soluk">Kaynak: {veri.d.kaynak}. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır, toplam kontenjan değildir. Dilimler tabandan yaklaşık hesaplanır. Pansiyon bilgisi bu kaynakta yok. Listede yalnız merkezî sınavla öğrenci alan okullar var; yerel yerleştirmeyle (adrese göre) öğrenci alan okullar burada çıkmaz: <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">farkı nedir?</Link>{!veri.d.tamam && " Veri okuması sürüyor; bazı okullar eksik olabilir."}</p>}
+          {veri && <p className="mt-6 text-sm text-soluk">{okulKaynakNotu(veri.d.kaynak, veri.d.okundu)} “Boş yer” e-Okul&apos;daki güncel boş kontenjandır, toplam kontenjan değildir. Dilimler tabandan yaklaşık hesaplanır. Pansiyon bilgisi bu kaynakta yok. Listede yalnız merkezî sınavla öğrenci alan okullar var; yerel yerleştirmeyle (adrese göre) öğrenci alan okullar burada çıkmaz: <Link prefetch={false} href={YEREL_REHBER} className="text-cam underline underline-offset-4">farkı nedir?</Link>{!veri.d.tamam && " Veri okuması sürüyor; bazı okullar eksik olabilir."}</p>}
         </section>
       </div>
 
