@@ -67,8 +67,8 @@ export function OkulKarti({ p, ac, y, aday, puan, bildir }: { p: Program; ac: ()
           <span aria-hidden>·</span><span>{yer(p)}</span>
         </p>
         <h3 className="mt-1 text-[17px] leading-snug font-semibold">
-          {/* Başlık düğmesi kartın tamamını kaplar; alttaki düğmeler z-10 ile üstte kalır */}
-          <button className="text-left after:absolute after:inset-0 after:content-[''] hover:text-cam focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-terra" onClick={ac}>{p.ad}</button>
+          {/* Başlık düğmesi kartın tamamını kaplar; alttaki düğmeler z-10 ile üstte kalır. -my-3 py-3: düğmenin kendi kutusu da ≥44 px (yerleşim kaymaz) */}
+          <button className="-my-3 py-3 text-left after:absolute after:inset-0 after:content-[''] hover:text-cam focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-terra" onClick={ac}>{p.ad}</button>
         </h3>
         {y && <p className="mt-1"><YonEtiketi y={y} /></p>}
         {p.alan && <p className="text-sm font-medium text-murekkep" data-testid="kart-alan">{alanYaz(p.alan)}</p>}

@@ -16,6 +16,7 @@ import { BosDurum } from "./BosDurum";
 import { Filtreler } from "./Filtreler";
 import { Hesaplayici, type HesapModu } from "./Hesaplayici";
 import { ilDagilimi } from "@/lib/ilDagilimi";
+import { adresteSuzgecVar, oturumOku, oturumYaz, suzgecOku } from "@/lib/oturumSuzgec";
 import { OkulAyrinti } from "./OkulAyrinti";
 import { OkulKarti, SatirIskeleti } from "./OkulKarti";
 import { OkulTablosu } from "./OkulTablosu";
@@ -150,6 +151,21 @@ export function OkulArama({ okundu }: { okundu: string }) {
   const { veri, hata, yeniden } = useOkulVerisi();
   const [d, setD, hazir] = useUrlDurum<Arama>(ARAMA_ILK, ARAMA_URL);
   const set = (p: Partial<Arama>) => setD((x) => ({ ...x, ...p }));
+  // Süzgeçler oturum içinde korunur (src/lib/oturumSuzgec.ts): adreste süzgeç yoksa sekmedeki son durum geri gelir.
+  // Geri yüklenen çizimde kayıt atlanır ki varsayılan durum kaydı silmesin.
+  const oturumAtla = useRef(true);
+  useEffect(() => {
+    if (!hazir) return;
+    const s = adresteSuzgecVar(location.search) ? null : oturumOku();
+    if (s) setD((x) => ({ ...suzgecOku(s), ayrinti: x.ayrinti }));
+    else oturumAtla.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hazir]);
+  useEffect(() => {
+    if (!hazir) return;
+    if (oturumAtla.current) { oturumAtla.current = false; return; }
+    oturumYaz(d);
+  }, [d, hazir]);
   const kayitli = useYuzdelik();
   const kayitliGorunum = useGorunum();
   const filtreAcik = useFiltreAcik();
@@ -250,6 +266,16 @@ export function OkulArama({ okundu }: { okundu: string }) {
     ...d.dil.map((x) => [x, () => set({ dil: d.dil.filter((y) => y !== x) })] as Cip),
     ...(d.hazirlik !== "hepsi" ? [[d.hazirlik === "var" ? "Hazırlıklı" : "Hazırlıksız", () => set({ hazirlik: "hepsi" })] as Cip] : []),
   ];
+  // Çip satırı mobilde yatay kayar: sağda gizli çip kaldıkça solma ipucu görünür
+  const cipRef = useRef<HTMLDivElement>(null);
+  const [cipSag, setCipSag] = useState(false);
+  const cipOlc = () => { const e = cipRef.current; setCipSag(!!e && e.scrollLeft + e.clientWidth < e.scrollWidth - 4); };
+  const cipAnahtari = cipler.map((c) => c[0]).join("|");
+  useEffect(() => {
+    cipOlc();
+    window.addEventListener("resize", cipOlc);
+    return () => window.removeEventListener("resize", cipOlc);
+  }, [cipAnahtari]);
 
   // Boş sonuçta tek tıkla gevşetme: önce süzgeçler, sonra il, en son arama metni
   const gevset: [string, () => void] | null = !veri || sonuc.length ? null
@@ -315,13 +341,17 @@ export function OkulArama({ okundu }: { okundu: string }) {
             </button>
           </div>
           {cipler.length > 0 && (
-            <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Etkin süzgeçler">
+            <div className="relative -mx-4 mt-2 md:mx-0">
+            <div ref={cipRef} onScroll={cipOlc} className="flex gap-2 overflow-x-auto px-4 md:flex-wrap md:px-0" role="group" aria-label="Etkin süzgeçler">
               {cipler.map(([ad, kaldir]) => (
                 <button key={ad} className="giris-anim inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-[15px] font-medium text-white hover:bg-white/20" onClick={kaldir} aria-label={`${ad} süzgecini kaldır`}>
                   {ad}<X size={15} aria-hidden />
                 </button>
               ))}
               <button className="inline-flex min-h-11 shrink-0 items-center px-2 text-[15px] font-semibold text-white underline underline-offset-4" onClick={() => { temizle(); ilSec(""); }}>Tümünü temizle</button>
+            </div>
+            {/* Kaydırma ipucu: sağda gizli çip varken kenar solar (masaüstünde satır kırılır, gerekmez) */}
+            {cipSag && <span aria-hidden="true" data-testid="cip-ipucu" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-marka to-transparent md:hidden" />}
             </div>
           )}
         </div>
