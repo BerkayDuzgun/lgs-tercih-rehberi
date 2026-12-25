@@ -37,6 +37,8 @@ npm install
 npm run dev            # geliştirme sunucusu: http://localhost:3000
 npm run typecheck      # tsc --noEmit
 npm test               # tests/*.test.ts (hesap, takvim: ham MEB PDF ile karşılaştırma, jsonld: out/ içindeki bütün JSON-LD; önce npm run build)
+node tests/e2e/baslik.mjs  # başlık/menü/alt bilgi: 320–1280 px, iki tema; tek satır, ≥44 px, logo kesilmez, taşma yok (önce build; Edge + playwright-core, PLAYWRIGHT_MODULLER)
+node tests/e2e/yazdir.mjs  # tercih listesi: kâğıtta menü/reklam/düğme yok, site adı, tarih, kaynak, "kesin değil"; A4; paylaşım bağlantısı kendi listeyi sormadan değiştirmez
 npm run build          # statik çıktı: out/ (ardından scripts/postbuild.mjs)
 npm start              # out/ klasörünü yerelde sunar (serve@14)
 ```

@@ -158,7 +158,7 @@ function YazdirmaBlogu({ okulList, dilim, puan, kaynak, okundu }: { okulList: { 
           ))}
         </tbody>
       </table>
-      <p className="mt-3 text-[9.5pt]">Taslaktır; resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
+      <p className="mt-3 text-[9.5pt]">Taslaktır, kesin değildir: yerleşme sonucunu göstermez. Resmî tercih MEB&apos;in açtığı tercih ekranından yapılır.</p>
       <p className="mt-1 text-[9pt]" data-testid="yazdir-kaynak">Kaynak: {kaynak ?? "MEB e-Okul"}{okundu && <>, son okuma {tarihYaz(okundu)}</>}. Taban: e-Okul&apos;da “emsal puan” olarak görünen, yerleştirme ve nakillerle güncellenen taban puanı; ilk yerleştirme tabanından farklı olabilir. Dilim yaklaşıktır. Yön (Çok zor · İddialı · Hedef · Güçlü ihtimal) okulun dilimi ile senin dilimin kıyasıdır, yerleşme tahmini değildir. “Boş yer” e-Okul&apos;daki güncel boş kontenjandır. Lise Yolu · liseyolu.com.tr</p>
     </div>
   );

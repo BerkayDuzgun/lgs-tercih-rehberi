@@ -14,12 +14,14 @@ import { okulDilimi } from "@/lib/yon";
 import { OKULLAR, VERI, ilYolu, ilceAdi, ilceYolu, sira, type Okul, VERI_ETIKETI } from "@/lib/yerVerisi";
 import { EGRI_YILI, VERI_YILI } from "@/lib/yil";
 
-const BENZER_ILCE = 10, BENZER_IL = 6;
+/** İlçe tablosu ilçenin okul listesidir; "benzer" bağlantılar (il + başka iller) en çok 8 */
+const BENZER_ILCE = 10, BENZER_IL = 4, BENZER_TR = 4;
 const dilim = (p: Program) => yuzdeYaz(okulDilimi(p));
 const ayni = (l: (string | null)[]) => [...new Set(l.filter((x): x is string => Boolean(x)))];
-/** Tabana göre yakınlık; tabanı olmayan okullar sona */
+/** Tabana göre yakınlık; tabanı olmayan okullar sona, eşitlikte kurum kodu (belirlenimci) */
 const yakinlik = (t: number | null) => (a: Okul, b: Okul) =>
-  t == null ? (b.taban ?? -1) - (a.taban ?? -1) : Math.abs((a.taban ?? -1e3) - t) - Math.abs((b.taban ?? -1e3) - t);
+  (t == null ? (b.taban ?? -1) - (a.taban ?? -1) : Math.abs((a.taban ?? -1e3) - t) - Math.abs((b.taban ?? -1e3) - t))
+  || (a.kod < b.kod ? -1 : a.kod > b.kod ? 1 : 0);
 
 function Satir({ ad, children }: { ad: string; children: ReactNode }) {
   return (
@@ -30,7 +32,7 @@ function Satir({ ad, children }: { ad: string; children: ReactNode }) {
   );
 }
 
-function OkulTablosu({ l, testId }: { l: Okul[]; testId: string }) {
+function OkulTablosu({ l, testId, ilGoster = false }: { l: Okul[]; testId: string; ilGoster?: boolean }) {
   return (
     <div className="yer-kaydir"><table className="yer-tablo mt-3" data-testid={testId}>
       <thead><tr><th scope="col">Okul</th><th scope="col">Taban</th><th scope="col">≈ Dilim</th><th scope="col"><span className="sr-only">Listeye ekle</span></th></tr></thead>
@@ -38,7 +40,7 @@ function OkulTablosu({ l, testId }: { l: Okul[]; testId: string }) {
         const p = x.programlar[0]!;
         return (
           <tr key={x.kod}>
-            <th scope="row"><a href={SITE.base + okulYolu(x.slug)}>{x.ad}<small>{[ayni(x.programlar.map((y) => TURLER[y.tur].kisa)).join(", "), x.ilce.ad].join(" · ")}</small></a></th>
+            <th scope="row"><a href={SITE.base + okulYolu(x.slug)}>{x.ad}<small>{[ayni(x.programlar.map((y) => TURLER[y.tur].kisa)).join(", "), ilGoster ? ilceAdi(x.il, x.ilce) : x.ilce.ad].join(" · ")}</small></a></th>
             <td>{puanYaz(p.taban)}</td><td>{dilim(p)}</td><td className="w-12 align-middle"><SatirEkle p={p} /></td>
           </tr>
         );
@@ -75,7 +77,10 @@ export function OkulSayfasi({ o }: { o: Okul }) {
   const diller = ayni(l.map((p) => p.dil)), hazirlikli = l.filter((p) => p.hazirlik);
   const komsu = ilcede.filter((x) => x !== o).sort(yakinlik(o.taban)).slice(0, BENZER_ILCE);
   const turler = new Set(l.map((p) => p.tur));
-  const benzer = ilde.filter((x) => x.ilce !== ilce && x.programlar.some((p) => turler.has(p.tur))).sort(yakinlik(o.taban)).slice(0, BENZER_IL);
+  const ayniTur = (x: Okul) => x.programlar.some((p) => turler.has(p.tur));
+  const benzer = ilde.filter((x) => x.ilce !== ilce && ayniTur(x)).sort(yakinlik(o.taban)).slice(0, BENZER_IL);
+  // Başka illerde aynı türde, tabanı en yakın okullar (tabansız okulda bu grup yok: yakınlık ölçülemez)
+  const turkiye = o.taban == null ? [] : OKULLAR.filter((x) => x.il !== il && x.taban != null && ayniTur(x)).sort(yakinlik(o.taban)).slice(0, BENZER_TR);
   const ld = {
     "@graph": [kirinti(yol), {
       "@type": "HighSchool", "@id": `${SITE.url}${okulYolu(o.slug)}#okul`, name: o.ad, mainEntityOfPage: SITE.url + okulYolu(o.slug),
@@ -165,6 +170,13 @@ export function OkulSayfasi({ o }: { o: Okul }) {
             <h2 className="mt-10 text-xl font-semibold">{il.ad} ilinde benzer okullar</h2>
             <p className="mt-1 text-[15px] text-soluk">Başka ilçelerde, aynı türde ve tabanı bu okula en yakın olanlar.</p>
             <OkulTablosu l={benzer} testId="okul-benzer" />
+          </>
+        )}
+        {turkiye.length > 0 && (
+          <>
+            <h2 className="mt-10 text-xl font-semibold">Başka illerde benzer okullar</h2>
+            <p className="mt-1 text-[15px] text-soluk">Aynı türde ve tabanı bu okula en yakın olanlar.</p>
+            <OkulTablosu l={turkiye} testId="okul-turkiye" ilGoster />
           </>
         )}
         <Baglantilar baslik="Bölgedeki bütün liseler" liste={[
