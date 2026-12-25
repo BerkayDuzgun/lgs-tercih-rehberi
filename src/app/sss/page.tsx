@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
+import { gunYaz, SINAV, TAKVIM } from "@/lib/takvim";
 import { KAYNAK_YILI } from "@/lib/yil";
 
 export const metadata = pageMeta(
@@ -14,8 +15,12 @@ export const metadata = pageMeta(
 const RAPOR = `MEB ÖDSGM, ${KAYNAK_YILI} LGS Kapsamında İlk Yerleştirme Sonuç Raporu`;
 const KILAVUZ = `MEB ${KAYNAK_YILI} Merkezî Sınav Başvuru ve Uygulama Kılavuzu, sınav takvimi`;
 const EOKUL = "MEB e-Okul, Ortaöğretim Kurumları Taban Puan Bilgileri";
-/** [soru, yanıt, kaynak]: sayı ya da kural içeren her yanıtın altında kaynağı yazar */
-const SORULAR: [string, string, string?][] = [
+const TAKVIM_KAYNAK = `${TAKVIM.kaynak.ad}, ${SINAV.satir}. satır`;
+/** [soru, yanıt, kaynak, bağlantı]: sayı ya da kural içeren her yanıtın altında kaynağı yazar */
+const SORULAR: [string, string, string?, [string, string]?][] = [
+  [`${TAKVIM.yil} LGS ne zaman?`,
+    `MEB'in resmî ${TAKVIM.yil} sınav takvimine göre merkezî sınav ${gunYaz(SINAV.tarih!)} günü yapılacak. Başvuru, sonuç, tercih ve nakil tarihleri henüz açıklanmadı; MEB bunları ${TAKVIM.yil} başvuru ve uygulama kılavuzunda yayımlar.`,
+    TAKVIM_KAYNAK, [`${TAKVIM.yil} LGS takvimi`, "/takvim/"]],
   ["LGS'de kaç lise tercihi yapabilirim?",
     "MEB'in 2026 kurallarına göre merkezî sınavla öğrenci alan okullardan en fazla 10 tercih yapabilirsin. Bunun yanında yerel yerleştirme için en fazla 5 okul seçersin. Merkezî tercih yapabilmek için yerel tercih yapmak zorunludur, yani iki listeyi birlikte hazırlaman gerekir.", RAPOR],
   ["Yerel yerleştirme ile merkezî yerleştirme arasındaki fark ne?",
@@ -57,7 +62,7 @@ export default function Sayfa() {
           Lise tercihi yaparken en çok merak edilen konuları burada topladık. Kuralları MEB&apos;in {KAYNAK_YILI} belgelerine göre yazdık; her yanıtın altında kaynağı var. Kullandığımız belgelerin listesi <Link href="/hakkinda/">hakkında</Link> sayfasında.
           Yeni yılın başvuru kılavuzu yayımlandığında onu esas al. Lise aramak için <Link href="/">ana sayfadaki aramayı</Link> kullanabilirsin.
         </p>
-        {SORULAR.map(([q, a, k], i) => (
+        {SORULAR.map(([q, a, k, b], i) => (
           <Fragment key={q}>
             {/* İçerik reklamı: bölümler arasında, en çok 2 (üçte bir ve üçte iki) */}
             {i > 0 && (i === Math.round(SORULAR.length / 3) || i === Math.round((SORULAR.length * 2) / 3)) && <AdSlot yer="icerik" />}
@@ -65,6 +70,7 @@ export default function Sayfa() {
               <h2>{q}</h2>
               <p>{a}</p>
               {k && <p className="-mt-2 text-sm text-soluk">Kaynak: {k}</p>}
+              {b && <p><Link prefetch={false} href={b[1]}>{b[0]}</Link></p>}
             </section>
           </Fragment>
         ))}

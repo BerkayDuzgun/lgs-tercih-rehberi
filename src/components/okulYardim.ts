@@ -5,17 +5,19 @@ import { sayiYaz } from "@/lib/bicim";
 import { TURLER, baslik, okullar, type OkulVerisi, type Program } from "@/lib/okul";
 
 /** okullar.json'u bir kez yükler; id → Program haritası */
-export function useOkulVerisi() {
+/** @param istendi false iken veri indirilmez (boş karşılaştırma gibi; ilk yükleme hafif kalsın). Varsayılan: hemen indir. */
+export function useOkulVerisi(istendi = true) {
   const [veri, setVeri] = useState<{ d: OkulVerisi; harita: Map<string, Program> } | null>(null);
   const [hata, setHata] = useState(false);
   const [deneme, setDeneme] = useState(0);
   useEffect(() => {
+    if (!istendi) return;
     let canli = true;
     setHata(false);
     // Geçiş olarak çizilir: 1966 programın ilk çizimi tek uzun görev olmasın, React araya girdi bırakabilsin (TBT)
     okullar().then((d) => canli && startTransition(() => setVeri({ d, harita: new Map(d.programlar.map((p) => [p.id, p])) })), () => canli && setHata(true));
     return () => { canli = false; };
-  }, [deneme]);
+  }, [deneme, istendi]);
   return { veri, hata, yeniden: () => setDeneme((x) => x + 1) };
 }
 

@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { CerezBandi } from "@/components/CerezBandi";
 import { REKLAM_ACIK } from "@/lib/site";
 import { useKiyas, useListe, yaz } from "@/lib/store";
+import { TAKVIM } from "@/lib/takvim";
 
 /** Sondaki eğik çizgiyi atar ("/sss/" → "/sss", "/" → "/") */
 const yol = (p: string | null) => (p && p !== "/" ? p.replace(/\/+$/, "") || "/" : "/");
@@ -15,6 +16,7 @@ const YASAL = [
   { href: "/il/", ad: "İllere göre taban puanları" },
   { href: "/tur/", ad: "Okul türlerine göre" },
   { href: "/en-yuksek-taban-puanli-liseler/", ad: "En yüksek tabanlı 100 lise" },
+  { href: "/takvim/", ad: `${TAKVIM.yil} LGS takvimi` },
   { href: "/hakkinda/", ad: "Hakkında" },
   { href: "/sss/", ad: "SSS" },
   { href: "/iletisim/", ad: "İletişim" },

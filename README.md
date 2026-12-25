@@ -18,6 +18,7 @@ Lise tercihine hazırlanan 8. sınıf öğrencileri ve aileleri için mobil önc
 - **İl ve ilçe sayfaları** (`/il/`, `/il/ankara/`, `/il/ankara/cankaya/`): 81 il ve yeterince programı olan ilçeler için e-Okul'daki güncel taban, yaklaşık dilim ve boş yer tabloları. HTML'de hazır gelir, arama motorları okuyabilir
 - **Okul sayfaları** (`/okul/<okul-adi>-<ilce>/`): kurum koduna göre her okul için ayrı sayfa; programların güncel tabanı, yaklaşık dilimi, güncel boş yeri, tür, hazırlık ve dil bilgisi, aynı ilçede tabanı yakın ve ilde benzer okullar. Adres yalnız okul adı, ilçe (merkezde il) ve gerekirse kurum koduyla kurulur (`src/lib/okulSlug.ts`); taban değişse de adres değişmez, okul adı değişirse değişir.
 - **Rehber** (`/rehber/`): tercih nasıl yapılır, puan nasıl hesaplanır, yüzdelik dilim, nakil/boş kontenjan/emsal puan, pansiyonlu okul. Metinler `src/lib/rehber.ts` içinde; her bölüm `data/raw` altındaki resmî belgeye sayfa ya da maddeyle bağlıdır. Yeni yılda o yılın belgeleriyle gözden geçirilmeli.
+- **Takvim** (`/takvim/`): yeni yılın LGS tarihleri yalnız MEB'in resmî belgesinden, tek veri dosyası `src/veri/takvim.json`. Açıklanmamış adım `null` kalır (“MEB henüz açıklamadı”). “Sıradaki adım” kartı tarayıcıda Türkiye saatine göre hesaplanır; statik HTML'de bütün liste görünür. JSON-LD `Event` yalnız ad, tarih ve düzenleyen (MEB) taşır. Yeni kılavuz gelince adımların `tarih` alanı doldurulur ve `tests/takvim.test.ts` yeni belgeye göre genişletilir.
 - **Çevrimdışı ve ana ekran uygulaması**: site telefona eklenebilir; arama, hesap ve kayıtlı liste bağlantı olmadan açılır
 - Sık sorulan sorular (FAQPage yapısal verisi), site haritası, robots.txt, web uygulaması bildirimi
 - Liste ve ayarlar yalnızca tarayıcıda, `lgs:` önekli `localStorage` anahtarlarında tutulur; sunucuya gönderilmez
@@ -35,7 +36,7 @@ Node.js 20.9 veya üstü gerekir.
 npm install
 npm run dev            # geliştirme sunucusu: http://localhost:3000
 npm run typecheck      # tsc --noEmit
-npm test               # tests/hesap.test.ts (puan ve yüzdelik hesabı)
+npm test               # tests/*.test.ts (hesap, takvim: ham MEB PDF ile karşılaştırma, jsonld: out/ içindeki bütün JSON-LD; önce npm run build)
 npm run build          # statik çıktı: out/ (ardından scripts/postbuild.mjs)
 npm start              # out/ klasörünü yerelde sunar (serve@14)
 ```

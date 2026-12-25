@@ -7,6 +7,7 @@
 import { sayiYaz, tarihYaz, yuzdeYaz } from "./bicim";
 import { yuzdelik } from "./hesap";
 import { TURLER, type OkulTuru } from "./okul";
+import { TAKVIM } from "./takvim";
 import { VERI } from "./yerVerisi";
 
 /** Belgeler: ad ve yayım zamanı */
@@ -98,7 +99,8 @@ export const REHBER: RehberSayfasi[] = [
       {
         baslik: "2026 takvimi",
         metin: [["2026'da merkezî sınav puanları ve tercihe esas kontenjan tabloları 10 Temmuz'da ilan edildi; tercihler 13 Temmuz'da alınmaya başlandı. Yerleştirme sonuçları ve boş kontenjanlar 5 Ağustos'ta açıklandı. Ardından iki nakil dönemi geldi: ",
-          ["nakil ve boş kontenjan rehberi", "/rehber/nakil-bos-kontenjan-emsal-puan/"], ". Takvim her yıl yeniden ilan edilir; kendi yılında MEB'in o yıl yayımladığı kılavuzu esas al."]],
+          ["nakil ve boş kontenjan rehberi", "/rehber/nakil-bos-kontenjan-emsal-puan/"], ". Takvim her yıl yeniden ilan edilir; kendi yılında MEB'in o yıl yayımladığı kılavuzu esas al. Yeni yılın açıklanan tarihleri: ",
+          [`${TAKVIM.yil} LGS takvimi`, "/takvim/"], "."]],
         kaynak: `${BELGE.kilavuz}, tercih ve yerleştirme takvimi, s. 19; ${BELGE.yerlestirme}, Şekil 1`,
       },
       {

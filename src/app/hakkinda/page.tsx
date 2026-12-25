@@ -3,6 +3,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { SayfaBandi } from "@/components/Kabuk";
 import { pageMeta } from "@/lib/site";
 import { tarihYaz } from "@/lib/bicim";
+import { TAKVIM } from "@/lib/takvim";
 import { VERI } from "@/lib/yerVerisi";
 import { EGRI_YILI, KAYNAK_YILI } from "@/lib/yil";
 
@@ -44,6 +45,7 @@ export default function Sayfa() {
           <li>Yüzdelik dilim eğrisi Altınordu İlçe MEM LGS Planlama Defteri ile MEB {EGRI_YILI} Merkezî Sınav Raporu&apos;na dayanır.</li>
           <li>Puan hesabı için MEB {KAYNAK_YILI} Merkezî Sınav Raporu&apos;ndaki soru güçlüğü ve güvenirlik değerleri kullanılır.</li>
           <li>Tercih sayısı kuralları MEB&apos;in {KAYNAK_YILI} İlk Yerleştirme Sonuç Raporu&apos;ndan, tercih ve nakil tarihleri {KAYNAK_YILI} başvuru kılavuzundan alınmıştır.</li>
+          <li>{TAKVIM.yil} merkezî sınav tarihi MEB ÖDSGM&apos;nin {TAKVIM.yil} Yılı Sınav Uygulama Takvimi&apos;nden alınmıştır (<Link href="/takvim/">takvim sayfası</Link>).</li>
         </ul>
         <p data-testid="guncelleme">
           Okul verisi e-Okul&apos;dan yeniden okunarak güncellenir; düzenli bir takvim sözü vermiyoruz. Son okuma: <strong>{tarihYaz(VERI.okundu)}</strong>.

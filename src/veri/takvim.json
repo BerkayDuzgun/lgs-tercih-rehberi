@@ -1,0 +1,21 @@
+{
+  "yil": 2027,
+  "kaynak": {
+    "ad": "MEB Ölçme, Değerlendirme ve Sınav Hizmetleri Genel Müdürlüğü, 2027 Yılı Sınav Uygulama Takvimi",
+    "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_10/6ae1f9bdee789687307821_2027_YILI_SINAV_UYGULAMA_TAKVIMI.pdf",
+    "dosya": "data/raw/lgs2027_meb_sinav_uygulama_takvimi.pdf",
+    "sha256": "479c8382a5e0789cc5521ab764874cb26202b24100d7acd4319530bd6896747c",
+    "belgeTarihi": "2026-10-28",
+    "indirildi": "2026-12-25"
+  },
+  "adimlar": [
+    { "id": "basvuru", "ad": "Sınav başvurusu", "tarih": null },
+    {
+      "id": "sinav", "ad": "Merkezî sınav", "tarih": "2027-06-13", "tur": "Basılı sınav", "satir": 12, "kod": "2027/MS",
+      "belgeAdi": "Sınavla Öğrenci Alacak Ortaöğretim Kurumlarına İlişkin Merkezî Sınav (8. Sınıflar)"
+    },
+    { "id": "sonuc", "ad": "Sınav sonuçları", "tarih": null },
+    { "id": "tercih", "ad": "Tercih ve yerleştirme", "tarih": null },
+    { "id": "nakil", "ad": "Nakil dönemleri", "tarih": null }
+  ]
+}

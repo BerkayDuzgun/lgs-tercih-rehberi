@@ -25,10 +25,12 @@ const SATIRLAR: Satir[] = [
   { ad: "Kurum kodu", deger: (p) => p.kod, sayi: true },
 ];
 
-export function Karsilastirma() {
+/** @param kaynak veri kaynağının adı (sunucuda okunur: not, veri inmeden de görünür) */
+export function Karsilastirma({ kaynak }: { kaynak: string }) {
   const kiyas = useKiyas(), liste = useListe(), puan = usePuan(), dilim = useYuzdelik();
   const bozuk = useBozukKayit("kiyas");
-  const { veri, hata } = useOkulVerisi();
+  // Karşılaştırma da taslak da boşsa okul verisi (büyük JSON) hiç indirilmez
+  const { veri, hata } = useOkulVerisi(kiyas.length > 0 || liste.length > 0);
   const okullar = kiyas.map((id) => ({ id, p: veri?.harita.get(id) }));
   const eklenebilir = liste.filter((id) => !kiyas.includes(id)).map((id) => veri?.harita.get(id)).filter((p): p is Program => !!p);
   const sutun = kiyas.length === 3 ? "grid-cols-3" : kiyas.length === 2 ? "grid-cols-2" : "grid-cols-1";
@@ -83,7 +85,7 @@ export function Karsilastirma() {
                     disabled={!liste.includes(id) && liste.length >= TERCIH_SINIRI} onClick={() => listeDegistir(id)}
                     >
                     {liste.includes(id) ? <Check size={18} aria-hidden className="max-[420px]:hidden" /> : <Plus size={18} aria-hidden className="max-[420px]:hidden" />}
-                    <span className="whitespace-nowrap">{liste.includes(id) ? "Listede" : "Listeye"}</span><span className="sr-only">{liste.includes(id) ? `: ${p.ad} (çıkarmak için bas)` : ` ekle: ${p.ad}`}</span></button>}
+                    <span className="whitespace-nowrap">{liste.includes(id) ? "Tercihte" : "Tercihe"}</span><span className="sr-only">{liste.includes(id) ? `: ${p.ad} tercih listende (listeden çıkarmak için bas)` : ` ekle: ${p.ad}`}</span></button>}
                   <button type="button" className="dugme w-full px-0 sm:w-11" onClick={() => kiyasDegistir(id)} aria-label={`${p?.ad ?? id} okulunu karşılaştırmadan çıkar`}><X size={20} /></button>
                 </div>
               </div>
@@ -95,7 +97,10 @@ export function Karsilastirma() {
             {adSeridi && (
               <div className={`grid ${sutun} gap-px border-b border-cizgi bg-cizgi shadow-md`} data-testid="kiyas-ad-seridi">
                 {okullar.map(({ id, p }) => (
-                  <p key={id} className={`line-clamp-2 min-w-0 border-l-4 bg-yuzey px-2.5 py-1.5 text-[13px] leading-tight font-semibold break-words sm:px-3 md:px-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>{p?.ad ?? id}</p>
+                  <p key={id} className={`min-w-0 border-l-4 bg-yuzey px-2.5 py-1.5 text-[13px] leading-tight font-semibold break-words sm:px-3 md:px-4 ${p ? TURLER[p.tur].serit : "border-l-cizgi-koyu"}`}>
+                    {/* Kırpma iç öğede: dolgulu öğede line-clamp, 3. satırın üst kısmını alt dolguda gösteriyordu */}
+                    <span className="line-clamp-2">{p?.ad ?? id}</span>
+                  </p>
                 ))}
               </div>
             )}
@@ -140,7 +145,7 @@ export function Karsilastirma() {
         </section>
       )}
       <p className="mt-6 text-[15px] text-soluk">Çam renkli kalın değer, o satırdaki en yüksek taban ya da en çok boş kontenjandır; yüksek taban daha iyi okul demek değildir. Ulaşım, okulun programı ve senin ilgi alanın da en az puan kadar önemlidir.</p>
-      {veri && <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {veri.d.kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>}
+      <p className="mt-2 text-sm text-soluk" data-testid="kiyas-kaynak">Kaynak: {kaynak}. Taban, e-Okul&apos;daki güncel emsal puandır; “boş yer” güncel boş kontenjandır, toplam kontenjan değildir. Dilim, {EGRI_YILI} puan–yüzdelik eğrisiyle tabandan yaklaşık hesaplanır.</p>
     </>
   );
 }
